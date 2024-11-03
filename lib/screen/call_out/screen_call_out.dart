@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:clipboard/clipboard.dart';
 import 'package:flutter/material.dart';
 import '../../bloc/sip/cubit.dart';
@@ -159,13 +161,32 @@ class _ScreenCallOutState extends State<ScreenCallOut> {
                       Icons.backspace,
                       color: Colors.grey,
                     ),
-                    onPressed: () => _onDeletePressed(),
+                    onPressed: () {
+                      _clearSelectedText();
+                      // _onDeletePressed();
+                    },
                   ),
                 ),
           ],
         ),
       ],
     );
+  }
+
+  void _clearSelectedText() {
+    final text = _textController.text;
+    final selection = _textController.selection;
+    log('selection ${selection.start} ennd : ${selection.end}');
+    // Kiểm tra nếu có phần văn bản nào đang được bôi đen
+    if (selection.start != selection.end) {
+      final newText = text.replaceRange(selection.start, selection.end, "");
+      setState(() {
+        _textController.text = newText;
+        _textController.selection = TextSelection.collapsed(offset: selection.start);
+      });
+    } else {
+      _onDeletePressed();
+    }
   }
 
   void validateAndCall(String phone, String name) {

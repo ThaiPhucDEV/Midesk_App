@@ -1564,6 +1564,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
   final GlobalKey _popupKey = GlobalKey();
   buildBottom() {
     return BlocBuilder<TicketDetailCubit, TicketDetailState>(builder: (context, state) {
+      log('macros2 ${state.macros}');
       return Container(
           height: expandText && state.images.isNotEmpty ? 380 : null,
           color: kF4F4F4,
