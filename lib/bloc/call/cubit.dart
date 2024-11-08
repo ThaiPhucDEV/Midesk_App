@@ -75,6 +75,7 @@ class CallCubit extends Cubit<AppCallState> implements MiFoneHelperListener {
   Future<void> init() async {
     assetsAudioPlayer.setReleaseMode(ReleaseMode.loop);
     if (isCallOut) {
+      print('Start Call Out');
       CallService.makeCall(
         phone: remoteTarget,
         voiceOnly: true,
@@ -326,6 +327,7 @@ class CallCubit extends Cubit<AppCallState> implements MiFoneHelperListener {
 
   @override
   void registrationStateChanged(RegistrationState state) async {
+    print('onRegister State ::: ${state}');
     // TODO: implement registrationStateChanged
     if (state.state == RegistrationStateEnum.UNREGISTERED) {
       await disableFlagIncoming();

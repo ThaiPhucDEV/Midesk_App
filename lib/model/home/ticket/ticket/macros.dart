@@ -14,6 +14,15 @@ class Priority {
   }
 }
 
+class ABC {
+  final String title;
+  final Macros macros;
+  ABC({this.title = '', this.macros = const Macros.empty()});
+  factory ABC.fromJson(Map<String, dynamic> json) {
+    return ABC(title: json['title'], macros: Macros.fromJson(json['data']));
+  }
+}
+
 class Macros {
   final String title;
   final Priority priority;
