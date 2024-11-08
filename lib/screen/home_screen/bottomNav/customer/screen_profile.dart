@@ -302,7 +302,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
               child: Row(
                 children: [
                   SelectableText(item),
-                  SizedBox(width: 4),
+                  const SizedBox(width: 4),
                   if (isShowIconZCC(state))
                     InkWell(
                       borderRadius: BorderRadius.circular(8),
@@ -315,7 +315,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
                         }
                       },
                       child: Container(
-                        padding: EdgeInsets.all(2),
+                        padding: const EdgeInsets.all(2),
                         decoration: BoxDecoration(borderRadius: BorderRadius.circular(8), border: Border.all(width: 0.5, color: Colors.grey)),
                         child: const Row(mainAxisSize: MainAxisSize.min, children: [Icon(Icons.call, color: Colors.green, size: 14), Text("Zalo")]),
                       ),
@@ -342,7 +342,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
                 }
               },
               child: Container(
-                padding: EdgeInsets.all(2),
+                padding: const EdgeInsets.all(2),
                 decoration: BoxDecoration(borderRadius: BorderRadius.circular(8), border: Border.all(width: 0.5, color: Colors.grey)),
                 child: const Row(mainAxisSize: MainAxisSize.min, children: [Icon(Icons.call, color: Colors.green, size: 14), Text("Zalo")]),
               ),
@@ -353,8 +353,12 @@ class _ScreenProfileState extends State<ScreenProfile> {
   }
 
   //hide display zaloZcc icon
-  bool isShowIconZCC(ContactsState state) =>
-      !state.isEdit && state.contact.zaloId != '' && state.contact.zaloConfig.isNotEmpty && Authorize().IsView('zalo_call');
+  bool isShowIconZCC(ContactsState state) {
+    var dd = state.contact.zaloId;
+    var dd2 = state.contact.zaloConfig;
+    log('dd1 $dd === dd2 $dd2');
+    return !state.isEdit && state.contact.zaloId != '' && state.contact.zaloConfig.isNotEmpty && Authorize().IsView('zalo_call');
+  }
 
   _buildBody(BuildContext context, ContactsState state) {
     var dataCompany = state.contact.getCustomer.map((e) {
@@ -409,7 +413,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
                   Container(
                       margin: const EdgeInsets.all(8.0),
                       child: Row(children: [
-                        if (state.isEdit) SizedBox(width: 30),
+                        if (state.isEdit) const SizedBox(width: 30),
                         Expanded(
                             child: Text(ShowHideInfo.maskPhoneNumber(state.contact.fullname),
                                 style: TextStyle(fontSize: textLarge, fontWeight: FontWeight.w500), textAlign: TextAlign.center)),
@@ -498,7 +502,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
                       ),
                       dialogEditItems(context, title: AppString.textEmail, content: "", submit: () {
                         cubit.insertEmail(id: widget.id);
-                      }, icon: Padding(padding: EdgeInsets.only(left: 4), child: iconAdd())),
+                      }, icon: Padding(padding: const EdgeInsets.only(left: 4), child: iconAdd())),
                       state),
                   _buildItem(
                       '${AppString.textFacebook}:',
@@ -664,9 +668,14 @@ class _ScreenProfileState extends State<ScreenProfile> {
 
   void validateAndCall(String phone, String name) {
     if (SipCubit.instance.helper.registered) {
-      Navigator.push(context,
-              MaterialPageRoute(builder: (context) => CallingPage(isCallOut: true, extension: phone, displayName: name.isNotEmpty ? name : phone)))
-          .whenComplete(() => Navigator.of(context).pop());
+      Navigator.push(context, MaterialPageRoute(builder: (context) {
+        CallingPageState.isOpenTicket = true;
+        return CallingPage(isCallOut: true, extension: phone, displayName: name.isNotEmpty ? name : phone);
+      })).whenComplete(() {
+        CallingPageState.isOpenTicket = false;
+        CallingPageState.callCubit.disposeWave();
+        Navigator.of(context).pop();
+      });
     } else {
       Navigator.pop(context);
       MySnackBar.showSnackBar(context, title: translation(context).invalidSipState, color: Colors.red);
@@ -789,7 +798,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
                           return BlocProvider.value(value: cubit, child: dialogContent(context));
                         });
                   },
-                  child: Container(padding: EdgeInsets.only(left: 10), child: const Icon(Icons.maps_ugc, color: kThemeApp, size: 26))),
+                  child: Container(padding: const EdgeInsets.only(left: 10), child: const Icon(Icons.maps_ugc, color: kThemeApp, size: 26))),
           ],
         )),
         (state.isEdit == true && Authorize().IsEdit('contact'))
@@ -825,7 +834,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
         children: <Widget>[
           Container(
             margin: const EdgeInsets.only(top: 13.0, right: 12.0, left: 12.0),
-            padding: EdgeInsets.only(top: 10),
+            padding: const EdgeInsets.only(top: 10),
             decoration: BoxDecoration(
               color: Colors.white,
               shape: BoxShape.rectangle,
@@ -904,7 +913,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
               onTap: () {
                 Navigator.of(context).pop();
               },
-              child: Align(
+              child: const Align(
                 alignment: Alignment.topRight,
                 child: CircleAvatar(
                   radius: 14.0,
@@ -936,7 +945,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            if (isCenter && state.isEdit) SizedBox(width: 60),
+            if (isCenter && state.isEdit) const SizedBox(width: 60),
             // SizedBox(width: isCenter ? 60 : 0),
             Expanded(
                 child: Container(
@@ -965,7 +974,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
                 InkWell(
                     borderRadius: BorderRadius.circular(12),
                     child: Container(
-                        constraints: BoxConstraints(maxWidth: 30, minWidth: 25),
+                        constraints: const BoxConstraints(maxWidth: 30, minWidth: 25),
                         child: const Icon(Icons.highlight_remove_rounded, color: Colors.grey, size: 20)),
                     onTap: () {
                       if (title == "Email") {
@@ -1351,7 +1360,8 @@ class _ScreenProfileState extends State<ScreenProfile> {
                                 style: TextStyle(color: kBlueColor, fontWeight: FontWeight.bold, fontSize: textSmall))))
                   ]);
             }),
-        child: Container(constraints: BoxConstraints(maxWidth: 30, minWidth: 25), child: icon ?? const Icon(Icons.edit, size: 18, color: k9E9E9E)));
+        child: Container(
+            constraints: const BoxConstraints(maxWidth: 30, minWidth: 25), child: icon ?? const Icon(Icons.edit, size: 18, color: k9E9E9E)));
   }
 
   dialogChip(BuildContext context, ContactsState state, {required title, required bool isTag}) {
@@ -1591,7 +1601,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
                             },
                             child: Container(
                                 margin: const EdgeInsets.symmetric(vertical: 6.0),
-                                decoration: BoxDecoration(borderRadius: const BorderRadius.all(Radius.circular(8.0)), color: kF4F4F4),
+                                decoration: const BoxDecoration(borderRadius: BorderRadius.all(Radius.circular(8.0)), color: kF4F4F4),
                                 child: Padding(
                                   padding: const EdgeInsets.all(4.0),
                                   child: Row(children: [

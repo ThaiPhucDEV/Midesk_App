@@ -1,5 +1,10 @@
+import 'dart:developer';
+
 import 'package:bloc/bloc.dart';
 import 'package:flutter/cupertino.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:midesk/bloc/chat_bloc/page/chat_page_cubit.dart';
+import 'package:midesk/bloc/home/home_cubit.dart';
 import 'package:midesk/core/sip_observe.dart';
 import 'package:midesk/model/call/sip_info.dart';
 import 'package:midesk/screen/chat/call/callscreen.dart';
@@ -19,6 +24,7 @@ class SipCubit extends Cubit<SipState> implements MiFoneHelperListener {
   bool isBlockLife = false;
 
   static bool isCallOut = false;
+  bool isOpenInFile = false;
 
   static List<SipListener> observes = [];
 
@@ -53,22 +59,59 @@ class SipCubit extends Cubit<SipState> implements MiFoneHelperListener {
     helper.unregister();
   }
 
+  static CallStateEnum currentCallState = CallStateEnum.NONE;
+
   Debouncer timer = Debouncer();
   @override
   void callStateChanged(Call call, CallState state) {
     print("Sip Cubit: callStateChanged: ${state.state}");
+    currentCallState = state.state;
     observingCallState(state.state);
+    print('CallingPage.isOpening ${CallingPage.isOpening}');
     if (state.state == CallStateEnum.CALL_INITIATION && !CallingPage.isOpening) {
       emit(SipIncomingCallState(call));
     }
+    if (state.state == CallStateEnum.ACCEPTED) {
+      Future.delayed(const Duration(milliseconds: 800), () {
+        // var dataId = SocketChat.idTicketCall;
+        // log('idTicketcall in cubit $dataId');
+        // if (dataId.isNotEmpty) {
+        //   // dataId = '11292';
+        //   var context = locator<NavigationService>().navigatorKey.currentContext!;
+        //   // var cubit = BlocProvider.of<HomeCubit>(context);
+        //   timer.run(() {
+        //     Navigator.push(context, CupertinoPageRoute(builder: (context) {
+        //       // if (CallingPageState.isOpenTicket) cubit.showDragCall('show');
+        //       return DetailTicketScreen(id: int.parse(dataId));
+        //     })).then((value) {
+        //       Navigator.pop(context);
+        //     });
+        //   }, milisecon: 1000);
+        // }
+      });
+    }
     if (state.state == CallStateEnum.ENDED) {
-      var dataId = SocketChat().getTicketCall;
+      // var context = locator<NavigationService>().navigatorKey.currentContext!;
+      // var cubit = BlocProvider.of<HomeCubit>(context);
+      // cubit.showDragCall('hidden');
+      // var dataId = '';
+      // var dataId = '11834';
+      var dataId = SocketChat.idTicketCall;
+      log('idTicketcall in cubit $dataId');
       if (dataId.isNotEmpty) {
+        // dataId = '11292';
+        var context = locator<NavigationService>().navigatorKey.currentContext!;
+        // var cubit = BlocProvider.of<HomeCubit>(context);
         timer.run(() {
-          Navigator.pushReplacement(locator<NavigationService>().navigatorKey.currentContext!,
-              CupertinoPageRoute(builder: (context) => DetailTicketScreen(id: int.parse(dataId))));
-        }, milisecon: 1500);
+          Navigator.push(context, CupertinoPageRoute(builder: (context) {
+            // if (CallingPageState.isOpenTicket) cubit.showDragCall('show');
+            return DetailTicketScreen(id: int.parse(dataId));
+          })).then((value) {
+            // Navigator.pop(context);
+          });
+        }, milisecon: 1000);
       }
+      return;
     }
   }
 

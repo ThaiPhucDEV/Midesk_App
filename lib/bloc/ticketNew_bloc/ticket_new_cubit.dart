@@ -37,19 +37,19 @@ class TicketNewCubit extends Cubit<TicketNewState> {
   //get requesters
   Future fetchRequester() async {
     if (MyApp.network == NetworkStatus.connect) {
-      Contacts data = await IsarService().getAllContacts();
-      emit(state.copyWith(contacts: data, state: StateStatus.success));
-      if (data.data.isEmpty) {
-        try {
-          var data = await ticketRepo.fetchRequester();
-          IsarService().saveAllContacts(data: data);
-          emit(state.copyWith(contacts: data, state: StateStatus.success));
-        } on AppException catch (e) {
-          emit(state.copyWith(contacts: const Contacts.empty(), state: StateStatus.success));
-        }
-      } else {
-        emit(state.copyWith(contacts: data, state: StateStatus.success));
-      }
+      // Contacts data = await IsarService().getAllContacts();
+      // emit(state.copyWith(contacts: data, state: StateStatus.success));
+      // if (data.data.isEmpty) {
+      //   try {
+      //     var data = await ticketRepo.fetchRequester();
+      //     IsarService().saveAllContacts(data: data);
+      //     emit(state.copyWith(contacts: data, state: StateStatus.success));
+      //   } on AppException catch (e) {
+      //     emit(state.copyWith(contacts: const Contacts.empty(), state: StateStatus.success));
+      //   }
+      // } else {
+      //   emit(state.copyWith(contacts: data, state: StateStatus.success));
+      // }
     } else {
       Contacts data = await IsarService().getAllContacts();
       emit(state.copyWith(contacts: data, state: StateStatus.success));
@@ -164,12 +164,9 @@ class TicketNewCubit extends Cubit<TicketNewState> {
   //get data macros
   Future getMacros() async {
     var data = await ticketRepo.getMacros();
-    var newdata = (data['data']['data'] as List).map((e) => Macros.fromJson(e["data"])).toList();
-    newdata.removeWhere((e) {
-      return e.action.value.contains('che anh') || e.action.value.isEmpty;
-    }); //remove html
-    log('==getMacros===' + "${newdata.length}");
-    emit(state.copyWith(macros: newdata, state: StateStatus.success));
+    var listMacro = (data['data']['data'] as List).map((e) => Macros.fromJson(e["data"])).toList();
+    listMacro.removeWhere((e) => e.action.value.isEmpty); //remove html
+    emit(state.copyWith(macros: listMacro, state: StateStatus.success));
   }
 
 //reset data of macros
@@ -179,7 +176,7 @@ class TicketNewCubit extends Cubit<TicketNewState> {
         title: '',
         dbPriority: '',
         onTapCategory: [],
-        dataMic: Macros.empty(),
+        dataMic: const Macros.empty(),
         department: '',
         idAgentDepartment: -1,
         idCategory: ''));
@@ -467,7 +464,7 @@ class TicketNewCubit extends Cubit<TicketNewState> {
   }
 
 //update Category
-  Future changeCategory({required String data, String? idcate}) async {
+  changeCategory({required String data, String? idcate}) async {
     emit(state.copyWith(category: data, state: StateStatus.success, idCategory: idcate));
   }
 
@@ -553,7 +550,7 @@ class TicketNewCubit extends Cubit<TicketNewState> {
 //try catch error
   void tryCatchError(AppException e) {
     if (e is TimeOutException) {
-      emit(state.copyWith(state: StateStatus.appException, message: 'TimeOutException'));
+      // emit(state.copyWith(state: StateStatus.appException, message: 'TimeOutException'));
     } else if (e is NoInternet) {
       emit(state.copyWith(state: StateStatus.noInternet, message: 'no internet'));
     } else if (e is PageNotFoundException) {

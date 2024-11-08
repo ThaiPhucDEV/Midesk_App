@@ -82,11 +82,10 @@ class ChatPageChild extends State<ChatPage> {
     super.initState();
     _cubit = context.read<ChatPageCubit>();
     _cubit.chatId = widget.chats.id;
-    _cubit.initData(widget.chats, dataChat: widget.newChats, countNewChat: widget.countNewChat, typeChat: widget.typeChat).then((value) {
-      _cubit.getTemplateMessage();
-      _cubit.fetchTags();
-      _cubit.getChatsPined(widget.idKey);
-    });
+    _cubit.initData(widget.chats, dataChat: widget.newChats, countNewChat: widget.countNewChat, typeChat: widget.typeChat).then((value) {});
+    _cubit.getTemplateMessage();
+    _cubit.fetchTags();
+    _cubit.getChatsPined(widget.idKey);
     _cubit.changeIdKey(widget.idKey);
     scrollController.addListener(setupScrollController);
     itemPositionsListener.itemPositions.addListener(scrollListener);
@@ -132,6 +131,7 @@ class ChatPageChild extends State<ChatPage> {
     super.dispose();
     _cubit.dispose();
     mountedSocket = false;
+    ChatPageCubit.isDispose = true;
   }
 
   void setupScrollController() {
@@ -343,9 +343,7 @@ class ChatPageChild extends State<ChatPage> {
                                           child: MessageView(
                                               onTap: () {
                                                 _cubit.updateMessPins(index: item, data: element).whenComplete(() {
-                                                  if (state.pinedList.isEmpty) {
-                                                    _cubit.getChatsPined(widget.idKey);
-                                                  }
+                                                  if (state.pinedList.isEmpty) _cubit.getChatsPined(widget.idKey);
                                                 });
                                               },
                                               onDelete: () {
@@ -505,7 +503,7 @@ class ChatPageChild extends State<ChatPage> {
                                   padding: EdgeInsets.only(right: 4.0),
                                   child: Icon(Icons.info_outline, color: Colors.redAccent, size: 18),
                                 ),
-                                Expanded(child: Text(translation(context).alertBlockSendFB, style: TextStyle(fontSize: 12.0)))
+                                Expanded(child: Text(translation(context).alertBlockSendFB, style: const TextStyle(fontSize: 12.0)))
                               ])),
                         ),
                       BlocProvider.value(
@@ -601,7 +599,7 @@ class ChatPageChild extends State<ChatPage> {
       if ("${state.postFb.message}" != '')
         Padding(
           padding: const EdgeInsets.all(8.0),
-          child: Text("${state.postFb.message}", style: TextStyle(fontWeight: FontWeight.w600)),
+          child: Text("${state.postFb.message}", style: const TextStyle(fontWeight: FontWeight.w600)),
         ),
       Hero(
         tag: "${state.postFb.photo}",
@@ -928,7 +926,7 @@ class ChatPageChild extends State<ChatPage> {
                                 ,
                                 if (!chatSolved!)
                                   PopupMenuItem(
-                                      padding: EdgeInsets.only(left: 14),
+                                      padding: const EdgeInsets.only(left: 14),
                                       value: 5,
                                       child:
                                           Text(translation(context).transferChat, style: const TextStyle(fontWeight: FontWeight.w500, fontSize: 14))),
@@ -950,10 +948,10 @@ class ChatPageChild extends State<ChatPage> {
                                   );
                                 }));
                               } else if (menu == 3) {
-                                ArgInforContact data = ArgInforContact(
-                                    tContact: TypeContact.fromChat, id: state.idContact, type: TypeScreen.fromChat, idKey: widget.idKey);
+                                ArgInforContact data = ArgInforContact(tContact: TypeContact.fromChat, id: state.idContact, idKey: widget.idKey);
                                 Navigator.pushNamed(context, RoutePaths.screen_inforContact, arguments: data);
                               } else if (menu == 4) {
+                                print('state.ticket.id ${state.ticket.id}');
                                 Navigator.pushNamed(context, RoutePaths.screen_ticketDetail, arguments: ArgDetailTicket(id: state.ticket.id));
                               } else if (menu == 5) {
                                 _cubit.getUsersOnline();
@@ -974,7 +972,7 @@ class ChatPageChild extends State<ChatPage> {
                                               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
                                               title: Text(
                                                 translation(context).listAgents,
-                                                style: TextStyle(fontWeight: FontWeight.w500),
+                                                style: const TextStyle(fontWeight: FontWeight.w500),
                                               ),
                                               content: SizedBox(
                                                   height: 300,
@@ -1061,7 +1059,7 @@ class ChatPageChild extends State<ChatPage> {
 
 final ButtonStyle raisedButtonStyle = ElevatedButton.styleFrom(
     foregroundColor: Colors.black87,
-    primary: const Color.fromARGB(255, 11, 147, 115),
+    backgroundColor: const Color.fromARGB(255, 11, 147, 115),
     minimumSize: const Size(88, 36),
     padding: const EdgeInsets.symmetric(horizontal: 16),
     shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(2))));

@@ -1,9 +1,15 @@
 // ignore_for_file: use_build_context_synchronously, unused_local_variable, prefer_interpolation_to_compose_strings
 import 'dart:ui';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:midesk/utils/action/app_dialog.dart';
 import '../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import '../../screen/home_screen/export_home.dart';
+
+import 'package:dio/dio.dart' as dio;
+
+import '../../service/libs/dart_sip/src/logger.dart';
+import '../../utils/app_env.dart';
 
 bool mountedSocket = false;
 
@@ -56,13 +62,6 @@ class HomeScreenState extends State<HomeScreen> implements WidgetsBindingObserve
     _handleBottomBar();
     log('listBottomBars $listBottomBar');
   }
-
-  // //mockup bottombar
-  //  initBottomBarMockup() {
-  //    Authorize().IsView('social')
-  //        ? listBottomBar = ['Ticket', 'Message', 'Contact', 'Notification', 'Setting']
-  //        : listBottomBar = ['Ticket', 'Contact', 'Setting'];
-  //  }
 
   _handleBottomBar() async {
     var getProfile = PreferenceUtils.getString("profile") ?? "";
@@ -250,26 +249,36 @@ class HomeScreenState extends State<HomeScreen> implements WidgetsBindingObserve
     if (SipCubit.instance.isBlockLife) return;
     print("[CHECK LifeCycleState:  $state]");
     if (Platform.isAndroid) {
-      if (state == AppLifecycleState.hidden) {
+      print("AppLifecycleState:  $state] openFile ${SipCubit.instance.isOpenInFile}");
+      if (state == AppLifecycleState.hidden && !SipCubit.instance.isOpenInFile) {
         if (SipCubit.instance.helper.registered || SipCubit.instance.helper.connecting) {
           SipCubit.instance.unregister(isFromMinimizeState: true);
         }
       } else if (state == AppLifecycleState.resumed) {
-        if (!SipCubit.instance.helper.registered) CallService.registerSip();
-      }
-    } else {
-      if (state == AppLifecycleState.resumed) {
-        if (!SipCubit.instance.helper.registered) {
-          CallService.registerSip();
+        if (SipCubit.instance.isOpenInFile) {
+          SipCubit.instance.isOpenInFile = false;
         }
+        if (!SipCubit.instance.helper.registered) CallService.registerSip();
       } else if (state == AppLifecycleState.inactive) {
         if (SipCubit.instance.helper.registered || SipCubit.instance.helper.connecting) {
           SipCubit.instance.unregister();
         }
-      } else if (state == AppLifecycleState.hidden) {
+      }
+    } else {
+      if (state == AppLifecycleState.resumed) {
+        if (SipCubit.instance.isOpenInFile) {
+          SipCubit.instance.isOpenInFile = false;
+        }
+        if (!SipCubit.instance.helper.registered) CallService.registerSip();
+      } else if (state == AppLifecycleState.inactive) {
+        if (SipCubit.instance.helper.registered || SipCubit.instance.helper.connecting) {
+          SipCubit.instance.unregister();
+        }
+      } else if (state == AppLifecycleState.hidden && !SipCubit.instance.isOpenInFile) {
         await AppMethodChannel.instance.invokeMethod(MethodKey.closeApp);
       }
     }
+
     if (state == AppLifecycleState.detached) {
       PreferenceUtils.setBool('stateInternet', false);
       //Check call when open app from background
@@ -297,22 +306,21 @@ class HomeScreenState extends State<HomeScreen> implements WidgetsBindingObserve
       if (Platform.isAndroid) {
         isLaunchedApp = PreferenceUtils.getBool(PrefKey.isLaunchedApp) ?? false;
       }
+      var phoneContact = PreferenceUtils.getString(PrefKey.prevCallNum);
       Navigator.push(
         context,
         MaterialPageRoute(
           builder: (context) => CallingPage(
-            isCallOut: !isLaunchedApp,
-            isFromPusher: isIncomingFromPusher,
-            isLaunchedApp: isLaunchedApp,
-            extension: PreferenceUtils.getString(PrefKey.prevCallNum) ?? "Incoming call",
-            displayName: PreferenceUtils.getString(PrefKey.prevDisplayName) ?? 'Incoming call',
-          ),
+              isCallOut: !isLaunchedApp,
+              isFromPusher: isIncomingFromPusher,
+              isLaunchedApp: isLaunchedApp,
+              extension: PreferenceUtils.getString(PrefKey.prevCallNum) ?? "Incoming call",
+              displayName: phoneContact ?? "Iconcomming call"),
         ),
-      );
+      ).whenComplete(() => CallingPageState.callCubit.disposeWave());
     }
     //call api for chat save to isar
     initialChat();
-
     await checkMicroPermission();
     FirebaseMessaging firebaseMessage = FirebaseMessaging.instance;
     String tokenFirebase = await firebaseMessage.getToken() ?? '';
@@ -337,17 +345,11 @@ class HomeScreenState extends State<HomeScreen> implements WidgetsBindingObserve
   // initial for chat
   void initialChat() async {
     var cubit = BlocProvider.of<ChatCubit>(context);
-    List.generate(PageChat.values.length, (index) {
+    List.generate(PageChat.values.length, (index) async {
       log('element pagechat ${PageChat.values[index]} ::: index => $index');
-      return cubit.fetchChatFromNetwork(pageChat: PageChat.values[index]);
+      return await cubit.fetchChatFromNetwork(pageChat: PageChat.values[index]);
     });
     await cubit.fetchChatFromNetwork(pageChat: PageChat.facebook, indexFacebook: 1);
-    cubit.isLoadedData = true;
-    log('aaa2 ${cubit.isLoadedData}');
-    // cubit.fetchChatFromNetwork(index: 0);
-    // cubit.fetchChatFromNetwork(index: 1);
-    // cubit.fetchChatFromNetwork(index: 2);
-    // cubit.fetchChatFromNetwork(index: 3);
   }
 
   Future<bool> checkIncomingFlag() async {
@@ -364,7 +366,7 @@ class HomeScreenState extends State<HomeScreen> implements WidgetsBindingObserve
   bool statusCallback = false;
   Debouncer timer = Debouncer();
 
-  _checkPermissionEventOrder() {
+  void _checkPermissionEventOrder() {
     //check per event , key event: other_event//check per order , key order: order
     if (Authorize().IsView('other_event') || Authorize().IsView('order')) {
       customizeBottomBar(context);
@@ -375,11 +377,10 @@ class HomeScreenState extends State<HomeScreen> implements WidgetsBindingObserve
   @override
   Widget build(BuildContext context) {
     //hide mess and notification
-
     SizeExtension().init(context);
     return Builder(builder: (context) {
-      return WillPopScope(
-        onWillPop: () async => false,
+      return PopScope(
+        canPop: false,
         child: Scaffold(
           bottomNavigationBar: ShowHideBottomBar(
             scrollController: scrollController,
@@ -486,19 +487,17 @@ class HomeScreenState extends State<HomeScreen> implements WidgetsBindingObserve
           body: BlocProvider(
             create: (context) => SipCubit.instance,
             child: BlocListener<SipCubit, SipState>(
-              listener: (context, state) {
+              listener: (context, state) async {
                 if (state is SipIncomingCallState) {
+                  var itemCall = state.call;
                   Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => CallingPage(
-                        isCallOut: false,
-                        currCall: state.call,
-                        extension: state.call.remote_identity!,
-                        displayName: state.call.remote_identity!,
-                      ),
-                    ),
-                  );
+                      context,
+                      MaterialPageRoute(
+                          builder: (context) => CallingPage(
+                              isCallOut: false,
+                              currCall: itemCall,
+                              extension: itemCall.remote_identity!,
+                              displayName: itemCall.remote_identity!))).whenComplete(() => CallingPageState.callCubit.disposeWave());
                 }
               },
               child: _buildBody(),
@@ -520,7 +519,7 @@ class HomeScreenState extends State<HomeScreen> implements WidgetsBindingObserve
     showModalBottomSheet(
         backgroundColor: colorBr,
         context: context,
-        builder: (context) => Container(
+        builder: (context) => SizedBox(
             height: 120.0,
             child: Padding(
                 padding: const EdgeInsets.only(top: 16.0),
@@ -777,14 +776,14 @@ class HomeScreenState extends State<HomeScreen> implements WidgetsBindingObserve
     return BottomNavigationBarItem(
         activeIcon: GestureDetector(
             onLongPress: () {
-              if (onLongPress != null) onLongPress();
+              if (kDebugMode) if (onLongPress != null) onLongPress();
             },
             child:
                 Padding(padding: const EdgeInsets.only(bottom: 5.0), child: Image.asset(pathIcon, color: kBlueColor, width: width, height: height))),
         label: label,
         icon: GestureDetector(
             onLongPress: () {
-              if (onLongPress != null) onLongPress();
+              if (kDebugMode) if (onLongPress != null) onLongPress();
             },
             child: Padding(padding: const EdgeInsets.only(bottom: 5.0), child: Image.asset(pathIcon, width: width, height: height))));
   }

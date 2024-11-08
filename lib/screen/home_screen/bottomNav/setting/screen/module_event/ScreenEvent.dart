@@ -594,16 +594,16 @@ class _ScreenDetailEventState extends State<ScreenDetailEvent> {
             children: [
               Flexible(
                   child: buildItemDropDown('Nhắc lần 1*', ['Nhắc trước 30p', 'Nhắc trước 1 tiếng', 'Nhắc trước 1 ngày'],
-                      isExpanded: true, value: filterTime)),
+                      isExpanded: true, value: filterTime1)),
               Flexible(
                   child: buildItemDropDown('Nhắc lần 2*', ['Nhắc trước 30p', 'Nhắc trước 1 tiếng', 'Nhắc trước 1 ngày'],
-                      isExpanded: true, value: filterTime)),
+                      isExpanded: true, value: filterTime2))
             ],
           ),
           buildItemContact(),
           buildItemTField('Phiếu :', onlyRead: true),
-          buildItemDropDown('Bộ phận xử lý*', ['Hoang han', 'Van quoc', 'Tan tien'], isExpanded: true, value: filter3),
-          buildItemDropDown('Người xử lý*', ['Hoang han', 'Van quoc', 'Tan tien'], isExpanded: true, value: filter3),
+          buildItemDropDown('Bộ phận xử lý*', ['Hoang han', 'Van quoc', 'Tan tien'], isExpanded: true, value: filterBoPhanXuly),
+          buildItemDropDown('Người xử lý*', ['Hoang han', 'Van quoc', 'Tan tien'], isExpanded: true, value: filterNguoiXuLy),
           const SizedBox(height: 14),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 100),
@@ -656,7 +656,7 @@ class _ScreenDetailEventState extends State<ScreenDetailEvent> {
   String? dataRelation = 'Ban be';
   Row buildItemContact() {
     return Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
-      Expanded(child: buildItemDropDown('Liên hệ*', ['Hoang han', 'Van quoc', 'Tan tien'], isExpanded: true, value: filter3)),
+      Expanded(child: buildItemDropDown('Liên hệ*', ['Hoang han', 'Van quoc', 'Tan tien'], isExpanded: true, value: filterLienHe)),
       Padding(
           padding: const EdgeInsets.only(top: 20.0, right: 10),
           child: SizedBox.square(
@@ -768,8 +768,11 @@ class _ScreenDetailEventState extends State<ScreenDetailEvent> {
 
   String? filter = 'Sinh nhật';
   String? filter2 = 'Một lần';
-  String? filter3 = 'Hoang han';
-  String? filterTime = 'Nhắc trước 30p';
+  String? filterLienHe = 'Hoang han';
+  String? filterBoPhanXuly = 'Hoang han';
+  String? filterNguoiXuLy = 'Hoang han';
+  String? filterTime1 = 'Nhắc trước 30p';
+  String? filterTime2 = 'Nhắc trước 30p';
 
   Column buildItemDropDown(String title, List<String> listData, {bool isExpanded = false, String? value}) {
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -777,7 +780,16 @@ class _ScreenDetailEventState extends State<ScreenDetailEvent> {
       Row(children: [
         Expanded(
             child: Container(
-                height: 66.0, padding: const EdgeInsets.all(8.0), child: CustomDropDown(items: listData, data: value ?? "", isExpanded: isExpanded)))
+                height: 66.0,
+                padding: const EdgeInsets.all(8.0),
+                child: CustomDropDown(
+                  items: listData,
+                  data: value ?? "",
+                  isExpanded: isExpanded,
+                  onSelected: (p0) {
+                    print('onSelected CustomDropDown::: $p0');
+                  },
+                )))
       ])
     ]);
   }

@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/src/foundation/key.dart';
 import 'package:flutter/src/widgets/framework.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:zoom_widget/zoom_widget.dart';
 
 class ImageMore extends StatelessWidget {
   ImageMore({Key? key, required this.src, this.tag = '', this.name = '', this.offline = false}) : super(key: key);
@@ -17,15 +18,24 @@ class ImageMore extends StatelessWidget {
   Widget build(BuildContext context) {
     String tagHero = tag != '' ? tag : src;
     return Scaffold(
-      appBar: AppBar(
-          elevation: 0,
-          title: Text(name),
-          leading: IconButton(icon: const Icon(Icons.arrow_back), onPressed: () => Navigator.pop(context))),
+      appBar:
+          AppBar(elevation: 0, title: Text(name), leading: IconButton(icon: const Icon(Icons.arrow_back), onPressed: () => Navigator.pop(context))),
       backgroundColor: Colors.black,
       body: Hero(
         tag: tagHero,
-        child: Center(
-          child: offline ? Image.file(File(src), fit: BoxFit.contain) : Image.network(src, fit: BoxFit.contain),
+        child: Zoom(
+          canvasColor: Colors.black54,
+          backgroundColor: Colors.black54,
+          centerOnScale: true,
+          initTotalZoomOut: true,
+          maxZoomWidth: 1000,
+          maxZoomHeight: 1000,
+          enableScroll: true,
+          doubleTapZoom: true,
+          zoomSensibility: 0.05,
+          child: Center(
+            child: offline ? Image.file(File(src), fit: BoxFit.contain) : Image.network(src, fit: BoxFit.contain),
+          ),
         ),
         // placeholderBuilder: (context, heroSize, child) {
         //   return Container(

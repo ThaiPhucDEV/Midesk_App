@@ -262,12 +262,14 @@ class Datas2 extends Equatable {
 
   static Tickets convertDataToTicket(Datas2 ticket) {
     String id = ticket.ticketId.toString().replaceAll('#', '');
+    var gg = GetTicketsAssign(fullname: ticket.getTicketAssigncontact.fullname);
     Tickets data = Tickets(
         title: ticket.title,
         priority: ticket.priority,
         dateupdate: ticket.dateupdate,
         datecreate: ticket.datecreate,
         channel: ticket.channel,
+        getTicketsAssign: gg,
         assignAgent: ticket.assignAgent,
         id: ticket.id,
         requesterInfo: ticket.requesterInfo,

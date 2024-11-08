@@ -221,9 +221,8 @@ class ChatCubit extends Cubit<ChatState> {
     emit(state.copyWith(firstSolved: firstSolved, firstComment: firstComment, firstInbox: firstInbox, firstLChat: firstLChat));
   }
 
-  //loaded data -> true
-  bool isLoadedData = false;
-
+  //loaded data -> true ( show data from isar )
+  // bool isLoadedData = false;
 // handle fetch chat loadmore data
   Future<List<ChatMessage>> fetchChatFromNetwork(
       {int page = 1,
@@ -237,6 +236,7 @@ class ChatCubit extends Cubit<ChatState> {
     try {
       // int offset = state.chats.isEmpty ? 0 : state.chats.length;
       int dateLoadMore = state.chats.isEmpty ? 0 : state.chats.last.datecreate;
+
       final response = isLoadMore
           ? await chatRepo.fetchChat(
               pageChat: pageChat,
@@ -249,12 +249,17 @@ class ChatCubit extends Cubit<ChatState> {
               filterAdvanced: filterAdvanced,
               enableFilter: enableFilter)
           : await chatRepo.fetchChat(offset: offset, indexFacebook: indexFacebook, pageChat: pageChat);
-
+      emit(state.copyWith(canLoadmore: true, status: StateStatus.loaded));
       if (response != null) {
         int total = response['data']['total'];
         int to = (response['data']['to']) != null ? response['data']['to'] : response['data']['total'];
         print("data from fetch firstInbox $response");
-        (to == total) ? emit(state.copyWith(canLoadmore: false)) : emit(state.copyWith(canLoadmore: true));
+        print("===> total :::+ $total ---- to:::  $to");
+        (to == total)
+            ? emit(state.copyWith(canLoadmore: false, status: StateStatus.loaded))
+            : emit(state.copyWith(status: StateStatus.loaded, canLoadmore: true));
+
+        log('state loadmoree after compare ${state.canLoadmore}');
         List<ChatMessage> result = (response['data']['data'] as List).map((e) => ChatMessage.fromRawJson(e)).toList();
         // if (isComment && state.pageChat == PageChat.facebook) {
         //   emit(state.copyWith(status: StateStatus.loaded, chats: result, canLoadmore: false));
@@ -267,7 +272,9 @@ class ChatCubit extends Cubit<ChatState> {
           firstZaloChat: true,
           firstComment: true,
           firstLChat: true,
+          // canLoadmore: false
         ));
+        log('state loadmoree ${state.canLoadmore}');
         clearBackup();
         return result;
       } else {
@@ -285,7 +292,7 @@ class ChatCubit extends Cubit<ChatState> {
   void tryCatchError(AppException e) {
     log('handle Code tryCatchError $e');
     if (e is TimeOutException) {
-      emit(state.copyWith(status: StateStatus.handleByStatusCode, mess: 'TimeOutException', isVisibi: true));
+      // emit(state.copyWith(status: StateStatus.handleByStatusCode, mess: 'TimeOutException', isVisibi: true));
     } else if (e is NoInternet) {
       emit(state.copyWith(status: StateStatus.noInternet, mess: 'NoInternet', isVisibi: true));
     } else if (e is PageNotFoundException) {
@@ -323,6 +330,8 @@ class ChatCubit extends Cubit<ChatState> {
       filterDynamic = data;
       backupFilter = itemRow;
       emit(state.copyWith(dynamicFilter: data, rowDialogFilter: itemRow));
+    }).onError((AppException error, stackTrace) {
+      tryCatchError(error);
     });
   }
 
@@ -352,15 +361,15 @@ class ChatCubit extends Cubit<ChatState> {
           if (!state.firstInbox) {
             emit(state.copyWith(status: StateStatus.loading, pageIndex: 0, firstInbox: true));
           }
-          log('state.firstInbox ${state.firstInbox}');
+          log('state.firstInbox ${state.firstInbox} ${state.pageChat}');
           //get new data
           var data = await fetchChatFromNetwork(page: page, indexFacebook: -1, pageChat: pageChat);
           if (state.pageChat == pageChat) {
-            emit(state.copyWith(status: StateStatus.loaded, chats: data, canLoadmore: false, pageIndex: 0));
+            emit(state.copyWith(status: StateStatus.loaded, chats: data, canLoadmore: false, pageIndex: 0, firstInbox: true));
             clearBackup();
           }
         } else if (state.firstInbox) {
-          emit(state.copyWith(pageChat: pageChat));
+          emit(state.copyWith(pageChat: pageChat, firstInbox: true));
           print('state.firstInbox =>  ${state.firstInbox} pageIndexx ${state.pageChat}');
           handleLogicInbox(page, first, pageChat);
         }
@@ -516,24 +525,26 @@ class ChatCubit extends Cubit<ChatState> {
     });
   }
 
+//check variable loadMoreChat to call api
+  bool loadMoreChat = false;
   //Load more chat
   void loadMoreChats() async {
-    emit(state.copyWith(canLoadmore: true));
-    if (state.canLoadmore == false) {
-      return;
-    } else {
-      List<List<String>> listQuery = [_channels ?? [], _options ?? [], _assignee ?? [], _fanpages ?? [], _tags ?? []];
-      List<ChatMessage> data = await fetchChatFromNetwork(
-          pageChat: state.pageChat,
-          isComment: state.indexFacebook != -1,
-          enableFilter: state.enableFilter,
-          isLoadMore: state.canLoadmore,
-          indexFacebook: state.indexFacebook,
-          offset: state.chats.length,
-          filterAdvanced: listQuery);
-      emit(state.copyWith(status: StateStatus.loaded, chats: [...state.chats, ...data], page: state.page));
-      clearBackup();
-    }
+    loadMoreChat = true;
+    emit(state.copyWith(status: StateStatus.loaded, canLoadmore: true));
+    if (state.canLoadmore == false) return;
+    log('loadmoree ${state.canLoadmore}');
+    List<List<String>> listQuery = [_channels ?? [], _options ?? [], _assignee ?? [], _fanpages ?? [], _tags ?? []];
+    List<ChatMessage> data = await fetchChatFromNetwork(
+        pageChat: state.pageChat,
+        isComment: state.indexFacebook != -1,
+        enableFilter: state.enableFilter,
+        isLoadMore: state.canLoadmore,
+        indexFacebook: state.indexFacebook,
+        offset: state.chats.length,
+        filterAdvanced: listQuery);
+    emit(state.copyWith(status: StateStatus.loaded, chats: [...state.chats, ...data], page: state.page));
+    loadMoreChat = false;
+    clearBackup();
   }
 
   //clear cache query filter advanced

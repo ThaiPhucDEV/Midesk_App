@@ -236,9 +236,7 @@ class LoginFormState extends State<LoginForm> {
         _isPassError = false;
       }
       if (!_isUserError! && !_isPassError!) {
-        BlocProvider.of<LoginBloc>(context).add(
-          LoginButtonPressed(username: Urtext.text, password: Passkeys.text, key: valueVersion),
-        );
+        BlocProvider.of<LoginBloc>(context).add(LoginButtonPressed(username: Urtext.text, password: Passkeys.text, key: valueVersion));
       }
       setState(() {
         firstClickLogin = true;
@@ -409,7 +407,8 @@ class LoginFormState extends State<LoginForm> {
                             print('key valueVersion:: $valueVersion');
                           },
                           decoration: InputDecoration(
-                            labelText: translation(context).version,
+                            labelText: 'Domain',
+                            // labelText: translation(context).customDomain,
                             hintText: translation(context).pleaseEnterKey,
                             // suffixIcon: Icon(Icons.key)
                           ),
@@ -616,16 +615,16 @@ class LoginFormState extends State<LoginForm> {
                               Text(translation(context).remember)
                             ],
                           ),
-                          // if (kDebugMode)
-                          TextButton(
-                              onPressed: () {
-                                Navigator.push(context, MaterialPageRoute(
-                                  builder: (context) {
-                                    return ScreenSendOTP();
-                                  },
-                                ));
-                              },
-                              child: const Text("Forgot password", style: TextStyle(color: Colors.blue)))
+                          if (kDebugMode)
+                            TextButton(
+                                onPressed: () {
+                                  Navigator.push(context, MaterialPageRoute(
+                                    builder: (context) {
+                                      return ScreenSendOTP();
+                                    },
+                                  ));
+                                },
+                                child: const Text("Forgot password", style: TextStyle(color: Colors.blue)))
                         ],
                       ),
 

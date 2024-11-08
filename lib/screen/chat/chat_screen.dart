@@ -3,6 +3,7 @@ import 'dart:developer';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
+import 'package:midesk/bloc/chat_bloc/page/chat_page_cubit.dart';
 import 'package:midesk/model/chat/paramsChat.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/export/export_ticket_detail.dart';
 import 'package:midesk/utils/accessories/size/scale_size.dart';
@@ -16,8 +17,10 @@ import 'package:midesk/screen/chat/views/widget/component/screenInbox.dart';
 import 'package:midesk/screen/chat/views/widget/component/screenLiveChat.dart';
 import 'package:midesk/screen/chat/views/widget/component/screenSolved.dart';
 import 'package:midesk/theme/image.dart';
+import 'package:midesk/utils/components/snackCustom.dart';
 import 'package:midesk/utils/custom_dropdown.dart';
 import 'package:midesk/utils/preference_utils.dart';
+import '../../utils/action/debounce.dart';
 import '../../utils/components/item_loading.dart';
 import '../../utils/components/text_customize.dart';
 import '../../main.dart';
@@ -43,7 +46,6 @@ class _ChatsScreenState extends State<ChatsScreen> with TickerProviderStateMixin
   bool tokenExpired = false;
   bool rmIcons = false;
   Color colors = const Color.fromARGB(255, 223, 221, 221);
-  Timer? timer;
   late ChatCubit _cubit;
   String? receivedState;
   TextEditingController _searchController = TextEditingController();
@@ -62,15 +64,14 @@ class _ChatsScreenState extends State<ChatsScreen> with TickerProviderStateMixin
   DateTime? end;
   bool isShowDelete = false;
 
-  Widget appBarTitle = Text(
-    locateCurrent == 'vi' ? "Tin nhắn" : 'Message',
-    style: const TextStyle(color: Colors.white),
-  );
+  Widget appBarTitle = Text(locateCurrent == 'vi' ? "Tin nhắn" : 'Message', style: const TextStyle(color: Colors.white));
+
   Icon actionIcon = const Icon(Icons.search, color: Colors.white);
   void setupScrollController() {
     if (mounted) {
+      //widget.scrollController?.position.pixels == widget.scrollController?.position.maxScrollExtent
       if (widget.scrollController?.position.pixels == widget.scrollController?.position.maxScrollExtent) {
-        _cubit.loadMoreChats();
+        if (!_cubit.loadMoreChat) _cubit.loadMoreChats();
       }
     }
   }
@@ -87,11 +88,6 @@ class _ChatsScreenState extends State<ChatsScreen> with TickerProviderStateMixin
     widget.scrollController?.addListener(setupScrollController);
     _tabbarController = TabController(length: 2, vsync: this, initialIndex: 0);
     // _tabbarController.addListener(addListenertabController);
-  }
-
-  void debouncing({required Function() function, int waitForMs = 1000}) {
-    timer?.cancel();
-    timer = Timer(Duration(milliseconds: waitForMs), function);
   }
 
   @override
@@ -149,7 +145,11 @@ class _ChatsScreenState extends State<ChatsScreen> with TickerProviderStateMixin
   Widget build(BuildContext context) {
     initDateChat();
     SizeExtension().init(context);
-    return BlocBuilder<ChatCubit, ChatState>(builder: (context, state) {
+    return BlocConsumer<ChatCubit, ChatState>(listener: (context, state) {
+      if (state.mess == 'TimeOutException') {
+        // Navigator.pop(context);
+      }
+    }, builder: (context, state) {
       return Scaffold(
           appBar: AppBar(
               elevation: 0,
@@ -527,10 +527,6 @@ class _ChatsScreenState extends State<ChatsScreen> with TickerProviderStateMixin
     return formattedStartDate;
   }
 
-  _removeAll(List<String> value) {
-    value.clear();
-  }
-
   void _appendData(ItemFilter key, List<String> value, {bool? sendQuery}) {
     if (sendQuery != null) {
       if (value.contains(key.query)) {
@@ -567,9 +563,6 @@ class _ChatsScreenState extends State<ChatsScreen> with TickerProviderStateMixin
       print('STATE hanlde :: ${state.status} ==> messs : ${state.mess}');
       if (state.status == StateStatus.loading) {
         return LoadingShimmer.loadingShimmer(type: TypeLoading.chat);
-      }
-      if (!_cubit.isLoadedData) {
-        return LoadingWidget(title: translation(context).loading);
       }
       if (state.status == StateStatus.loaded) {
         return Stack(children: [

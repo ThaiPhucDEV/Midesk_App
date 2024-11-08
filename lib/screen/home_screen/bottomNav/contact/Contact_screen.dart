@@ -2,6 +2,8 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:midesk/bloc/home/home_cubit.dart';
+import 'package:midesk/bloc/home/home_state.dart';
 import 'package:midesk/utils/accessories/size/scale_size.dart';
 import 'package:midesk/utils/accessories/style/HexColor.dart';
 import 'package:midesk/bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
@@ -14,11 +16,14 @@ import 'package:midesk/utils/funtion_common.dart';
 import '../../../../bloc/contact_bloc/cubit/contact_cubit.dart';
 import '../../../../lang/l10n/language_constant.dart';
 import '../../../../main.dart';
+import '../../../../service/call_service.dart';
 import '../../../../service/libs/auths/authorize.dart';
 import '../../../../utils/components/item_loading.dart';
 import '../../../../utils/app_string.dart';
 import '../../../../utils/components/widgets/widget_emptydata.dart';
+import '../../../../utils/my_navigator.dart';
 import '../../../../utils/translateError.dart';
+import '../../../call_out/screen_call_out.dart';
 import '../../../navigation/Argument/agrument.dart';
 
 class ContactScreen extends StatefulWidget {
@@ -38,7 +43,7 @@ class _ContactScreenState extends State<ContactScreen> {
     // authorize.init(locator.get<UserLocator>().getUserMap());
     _controller = TextEditingController();
     _cubit = BlocProvider.of<ContactsCubit>(context);
-    _cubit.fetchContacts(refresh: true);
+    _cubit.fetchContacts();
     super.initState();
     widget.scrollController?.addListener(_scrollListener);
   }
@@ -112,12 +117,32 @@ class _ContactScreenState extends State<ContactScreen> {
               })
         ]),
         floatingActionButton: Authorize().IsAdd('contact')
-            ? FloatingActionButton(
-                backgroundColor: Colors.green,
-                onPressed: () {
-                  Navigator.of(context).pushNamed(RoutePaths.screen_NewContact).whenComplete(() => _cubit.fetchContacts());
+            ? BlocBuilder<HomeCubit, HomeState>(
+                builder: (context, state) {
+                  return Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (state.activeCall)
+                        if (CallService.getInfoSip()?.extension != null)
+                          FloatingActionButton(
+                            heroTag: "btn1",
+                            backgroundColor: Colors.green,
+                            onPressed: () => MyNavigator.pushScreen(context, ScreenCallOut()),
+                            child: const Icon(Icons.call),
+                          ),
+                      Padding(
+                        padding: const EdgeInsets.only(top: 10.0),
+                        child: FloatingActionButton(
+                            backgroundColor: Colors.green,
+                            onPressed: () {
+                              Navigator.of(context).pushNamed(RoutePaths.screen_NewContact).whenComplete(() => _cubit.fetchContacts());
+                            },
+                            child: const Icon(Icons.add)),
+                      ),
+                    ],
+                  );
                 },
-                child: const Icon(Icons.add))
+              )
             : null,
         body: BlocConsumer<ContactsCubit, ContactsState>(listener: (context, state) {
           if (state.status == StateContact.handleStatusCode || state.status == StateContact.noInternet) {

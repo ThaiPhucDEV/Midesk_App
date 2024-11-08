@@ -76,7 +76,6 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
   // var dataAssignee = Ticket.fakeDataAssignee
 
   Future loadingImage() async {
-    SipCubit.instance.isBlockLife = true;
     // ignore: invalid_use_of_visible_for_testing_member
     List<XFile>? dataImage = await ImagePicker.platform.getMultiImage(
       maxHeight: 800,
@@ -89,7 +88,6 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
       return;
     }
     cubit.loadingImages(dataImage);
-    SipCubit.instance.isBlockLife = false;
   }
 
   getImageFromGallery(BuildContext context) async {
@@ -118,11 +116,8 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
 
   Future getImageFromCamera(BuildContext context) async {
     try {
-      SipCubit.instance.isBlockLife = true;
       XFile? image = await ImagePicker().pickImage(source: ImageSource.camera);
-      Future.delayed(const Duration(milliseconds: 200), () {
-        SipCubit.instance.isBlockLife = false;
-      });
+
       await cubit.loadingImageCamera(imagePatch: image!);
     } catch (e, stacktrace) {
       print('object error $e , stacktrace $stacktrace');
@@ -141,13 +136,12 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
     super.initState();
     cubit = BlocProvider.of<TicketNewCubit>(context);
     cubit.initialScreen();
-    cubit.getMacros();
+    // cubit.getMacros();
     cubit.initDropdownMacros();
     initData();
   }
 
   getFile(BuildContext context) async {
-    SipCubit.instance.isBlockLife = true;
     FilePickerResult? rs = await FilePicker.platform
         .pickFiles(allowMultiple: true, type: FileType.custom, allowedExtensions: ['docx', 'pdf', 'xlsx', 'xlsm', 'xls', 'pptx', 'ppt', 'doc']);
     var path = rs.toString();
@@ -158,7 +152,6 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
       List<XFile> files = rs.paths.map((path) => XFile(path!)).toList();
       cubit.loadingFile(files);
     }
-    SipCubit.instance.isBlockLife = false;
   }
 
   @override
@@ -225,7 +218,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                             Navigator.of(context).pop();
                           }
                         },
-                        child: Text('OK')),
+                        child: const Text('OK')),
                   ],
                 );
               });
@@ -292,7 +285,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                     suffixIcon: editTingTitle.text.isNotEmpty
                         ? IconButton(
                             iconSize: 18.0,
-                            icon: Icon(Icons.highlight_off_outlined),
+                            icon: const Icon(Icons.highlight_off_outlined),
                             onPressed: () {
                               editTingTitle.clear();
                               if (editTingAnswer.text.isEmpty) {
@@ -334,7 +327,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                               );
                                             },
                                             child: isHidden == true
-                                                ? SizedBox()
+                                                ? const SizedBox()
                                                 : Row(
                                                     children: [
                                                       const CircleAvatar(
@@ -698,7 +691,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                               itemBuilder: (context, index) {
                                                 var item = state.departments[index];
                                                 return Card(
-                                                    margin: EdgeInsets.all(4),
+                                                    margin: const EdgeInsets.all(4),
                                                     child: ListTile(
                                                       onTap: () async {
                                                         await cubit.fetchAgentByDepartmentsCubit(id: item.teamId).then((data) {
@@ -1192,7 +1185,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                                       child: Icon(Icons.add, size: 14.0),
                                                     ),
                                                     Padding(
-                                                      padding: EdgeInsets.only(left: 5.0),
+                                                      padding: const EdgeInsets.only(left: 5.0),
                                                       child: Text(translation(context).addnew),
                                                     )
                                                   ],
@@ -1751,6 +1744,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
 
   String? isSelected;
 
+  final GlobalKey _popupKey = GlobalKey();
   // String initMic = "Báo giá";
   _offsetPopup(TicketNewState state) => DropdownButtonHideUnderline(
           child: Material(
@@ -1777,64 +1771,89 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
               buttonHeight: 30,
               itemHeight: 30),
           if (Authorize().IsAdd('macro'))
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                DropdownButton2(
-                    dropdownDecoration: const BoxDecoration(borderRadius: BorderRadius.all(Radius.circular(10.0))),
-                    offset: const Offset(0.0, 100.0),
-                    dropdownMaxHeight: 150,
-                    alignment: AlignmentDirectional.center,
-                    itemPadding: EdgeInsets.zero,
-                    hint: state.macros.isEmpty
-                        ? Text(translation(context).emptyMacros,
-                            style: const TextStyle(fontSize: 14, color: Colors.grey), overflow: TextOverflow.ellipsis)
-                        : Text(translation(context).macros,
-                            style: const TextStyle(fontSize: 14, color: Colors.grey), overflow: TextOverflow.ellipsis),
-                    value: isSelected,
-                    scrollbarAlwaysShow: true,
-                    items: <DropdownMenuItem>[
-                      for (var i in state.macros)
-                        DropdownMenuItem<String>(
-                            value: i.action.value,
-                            onTap: () async {
-                              await cubit.onUpdateMacro(i);
-                              editTingTitle.text = cubit.changeTitleMacros(i.action.value);
-                              editTingAnswer.text = cubit.updateTextFieldAnswer(i.action.value, i.action.type);
-                              controller.clear();
-                              controller.insertHtml(i.answer);
-                            },
-                            child: SizedBox(
-                                width: 120,
-                                child: Padding(
-                                    padding: const EdgeInsets.only(left: 8.0),
-                                    child: Text(i.action.value, maxLines: 2, overflow: TextOverflow.ellipsis))))
-                    ],
-                    onChanged: (data) {
-                      setState(() {
-                        isSelected = data;
+            (state.macros.isEmpty)
+                ? GestureDetector(
+                    child: SizedBox(
+                      height: 48.0,
+                      child: Row(
+                        children: [_buildTextMacros(context), const SizedBox(width: 10), const Icon(Icons.arrow_drop_down)],
+                      ),
+                    ),
+                    onTap: () async {
+                      await cubit.getMacros();
+                      Future.delayed(const Duration(milliseconds: 200), () {
+                        final popupButton = _popupKey.currentState as DropdownButton2State?;
+                        popupButton?.callTap();
                       });
-                    }),
-                const SizedBox(width: 6.0),
-                if (isSelected != null)
-                  IconButton(
-                      onPressed: () {
-                        setState(() {
-                          isSelected = null;
-                          editTingAnswer.text = '';
-                          editTingTitle.text = '';
-                        });
-
-                        cubit.resetMacros();
-                        cubit.clearHtml();
-                      },
-                      icon: Icon(Icons.highlight_remove_rounded, size: 18.0))
-              ],
-            ),
+                    },
+                  )
+                : Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      DropdownButton2(
+                          key: _popupKey,
+                          dropdownDecoration: const BoxDecoration(borderRadius: BorderRadius.all(Radius.circular(10.0))),
+                          offset: const Offset(0.0, 100.0),
+                          dropdownMaxHeight: 150,
+                          alignment: AlignmentDirectional.center,
+                          itemPadding: EdgeInsets.zero,
+                          hint: state.macros.isEmpty
+                              ? Text(translation(context).emptyMacros,
+                                  style: const TextStyle(fontSize: 14, color: Colors.grey), overflow: TextOverflow.ellipsis)
+                              : Text(translation(context).macros,
+                                  style: const TextStyle(fontSize: 14, color: Colors.grey), overflow: TextOverflow.ellipsis),
+                          value: isSelected,
+                          scrollbarAlwaysShow: true,
+                          items: <DropdownMenuItem>[
+                            for (var i in state.macros)
+                              DropdownMenuItem<String>(
+                                  value: i.action.value,
+                                  onTap: () async {
+                                    await cubit.onUpdateMacro(i);
+                                    editTingTitle.text = cubit.changeTitleMacros(i.action.value);
+                                    editTingAnswer.text = cubit.updateTextFieldAnswer(i.action.value, i.action.type);
+                                    controller.clear();
+                                    controller.insertHtml(i.answer);
+                                  },
+                                  child: SizedBox(
+                                      width: 120,
+                                      child: Padding(
+                                          padding: const EdgeInsets.only(left: 8.0),
+                                          child: Text(i.action.value,
+                                              maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12)))))
+                          ],
+                          onChanged: (data) {
+                            setState(() {
+                              isSelected = data;
+                            });
+                          }),
+                      // const SizedBox(width: 0.0),
+                      if (isSelected != null)
+                        IconButton(
+                            onPressed: () {
+                              SipCubit.instance.isOpenInFile = true;
+                              Future.delayed(const Duration(milliseconds: 200), () {
+                                setState(() {
+                                  isSelected = null;
+                                  editTingAnswer.text = '';
+                                  editTingTitle.text = '';
+                                });
+                                cubit.resetMacros();
+                                cubit.clearHtml();
+                              });
+                            },
+                            icon: const Icon(Icons.highlight_remove_rounded, size: 18.0))
+                    ],
+                  ),
         ]),
       ));
 
   final HtmlEditorController controller = HtmlEditorController();
+
+  Text _buildTextMacros(BuildContext context) {
+    return Text(translation(context).macros,
+        textAlign: TextAlign.end, style: const TextStyle(fontSize: 14, color: Colors.grey), overflow: TextOverflow.ellipsis);
+  }
 
   _buildBottom(BuildContext context, TicketNewState state) {
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -2005,54 +2024,56 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                 ]))));
                   }))
           : const SizedBox(),
-      state.files.isEmpty
-          ? Container()
-          : Container(
-              color: kF4F4F4,
-              padding: const EdgeInsets.only(left: 15.0),
-              height: MediaQuery.of(context).size.height * 0.075,
-              child: GridView.builder(
-                  scrollDirection: Axis.horizontal,
-                  itemCount: state.files.length,
-                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 1,
-                  ),
-                  itemBuilder: (BuildContext contexts, int index) {
-                    // provider = XFile(state.images![index].path);
+      if (state.files.isEmpty)
+        Container()
+      else
+        Container(
+            color: kF4F4F4,
+            padding: const EdgeInsets.only(left: 15.0),
+            height: MediaQuery.of(context).size.height * 0.075,
+            child: GridView.builder(
+                scrollDirection: Axis.horizontal,
+                itemCount: state.files.length,
+                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: 1,
+                ),
+                itemBuilder: (BuildContext contexts, int index) {
+                  // provider = XFile(state.images![index].path);
 
-                    return Padding(
-                        padding: const EdgeInsets.only(right: 5.0, top: 5.0),
-                        child: Stack(children: [
-                          Center(
+                  return Padding(
+                      padding: const EdgeInsets.only(right: 5.0, top: 5.0),
+                      child: Stack(children: [
+                        Center(
+                            child: Column(children: [
+                          GestureDetector(
+                              onTap: () {
+                                SipCubit.instance.isOpenInFile = true;
+                                Future.delayed(const Duration(milliseconds: 200), () => OpenFile.open(state.files[index].path));
+                              },
                               child: Column(children: [
-                            GestureDetector(
+                                result == true
+                                    ? SvgPicture.asset('assets/icon/pdf-icon.svg', height: 30.0, width: 30.0)
+                                    : SvgPicture.asset('assets/icon/docx-icon.svg', height: 30.0, width: 30.0),
+                                Padding(
+                                    padding: const EdgeInsets.only(left: 5.0),
+                                    child: ConstrainedBox(
+                                        constraints: const BoxConstraints(
+                                          maxWidth: 120,
+                                          maxHeight: 25,
+                                        ),
+                                        child: Text('${File(state.files[index].path.split('/').last)}',
+                                            style: const TextStyle(overflow: TextOverflow.ellipsis, fontSize: 8.0), maxLines: 2)))
+                              ]))
+                        ])),
+                        Positioned(
+                            right: 4.0,
+                            child: GestureDetector(
                                 onTap: () {
-                                  OpenFile.open(state.files[index].path);
+                                  removeFile(contexts, index, state);
                                 },
-                                child: Column(children: [
-                                  result == true
-                                      ? SvgPicture.asset('assets/icon/pdf-icon.svg', height: 30.0, width: 30.0)
-                                      : SvgPicture.asset('assets/icon/docx-icon.svg', height: 30.0, width: 30.0),
-                                  Padding(
-                                      padding: const EdgeInsets.only(left: 5.0),
-                                      child: ConstrainedBox(
-                                          constraints: const BoxConstraints(
-                                            maxWidth: 120,
-                                            maxHeight: 25,
-                                          ),
-                                          child: Text('${File(state.files[index].path.split('/').last)}',
-                                              style: const TextStyle(overflow: TextOverflow.ellipsis, fontSize: 8.0), maxLines: 2)))
-                                ]))
-                          ])),
-                          Positioned(
-                              right: 4.0,
-                              child: GestureDetector(
-                                  onTap: () {
-                                    removeFile(contexts, index, state);
-                                  },
-                                  child: const Icon(size: 18.0, Icons.remove_circle, color: Colors.red)))
-                        ]));
-                  })),
+                                child: const Icon(size: 18.0, Icons.remove_circle, color: Colors.red)))
+                      ]));
+                })),
       _buildItemsOption(context, state)
     ]);
   }
@@ -2068,18 +2089,21 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                 Expanded(
                     child: GestureDetector(
                         onTap: () {
+                          SipCubit.instance.isOpenInFile = true;
                           loadingImage();
                         },
                         child: Image.asset('assets/images/gallery_4.png', height: 20.0, width: 20.0, color: kGreyTextColor))),
                 Expanded(
                     child: GestureDetector(
                         onTap: () {
+                          SipCubit.instance.isOpenInFile = true;
                           getImageFromCamera(context);
                         },
                         child: Image.asset('assets/images/camera_4.png', height: 28.0, width: 28.0, color: kGreyTextColor))),
                 Expanded(
                     child: GestureDetector(
                         onTap: () async {
+                          SipCubit.instance.isOpenInFile = true;
                           getFile(context);
                         },
                         child: Image.asset('assets/images/attachment_4.png', height: 28.0, width: 28.0, color: kGreyTextColor)))

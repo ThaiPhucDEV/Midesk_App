@@ -1,13 +1,17 @@
 // ignore_for_file: prefer_interpolation_to_compose_strings, avoid_print, sort_child_properties_last, unnecessary_string_interpolations, use_build_context_synchronously, avoid_unnecessary_containers
 
+import 'dart:developer';
+
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:lottie/lottie.dart';
 import 'package:midesk/bloc/auth_bloc/auth_bloc.dart';
 import 'package:midesk/bloc/auth_bloc/auth_event.dart';
+import 'package:midesk/bloc/home/home_cubit.dart';
 import 'package:midesk/bloc/notification_cubit/notification_cubit.dart';
 import 'package:midesk/bloc/setting_bloc/cubit/setting_cubit.dart';
 import 'package:midesk/bloc/setting_bloc/cubit/setting_state.dart';
@@ -25,11 +29,14 @@ import 'package:midesk/screen/home_screen/bottomNav/ticket/component/avatar_widg
 import 'package:midesk/screen/home_screen/bottomNav/ticket/export/export_ticket_detail.dart';
 import 'package:midesk/service/call_service.dart';
 import 'package:midesk/utils/accessories/size/scale_size.dart';
+import 'package:midesk/utils/my_navigator.dart';
 import 'package:midesk/utils/preference_utils.dart';
 import 'package:midesk/utils/validator/custom_validator.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:permission_handler/permission_handler.dart';
+import 'package:quill_html_editor/quill_html_editor.dart';
 import '../../../../../bloc/chat_bloc/chat_cubit.dart';
+import '../../../../../bloc/home/home_state.dart';
 import '../../../../../bloc/order/order_cubit.dart';
 import '../../../../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import '../../../../../model/call/sip_info.dart';
@@ -195,19 +202,16 @@ class _SettingScreenState extends State<SettingScreen> with SipListener {
     String deviceId = await _getId();
     // case 1: remove token -> logout
     if (MyApp.network == NetworkStatus.connect) {
-      FirebaseTokenRepository()
-          .deleteToken(deviceId, data.data_user.agent_id)
-          .whenComplete(() => {
-                BlocProvider.of<TicketsCubit>(context).closeSocketChat(),
-                // print("[DELETE TOKEN FIREBASE]  ${value.toString()}"),
-                print("####==deleteToken==######"),
-              })
-          .then((value) {
+      FirebaseTokenRepository().deleteToken(deviceId, data.data_user.agent_id).whenComplete(() {
+        BlocProvider.of<TicketsCubit>(context).closeSocketChat();
+        // print("[DELETE TOKEN FIREBASE]  ${value.toString()}"),
+        print("####==deleteToken==######");
+      }).then((value) {
         //case 2 : no remove token and logout
         BlocProvider.of<AuthenticationBloc>(context).add(AuthenticationLoggedOut());
         BlocProvider.of<TicketsCubit>(context).resetState();
         BlocProvider.of<ChatCubit>(context).resetState();
-        BlocProvider.of<ChatCubit>(context).isLoadedData = false;
+        // BlocProvider.of<ChatCubit>(context).isLoadedData = false;
       });
     } else {
       FunctionCommon().dialogHandleByStatusCode('noInternet', 'noInternet', () {
@@ -639,10 +643,10 @@ class _SettingScreenState extends State<SettingScreen> with SipListener {
                                 color: checkRegister ? kThemeApp : Colors.grey.withOpacity(0.6),
                               )),
                           Container(
-                              margin: EdgeInsets.only(left: 5.0),
+                              margin: const EdgeInsets.only(left: 5.0),
                               decoration: BoxDecoration(
                                   color: checkRegister ? kThemeApp : Colors.grey.withOpacity(0.6), borderRadius: BorderRadius.circular(10.0)),
-                              child: Container(width: 10.0, height: 10.0))
+                              child: const SizedBox(width: 10.0, height: 10.0))
                         ],
                       ),
                     ]),
@@ -667,26 +671,7 @@ class _SettingScreenState extends State<SettingScreen> with SipListener {
                     borderRadius: BorderRadius.circular(20.0)),
                 alignment: Alignment.centerLeft,
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  if (Platform.isAndroid)
-                    GestureDetector(
-                      onTap: () => handleLaunchApp(!canAutoLaunch),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          buildButton(icon: Icons.launch, data: "\t" + translation(context).autoLaunchApp),
-                          Switch(
-                            value: canAutoLaunch,
-                            onChanged: handleLaunchApp,
-                            inactiveTrackColor: canAutoLaunch ? Colors.green : Colors.grey,
-                            activeTrackColor: canAutoLaunch ? Colors.green : Colors.grey,
-                            activeColor: canAutoLaunch ? Colors.white : Colors.white,
-                          ),
-                        ],
-                      ),
-                    ),
                   GestureDetector(
-                    // borderRadius:
-                    //     const BorderRadius.all(Radius.circular(5.0)),
                     onTap: () => {
                       showDialog(
                         builder: (context) {
@@ -726,16 +711,10 @@ class _SettingScreenState extends State<SettingScreen> with SipListener {
                         },
                         context: context,
                       )
-
-                      // Navigator.of(context).push(CupertinoPageRoute(
-                      //   builder: (_) => const SettingsScreenDetail(),
-                      // )),
                     },
                     child: buildButton(icon: FontAwesomeIcons.globe, data: "\t" + translation(context).language),
                   ),
                   GestureDetector(
-                      // borderRadius:
-                      //     const BorderRadius.all(Radius.circular(5.0)),
                       child: buildButton(icon: FontAwesomeIcons.lock, data: "\t" + translation(context).password),
                       onTap: () {
                         Navigator.push(
@@ -744,41 +723,118 @@ class _SettingScreenState extends State<SettingScreen> with SipListener {
                                 builder: (context) =>
                                     BlocProvider(create: (context) => SettingCubit(SettingRepo()), child: const ChangePasswordScreen())));
                       }),
-                  const Padding(
-                    padding: EdgeInsets.symmetric(vertical: 8),
-                    child: Text("Module", style: TextStyle(fontWeight: FontWeight.w500)),
-                  ),
-                  GestureDetector(
-                      // borderRadius:
-                      //     const BorderRadius.all(Radius.circular(5.0)),
-                      child: buildButton(
-                          icon: null,
-                          image: Image.asset('assets/icon/calendar.png', color: '737373'.HexToColor()),
-                          data: "\t" + translation(context).event),
-                      onTap: () {
-                        Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                                builder: (context) => ScreenEvent(
-                                      scrollController: ScrollController(),
-                                    )));
-                      }),
-                  GestureDetector(
-                      // borderRadius:
-                      //     const BorderRadius.all(Radius.circular(5.0)),
-                      child: buildButton(
-                          icon: null, image: Image.asset('assets/icon/bag-shopping.png', color: '737373'.HexToColor()), data: "\t" + 'Order'),
-                      onTap: () {
-                        Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                                builder: (context) => BlocProvider(
-                                      create: (context) => OrderCubit(),
-                                      child: ScreenOrder(scrollController: widget.scrollController),
-                                      lazy: true,
-                                    )));
-                        // BlocProvider<OrderCubit>(create: (context) => OrderCubit(), child: const ScreenOrder()),
-                      }),
+                  if (CallService.getInfoSip()?.extension != null)
+                    BlocBuilder<HomeCubit, HomeState>(
+                      builder: (context, state) {
+                        //initial for button call
+                        bool keyButton = PreferenceUtils.getBool('addButtonCall') ?? false;
+                        log('keyButton $keyButton');
+                        BlocProvider.of<HomeCubit>(context).updateStateButton(keyButton);
+
+                        return SizedBox(
+                          height: 25,
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Row(children: [
+                                const Icon(Icons.call, size: 18, color: Colors.grey),
+                                const SizedBox(width: 8.0),
+                                Text(translation(context).addButtonCall,
+                                    style: const TextStyle(color: Color.fromARGB(255, 93, 153, 95), fontWeight: FontWeight.w500, fontSize: 14))
+                              ]),
+                              Switch(
+                                  value: keyButton,
+                                  onChanged: (value) {
+                                    bool? keyButton = PreferenceUtils.getBool('addButtonCall') ?? false;
+                                    log('ontap key $keyButton');
+                                    PreferenceUtils.setBool('addButtonCall', !keyButton);
+                                    BlocProvider.of<HomeCubit>(context).updateStateButton(!keyButton);
+                                  },
+                                  inactiveTrackColor: keyButton ? Colors.green : Colors.grey,
+                                  activeTrackColor: keyButton ? Colors.green : Colors.grey,
+                                  activeColor: Colors.white),
+                            ],
+                          ),
+                        );
+                        // return GestureDetector(
+                        //     // borderRadius:
+                        //     //     const BorderRadius.all(Radius.circular(5.0)),
+                        //     child: buildButton(icon: FontAwesomeIcons.phone, data: "\t" + 'Thêm nút gọi điện'),
+                        //     onTap: () {
+                        //       BlocProvider.of<HomeCubit>(context).updateStateButton(state.activeCall);
+                        //       log('state.activeCall ${state.activeCall}');
+                        //     });
+                      },
+                    ),
+                  if (Platform.isAndroid)
+                    GestureDetector(
+                      onTap: () => handleLaunchApp(!canAutoLaunch),
+                      child: Container(
+                        margin: const EdgeInsets.only(top: 8.0),
+                        height: 35.0,
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            buildButton(icon: Icons.launch, data: "\t" + translation(context).autoLaunchApp),
+                            Switch(
+                              value: canAutoLaunch,
+                              onChanged: handleLaunchApp,
+                              inactiveTrackColor: canAutoLaunch ? Colors.green : Colors.grey,
+                              activeTrackColor: canAutoLaunch ? Colors.green : Colors.grey,
+                              activeColor: canAutoLaunch ? Colors.white : Colors.white,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  if (kDebugMode)
+                    Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        // TextButton(
+                        //   child: Text("avc"),
+                        //   onPressed: () {
+                        //     // MyNavigator.pushScreen(context, UserDetailScreen());
+                        //   },
+                        // ),
+                        const Padding(
+                          padding: EdgeInsets.symmetric(vertical: 8),
+                          child: Text("Module", style: TextStyle(fontWeight: FontWeight.w500)),
+                        ),
+                        GestureDetector(
+                            // borderRadius:
+                            //     const BorderRadius.all(Radius.circular(5.0)),
+                            child: buildButton(
+                                icon: null,
+                                image: Image.asset('assets/icon/calendar.png', color: '737373'.HexToColor()),
+                                data: "\t" + translation(context).event),
+                            onTap: () {
+                              Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                      builder: (context) => ScreenEvent(
+                                            scrollController: ScrollController(),
+                                          )));
+                            }),
+                        GestureDetector(
+                            // borderRadius:
+                            //     const BorderRadius.all(Radius.circular(5.0)),
+                            child: buildButton(
+                                icon: null, image: Image.asset('assets/icon/bag-shopping.png', color: '737373'.HexToColor()), data: "\t" + 'Order'),
+                            onTap: () {
+                              Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                      builder: (context) => BlocProvider(
+                                            create: (context) => OrderCubit(),
+                                            child: ScreenOrder(scrollController: widget.scrollController),
+                                            lazy: true,
+                                          )));
+                              // BlocProvider<OrderCubit>(create: (context) => OrderCubit(), child: const ScreenOrder()),
+                            }),
+                      ],
+                    ),
                   // if (kDebugMode)
                   // GestureDetector(
                   //     // borderRadius:
@@ -836,7 +892,7 @@ class _SettingScreenState extends State<SettingScreen> with SipListener {
           contentPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 17),
           isDense: true,
           border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-          focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: Colors.blue)),
+          focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: Colors.blue)),
         ),
         onChanged: (value) {
           switch (label) {

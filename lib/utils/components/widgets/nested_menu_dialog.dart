@@ -71,7 +71,7 @@ class _NestedMenuPageState extends State<NestedMenuPage> {
           Row(
             mainAxisAlignment: MainAxisAlignment.end,
             children: [
-              SizedBox(),
+              const SizedBox(),
               Text(
                 translation(context).suggest,
                 style: TextStyleCustom.dynamicLightTextStyle(fontStyle: FontStyle.italic, fontSize: 13, fontWeight: FontWeight.w400),
@@ -90,10 +90,7 @@ class _NestedMenuPageState extends State<NestedMenuPage> {
                     updateMenu(item.children);
                   } else {
                     if (widget.cubit is TicketNewState) {
-                      bloc.changeLabel(
-                        idLabel: item.id.toString(),
-                        dataMockup: item.name,
-                      );
+                      bloc.changeLabel(idLabel: item.id.toString(), data: item.name);
                       Navigator.of(context).pop();
                     } else {
                       bloc.updateLabelTicketCubit(

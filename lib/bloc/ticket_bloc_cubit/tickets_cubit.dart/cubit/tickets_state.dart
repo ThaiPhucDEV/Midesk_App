@@ -162,6 +162,7 @@ class LoadingState extends SearchState {}
 class TicketsState extends Equatable {
   //--ticket--//
   final StateStatus status;
+  bool addButtonCall = false;
   bool showPin = false;
   bool hideTime = false;
   final String message;
@@ -218,6 +219,7 @@ class TicketsState extends Equatable {
       this.searchedAgents = const [],
       this.channels = const [],
       this.department,
+      this.addButtonCall = false,
       this.canLoadmore = false,
       this.showPin = false,
       this.isHideBottom = true,
@@ -251,6 +253,7 @@ class TicketsState extends Equatable {
 
   @override
   List<Object?> get props => [
+        addButtonCall,
         ticketPins,
         status,
         dataTotal,
@@ -303,6 +306,7 @@ class TicketsState extends Equatable {
       List<DataChannel>? channels,
       List<Tickets>? ticketMerges,
       List<Tickets>? ticketPins,
+      bool? addButtonCall,
       bool? lengthMerge,
       String? agent,
       int? idAgent,
@@ -336,6 +340,7 @@ class TicketsState extends Equatable {
       Datas1? contacts,
       FilterTicketStatus? filterTicketStatus}) {
     return TicketsState(
+        addButtonCall: addButtonCall ?? this.addButtonCall,
         filterTimeTicketContact: filterTimeTicketContact ?? this.filterTimeTicketContact,
         firstFl: firstFl ?? this.firstFl,
         ticketPins: ticketPins ?? this.ticketPins,

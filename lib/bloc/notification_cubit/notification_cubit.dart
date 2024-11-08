@@ -28,7 +28,7 @@ class NotificationCubit extends Cubit<NotificationState> {
       if (refresh == true) {
         emit(state.copyWith(state: StateNotifiCation.loading));
       }
-      await repo.fetchNotifications(id: id, page: 1).then((value) {
+      await repo.fetchNotify(id: id, page: 1).then((value) {
         var lengthTo = value['to'] ?? 0;
         int lengthTotal = value['total'] ?? 0;
         if (lengthTo == lengthTotal) {
@@ -56,7 +56,7 @@ class NotificationCubit extends Cubit<NotificationState> {
   void tryCatchError(AppException e) {
     bool showError = true;
     if (e is TimeOutException) {
-      emit(state.copyWith(state: StateNotifiCation.handleByStatusCode, message: 'TimeOutException', isVisibi: showError));
+      // emit(state.copyWith(state: StateNotifiCation.handleByStatusCode, message: 'TimeOutException', isVisibi: showError));
     } else if (e is NoInternet) {
       emit(state.copyWith(state: StateNotifiCation.noInternet, message: 'NoInternet', isVisibi: showError));
     } else if (e is PageNotFoundException) {
@@ -76,12 +76,12 @@ class NotificationCubit extends Cubit<NotificationState> {
   }
 
 //loadmore notification
-  loadMoreNotifications({required int id}) async {
+  loadMoreNotify({required int id}) async {
     emit(state.copyWith(canLoadmore: true));
     if (state.canLoadmore == false) return;
     emit(state.copyWith(page: state.page + 1));
 
-    await repo.fetchNotifications(id: id, page: state.page).then((value) {
+    await repo.fetchNotify(id: id, page: state.page).then((value) {
       int lengthTotal = value['total'];
       int lengthTo = value['to'] ?? value['total'];
 

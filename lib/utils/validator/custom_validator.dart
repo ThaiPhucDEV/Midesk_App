@@ -10,4 +10,10 @@ class MyValidator {
     final numberOnlyRegex = RegExp(r'^[0-9]+$');
     return !numberOnlyRegex.hasMatch(text);
   }
+
+  // static
+  static bool isCharacter(String input) {
+    final numberOnlyRegex = RegExp(r'^[0-9]+$');
+    return numberOnlyRegex.hasMatch(input); //RegExp(r'[a-zA-Z]').hasMatch(input)
+  }
 }

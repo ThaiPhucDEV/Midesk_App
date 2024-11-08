@@ -36,7 +36,6 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
       // var inValid = 'Access token is invalid';
       // var reconnectOA = 'Reconnect OA';
       var keyErrorJson = "${p0['errorMessage']}";
-
       // if (keyErrorJson.contains(reconnectOA) || keyErrorJson.contains(inValid)) {
       if (!_isDisposed) {
         emit(state.copyWith(mess: keyErrorJson, status: Status.reconnectOA, isSended: false));
@@ -46,18 +45,18 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
       // }
     });
     _socket.listenHandleMessNotToken((p0) {
-      var data = "${p0['message']}".contains('Not found');
+      log('handle Message1 ::${p0['message']}');
+      bool data = "${p0['message']}".contains('Not found');
+      log("handle listenHandleMessNotToken:::  $data");
       if (data) {
         emit(state.copyWith(mess: 'DisconnectZalo', status: Status.reconnectOA, isSended: false));
         emit(state.copyWith(status: Status.success, isSended: false));
-        log('===:: EVENT HANDLE MESSAGE SOCKET $p0');
+        log('===:: EVENT HANDLE MESSAGE SOCKET Response  $p0');
       }
     });
     _socket.listenMessage((newMessages) {
-      log('NEW listenMess3age $newMessages');
-      if (_isDisposed) {
-        return;
-      }
+      log('NEW listenMessage $newMessages');
+      if (_isDisposed) return;
       String? idNewMess;
       // if (state.status == Status.success) {
       // if (newMessages.first.channel == 'facebook') {
@@ -94,7 +93,7 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
                 break;
               }
           }
-        }, milliseconds: state.chatMessage.first.channel == 'facebook' && state.chatMessage.first.type == 'inbox' ? 2000 : 0);
+        }, milliseconds: state.chatMessage.first.channel == 'facebook' && state.chatMessage.first.type == 'inbox' ? 1500 : 0);
 
         // if (newMessages.last.reply == 1) {
         //   print('data reply1 ${newMessages.last.reply}');
@@ -142,8 +141,9 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
   int lengthOffset = 0;
   late bool resultCompare;
   int numberLiked = 0;
-
+  String? sampleMessSearch;
   bool _isDisposed = false;
+
   void dispose() {
     // _socket.dispose();
     _isDisposed = true;
@@ -302,9 +302,19 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
     }
   }
 
-  void getTemplateMessage({String? dataSearch}) async {
-    var data = await ticketRepo.getTemplateMessage(dataSearch);
-    emit(state.copyWith(templates: data, status: Status.success, mess: 'search template'));
+  void changePageSampleMess(int page) {
+    emit(state.copyWith(pageSampleMess: page, status: Status.success, mess: 'page template'));
+  }
+
+  void getTemplateMessage({String? dataSearch, int? page = 1, bool loadMore = false}) async {
+    sampleMessSearch = dataSearch;
+
+    var data = await ticketRepo.getTemplateMessage(sampleMessSearch, page: page);
+    if (loadMore) {
+      emit(state.copyWith(templates: [...state.templates, ...data], status: Status.success, mess: 'search template', pageSampleMess: page));
+    } else {
+      emit(state.copyWith(templates: data, status: Status.success, mess: 'search template', pageSampleMess: page));
+    }
     print('templates ${state.templates}');
   }
 
@@ -312,6 +322,7 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
     // if (state.isSended == false) {
     emit(state.copyWith(isSended: true));
     imagesSending = state.imageList.toList();
+
     _socket.sendMessage(chat, message, state.imageList, typeChat);
     if (message != state.content) {
       emit(state.copyWith(content: '', mess: 'clear content'));
@@ -340,10 +351,13 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
     }
   }
 
+  static bool isDispose = false;
   String? idChat;
   Future initData(ChatMessage chats, {List<ChatMessage>? dataChat = const [], int countNewChat = -1, String? typeChat}) async {
     //currentDetailChat
+    isDispose = false;
     ChatCubit.isContextDetail = true;
+
     idChat = chats.id.toString();
     var dd = PreferenceUtils.getString('newChat') ?? "";
     //change seen
@@ -361,6 +375,7 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
           id: chats.channel == 'chat' ? chats.id_channel : chats.id_key, dataChat: [], typeChat: typeChat, channel: chats.channel, flag: chats.flag);
     }
     await IsarService().changeSeenChatMessage("${chats.id}");
+    // if (isDispose) return;
     emit(state.copyWith(chatSolved: chats.flag == 1 ? true : false));
   }
 
@@ -582,7 +597,7 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
 
   void tryCatchError(AppException e) {
     if (e is TimeOutException) {
-      emit(state.copyWith(status: Status.handleByStatusCode, mess: 'TimeOutException', canLoadmore: false));
+      // emit(state.copyWith(status: Status.handleByStatusCode, mess: 'TimeOutException', canLoadmore: false));
     } else if (e is NoInternet) {
       emit(state.copyWith(status: Status.handleByStatusCode, mess: 'NoInternet', canLoadmore: false, isHideMoreAction: true));
     } else if (e is PageNotFoundException) {

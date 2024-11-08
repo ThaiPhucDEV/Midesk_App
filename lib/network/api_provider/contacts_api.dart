@@ -27,7 +27,6 @@ class ContactAPI {
 
   // create contact
   Future createContactAPI({required DataContacts contact}) async {
-    String url = 'contact';
     Map<String, dynamic> body = {'fullname': contact.fullname, 'phone': contact.phone, 'email': contact.email, 'address': contact.address};
     //case 1
     // await _apiDioHttpProvider.dioPostRequest(ConstantBase.getAllContact, body: body).onError((AppException error, stackTrace) {

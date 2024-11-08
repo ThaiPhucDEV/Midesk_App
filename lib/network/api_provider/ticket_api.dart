@@ -1121,7 +1121,6 @@ class TicketAPI {
     try {
       Map<String, dynamic> body = {"page": "1", "order_by": "datecreate:desc,id:asc"};
       var rs = await _apiDioHttpProvider.dioGetRequest('v3/marco', params: body);
-      log('list data Macros $rs');
       return rs;
     } catch (e) {
       print('bug getMacros ' + e.toString());
@@ -1201,9 +1200,9 @@ class TicketAPI {
     }
   }
 
-  getTemplateMessage(String? data) async {
+  getTemplateMessage(String? data, {int? page = 1}) async {
     try {
-      var param = {"page": 1, 'limit': 10, 'filter': data}; //{{url}}api/v3/sample-message?page=1&limit=10
+      var param = {"page": page, 'limit': 10, 'filter': data}; //{{url}}api/v3/sample-message?page=1&limit=10
       var res = await _apiDioHttpProvider.dioGetRequest('v3/sample-message', params: param);
       if (res != null) {
         print("RESULT getTemplateMessage $res");
@@ -1314,6 +1313,17 @@ class TicketAPI {
     try {
       var res = await _apiDioHttpProvider.dioPutRequest('v3/event/${data.ticketId}', params: params);
       print('updateEvent event $res');
+      return res;
+    } on AppException catch (e) {
+      return Future.error(e);
+    }
+  }
+
+  Future getContactByPhone(String phone) async {
+    try {
+      var params = {'search': 'phone<=>$phone'};
+      var res = await _apiDioHttpProvider.dioGetRequest('v2/contact', params: params);
+      print('Result getContactByPhone :::: $params :: DATA: $res');
       return res;
     } on AppException catch (e) {
       return Future.error(e);

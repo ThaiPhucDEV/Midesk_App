@@ -860,8 +860,8 @@ class TicketRepository {
     }
   }
 
-  Future<List<Template>> getTemplateMessage(String? data) async {
-    var res = await api.getTemplateMessage(data);
+  Future<List<Template>> getTemplateMessage(String? data, {int? page = 1}) async {
+    var res = await api.getTemplateMessage(data, page: page);
 
     return (res['data']['data'] as List).map((e) => Template.fromJson(e)).toList();
   }
@@ -926,6 +926,14 @@ class TicketRepository {
   updateEventRepo(NewEvent data) async {
     try {
       await api.updateEvent(data);
+    } on AppException catch (e) {
+      return Future.error(e);
+    }
+  }
+
+  Future getContactByPhone(String phone) async {
+    try {
+      return await api.getContactByPhone(phone);
     } on AppException catch (e) {
       return Future.error(e);
     }

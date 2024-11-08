@@ -27,8 +27,7 @@ class PageNotFoundException extends AppException {
 }
 
 class NoPermissionException extends AppException {
-  NoPermissionException({int? errorCode, String? message})
-      : super(errorCode ?? 403, message ?? "You dont have pemission", "No permission");
+  NoPermissionException({int? errorCode, String? message}) : super(errorCode ?? 403, message ?? "You dont have pemission", "No permission");
 }
 
 class InvalidInputException extends AppException {

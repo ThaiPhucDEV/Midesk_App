@@ -61,7 +61,6 @@ class _InputMessage extends State<ChatTextInput> {
       FontAwesomeIcons.smileWink,
       color: Colors.grey,
       size: 20);
-  var result;
   late ChatPageCubit cubit;
   var chatBackup = ChatMessage();
   final scrollController = ScrollController();
@@ -80,6 +79,19 @@ class _InputMessage extends State<ChatTextInput> {
         });
       }
     });
+    controller.addListener(() {
+      _scrollListener();
+    });
+  }
+
+  void _scrollListener() {
+    if (mounted) {
+      if (controller.position.pixels == controller.position.maxScrollExtent) {
+        int page = cubit.state.pageSampleMess + 1;
+        cubit.getTemplateMessage(dataSearch: cubit.sampleMessSearch, page: page, loadMore: true);
+        print('page loadmore sample message:: $page');
+      }
+    }
   }
 
   //
@@ -195,7 +207,7 @@ class _InputMessage extends State<ChatTextInput> {
                                     },
                                     child: Stack(children: [
                                       Container(
-                                          margin: EdgeInsets.only(top: 10.0, right: 4.0),
+                                          margin: const EdgeInsets.only(top: 10.0, right: 4.0),
                                           decoration: item.split('/').last.contains('png') || item.split('/').last.contains('jpg')
                                               ? null
                                               : BoxDecoration(
@@ -260,20 +272,6 @@ class _InputMessage extends State<ChatTextInput> {
                               onTap: () {
                                 showModal();
                               }),
-
-                          // ignore: prefer_const_constructors
-                          // suffixIcon: IconButton(
-                          //   icon: _emojiIcon,
-                          //   onPressed: () {
-                          //     FocusScope.of(context).unfocus();
-                          //     focusNode.canRequestFocus = false;
-                          //     setState(() {
-                          //       showEmoji = !showEmoji;
-                          //       _emojiIcon = const Icon(
-                          //           FontAwesomeIcons.keyboard);
-                          //     });
-                          //   },
-                          // ),
                         ),
                         keyboardType: TextInputType.text,
                         textInputAction: TextInputAction.send,
@@ -281,10 +279,12 @@ class _InputMessage extends State<ChatTextInput> {
                         controller: textController,
                         onSubmitted: (value) {
                           if (textController.text.isNotEmpty || state.imageList.isNotEmpty) {
+                            if (state.isSended!) return;
                             widget.onChatSubmitted(textController.text);
                           }
                         },
                         onChanged: (text) {
+                          if (state.isSended!) return;
                           cubit.changeContent(text);
                         },
                         textCapitalization: TextCapitalization.sentences)),
@@ -345,12 +345,8 @@ class _InputMessage extends State<ChatTextInput> {
                       color: Theme.of(context).primaryColor,
                       onPressed: (!widget.isBlockSendFB)
                           ? () {
-                              // //socket?.sendMessage(widget.chats, textController.text);
-                              // if (textController.text.isNotEmpty || state.imageList.isNotEmpty) {
-                              //   widget.onChatSubmitted(textController.text);
-                              // }
-
                               if (textController.text.isNotEmpty || state.imageList.isNotEmpty) {
+                                if (state.isSended!) return;
                                 widget.onChatSubmitted(textController.text);
                                 textController.text = '';
                               }
@@ -435,8 +431,8 @@ class _InputMessage extends State<ChatTextInput> {
   }
 
   final ButtonStyle raisedButtonStyle = ElevatedButton.styleFrom(
-    onPrimary: Colors.black87,
-    primary: const Color.fromARGB(255, 11, 147, 115),
+    foregroundColor: Colors.black87,
+    backgroundColor: const Color.fromARGB(255, 11, 147, 115),
     minimumSize: const Size(88, 36),
     padding: const EdgeInsets.symmetric(horizontal: 16),
     shape: const RoundedRectangleBorder(
@@ -466,9 +462,7 @@ class _InputMessage extends State<ChatTextInput> {
                   ),
                   itemBottomSheet(
                       onData: () {
-                        SipCubit.instance.isBlockLife = true;
                         getImagePicker().then((data) {
-                          SipCubit.instance.isBlockLife = false;
                           if (!data) {
                             Navigator.pop(context);
                           } else {
@@ -498,14 +492,13 @@ class _InputMessage extends State<ChatTextInput> {
                   //     url: 'assets/images/camera_4.png'),
                   itemBottomSheet(
                       onData: () {
-                        SipCubit.instance.isBlockLife = true;
                         if (isTypeFB()) {
                           MySnackBar.showSnackBar(context, title: translation(context).alertNoSupportFileFB, color: kredAccent);
                           Navigator.of(context).pop();
                           return;
                         }
+                        SipCubit.instance.isOpenInFile = true;
                         getFile().then((data) {
-                          SipCubit.instance.isBlockLife = false;
                           if (!data) {
                             Navigator.pop(context);
                           } else {
@@ -552,9 +545,17 @@ class _InputMessage extends State<ChatTextInput> {
     final extension = p.extension(path);
     print('extension $extension');
     if (rs != null) {
+      //gioi han 5mb
+      const int maxFileSize = 5 * 1024 * 1024;
       List<File> files = rs.paths.map((path) => File(path!)).toList();
-      cubit.loadingFile(files);
-      return true;
+      if (files.first.lengthSync() < maxFileSize) {
+        cubit.loadingFile(files);
+        return true;
+      } else {
+        if (mounted) {
+          MySnackBar.showSnackBar(context, title: translation(context).alertsmallthanfile, color: kredAccent);
+        }
+      }
     }
     return false;
   }
@@ -582,32 +583,17 @@ class _InputMessage extends State<ChatTextInput> {
 
   Widget itemBottomSheet({required Function onData, required String title, required String url}) {
     return Container(
-      padding: const EdgeInsets.symmetric(vertical: 8.0, horizontal: 12.0),
-      child: GestureDetector(
-        onTap: () {
-          onData();
-        },
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.start,
-          children: [
-            Container(
-              padding: const EdgeInsets.all(8.0),
-              decoration: BoxDecoration(color: kThemeApp.withOpacity(0.7), borderRadius: const BorderRadius.all(Radius.circular(24.0))),
-              child: Image.asset(
-                url,
-                height: 30.0,
-                width: 30.0,
-              ),
-            ),
-            const SizedBox(width: 12.0),
-            Text(
-              title,
-              style: const TextStyle(fontWeight: FontWeight.bold),
-            )
-          ],
-        ),
-      ),
-    );
+        padding: const EdgeInsets.symmetric(vertical: 8.0, horizontal: 12.0),
+        child: GestureDetector(
+            onTap: () => onData(),
+            child: Row(mainAxisAlignment: MainAxisAlignment.start, children: [
+              Container(
+                  padding: const EdgeInsets.all(8.0),
+                  decoration: BoxDecoration(color: kThemeApp.withOpacity(0.7), borderRadius: const BorderRadius.all(Radius.circular(24.0))),
+                  child: Image.asset(url, height: 30.0, width: 30.0)),
+              const SizedBox(width: 12.0),
+              Text(title, style: const TextStyle(fontWeight: FontWeight.bold))
+            ])));
   }
 
   // void showModal2() {
@@ -660,22 +646,6 @@ class _InputMessage extends State<ChatTextInput> {
   //             'Cancel')), // onPressed parameter is optional by default will dismiss the ActionSheet
   //   );
   // }
-
-  Widget setupAlertDialoadContainer() {
-    return SizedBox(
-      height: 300.0, // Change as per your requirement
-      width: 300.0, // Change as per your requirement
-      child: ListView.builder(
-        shrinkWrap: true,
-        itemCount: 5,
-        itemBuilder: (BuildContext context, int index) {
-          return const ListTile(
-            title: Text('Gujarat, India'),
-          );
-        },
-      ),
-    );
-  }
 
   Widget showEmojiPicker() {
     return SizedBox(
@@ -732,7 +702,7 @@ class _InputMessage extends State<ChatTextInput> {
       source: ImageSource.gallery,
       maxHeight: 800,
       maxWidth: 800,
-      imageQuality: 1,
+      imageQuality: 100,
       // source: ImageSource.gallery
     );
     if (images != null) {
@@ -784,6 +754,7 @@ class _InputMessage extends State<ChatTextInput> {
     }
   }
 
+  ScrollController controller = ScrollController();
   TextEditingController searchTemplateController = TextEditingController();
   Widget buildChatTemplate(BuildContext context) {
     return BlocBuilder<ChatPageCubit, ChatsPageState>(
@@ -820,9 +791,9 @@ class _InputMessage extends State<ChatTextInput> {
                         borderSide: const BorderSide(color: Colors.grey, width: 0.0),
                       ),
                       hintText: translation(context).search,
-                      hintStyle: TextStyle(color: kCFCFCF),
+                      hintStyle: const TextStyle(color: kCFCFCF),
                       suffixIcon: IconButton(
-                        icon: Icon(Icons.highlight_remove),
+                        icon: const Icon(Icons.highlight_remove),
                         onPressed: () {
                           searchTemplateController.clear();
                           cubit.getTemplateMessage();
@@ -840,13 +811,14 @@ class _InputMessage extends State<ChatTextInput> {
                       children: [
                         Row(
                           children: [
-                            Expanded(child: Text(translation(context).shortcut, style: TextStyle(fontWeight: FontWeight.bold))),
-                            Expanded(child: Text(translation(context).category, style: TextStyle(fontWeight: FontWeight.bold))),
+                            Expanded(child: Text(translation(context).shortcut, style: const TextStyle(fontWeight: FontWeight.bold))),
+                            Expanded(child: Text(translation(context).category, style: const TextStyle(fontWeight: FontWeight.bold))),
                           ],
                         ),
                         Expanded(
                           child: ListView(
-                            padding: EdgeInsets.only(top: 8.0),
+                            controller: controller,
+                            padding: const EdgeInsets.only(top: 8.0),
                             children: [
                               for (var i in state.templates)
                                 InkWell(
@@ -877,7 +849,7 @@ class _InputMessage extends State<ChatTextInput> {
                                         crossAxisAlignment: CrossAxisAlignment.center,
                                         mainAxisAlignment: MainAxisAlignment.center,
                                         children: [
-                                          Expanded(child: Text("/${i.keyWord}", style: TextStyle(fontSize: 12))),
+                                          Expanded(child: Text("/${i.keyWord}", style: const TextStyle(fontSize: 12))),
                                           (i.images.isNotEmpty)
                                               ? Expanded(
                                                   child: Stack(
