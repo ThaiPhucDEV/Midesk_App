@@ -5,7 +5,6 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.PowerManager;
-import android.util.Log;
 
 import androidx.annotation.NonNull;
 import com.google.firebase.messaging.FirebaseMessagingService;
@@ -18,7 +17,6 @@ public class FCMService extends FirebaseMessagingService {
     @Override
     public void onMessageReceived(@NonNull RemoteMessage remoteMessage) {
         super.onMessageReceived(remoteMessage);
-        Log.i("flutter-native", "RemoteMessage: "+remoteMessage.getData());
         String type = remoteMessage.getData().get("type");
         if(type != null){
             SharedPreferences sharedPreferences = getSharedPreferences("FlutterSharedPreferences",MODE_PRIVATE);

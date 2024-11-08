@@ -6,8 +6,11 @@ enum AppCallingStateEnum { end, answer, disableButton, incoming, callOut }
 
 class AppCallingState extends AppCallState {
   AppCallingStateEnum callingState;
+  bool isOpeningTicketPage = false;
 
-  AppCallingState(this.callingState);
+  AppCallingState(
+    this.callingState,
+  );
 }
 
 class BuildWaveState extends AppCallState {}

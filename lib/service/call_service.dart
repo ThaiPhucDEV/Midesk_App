@@ -18,7 +18,8 @@ class CallService {
     required MiFoneHelper helper,
   }) async {
     final mediaConstraints = <String, dynamic>{'audio': true};
-    MediaStream localStream = await navigator.mediaDevices.getUserMedia(mediaConstraints);
+    MediaStream localStream =
+        await navigator.mediaDevices.getUserMedia(mediaConstraints);
     final listAU = localStream.getAudioTracks();
     for (var e in listAU) {
       e.enableSpeakerphone(false);
@@ -31,12 +32,14 @@ class CallService {
     bool isEnableSpeaker = false,
   }) async {
     final mediaConstraints = <String, dynamic>{'audio': true};
-    MediaStream localStream = await navigator.mediaDevices.getUserMedia(mediaConstraints);
+    MediaStream localStream =
+        await navigator.mediaDevices.getUserMedia(mediaConstraints);
     final listAU = localStream.getAudioTracks();
     for (var e in listAU) {
       e.enableSpeakerphone(isEnableSpeaker);
     }
-    call.answer(SipCubit.instance.helper.buildCallOptions(true), mediaStream: localStream);
+    call.answer(SipCubit.instance.helper.buildCallOptions(true),
+        mediaStream: localStream);
   }
 
   static Future<void> registerSip({Function? onSipNone}) async {
