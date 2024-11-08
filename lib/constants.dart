@@ -13,6 +13,7 @@ const kDefaultPadding = 20.0;
 const kDefaultPaddingScale = 5.0;
 
 const androidTimeOutAwaitCall = 4;
+const timeOutCall = 60;
 const iOSTimeOutAwaitCall = 17;
 
 const appName = 'Midesk Chat';

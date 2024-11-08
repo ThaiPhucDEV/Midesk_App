@@ -11,6 +11,11 @@ class AppCallingState extends AppCallState {
 
 class BuildWaveState extends AppCallState {}
 
+class BuildDisplayName extends AppCallState {
+  String name;
+  BuildDisplayName(this.name);
+}
+
 class SipCallState extends AppCallState {
   Color color;
   String message;

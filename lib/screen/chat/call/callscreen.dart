@@ -8,7 +8,11 @@ import 'package:midesk/bloc/call/cubit.dart';
 import 'package:midesk/bloc/call/state.dart';
 import 'package:midesk/constants.dart';
 
+import '../../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
+import '../../../model/home/contacts/contacts.dart';
 import '../../../service/libs/dart_sip/src/mifone_helper.dart';
+import '../../../service/socket/socket_service_chat.dart';
+import '../../../utils/preference_utils.dart';
 
 class CallingPage extends StatefulWidget {
   CallingPage(
@@ -51,6 +55,8 @@ class CallingPageState extends State<CallingPage> with TickerProviderStateMixin,
   static late CallCubit callCubit;
   static bool isOpenTicket = false;
   List<AnimationComponent> components = [];
+  String nameContact = '';
+  bool isEqualName = false;
 
   int indexComp = 0;
   static late Timer timer;
@@ -64,11 +70,25 @@ class CallingPageState extends State<CallingPage> with TickerProviderStateMixin,
     }
   }
 
+  void initForDisplayName(String name) async {
+    var value = await TicketsCubit.getContactByPhone(widget.extension);
+    if (value != null) {
+      var data = (value['data']['data'] as List).map((e) => DataContacts.fromJson(e)).toList();
+      setState(() => nameContact = data.isEmpty ? widget.displayName : data.first.fullname);
+      if (nameContact.trim().contains(widget.extension.trim())) {
+        isEqualName = true;
+        print('equal name ${widget.extension}');
+      }
+    } else {
+      setState(() => nameContact = widget.displayName);
+    }
+  }
+
   @override
   void initState() {
     // TODO: implement initState
     super.initState();
-
+    initForDisplayName(widget.extension);
     CallingPage.isOpening = true;
     WidgetsBinding.instance.addObserver(this);
     callCubit = CallCubit(
@@ -126,7 +146,7 @@ class CallingPageState extends State<CallingPage> with TickerProviderStateMixin,
         },
         listener: (context, state) {
           if (state is AppCallingState) {
-            print('callscreen state ${state.callingState}');
+            print('callscreen state ${state.callingState}  idticketCall :: ${SocketChat.idTicketCall}');
             if (state.callingState == AppCallingStateEnum.end || state.callingState == AppCallingStateEnum.answer) {
               try {
                 for (var e in components) {
@@ -135,7 +155,8 @@ class CallingPageState extends State<CallingPage> with TickerProviderStateMixin,
                 }
               } catch (e) {}
               if (state.callingState == AppCallingStateEnum.end) {
-                if (CallingPageState.isOpenTicket) return;
+                log('CallingPageState.isOpenTicket ${CallingPageState.isOpenTicket} ==>idticketCall :: ${SocketChat.idTicketCall}');
+                if (CallingPageState.isOpenTicket && SocketChat.idTicketCall.isNotEmpty) return;
                 Navigator.pop(context);
               }
             }
@@ -275,10 +296,9 @@ class CallingPageState extends State<CallingPage> with TickerProviderStateMixin,
                         mainAxisSize: MainAxisSize.max,
                         children: [
                           const SizedBox(height: 348),
-                          Text(
-                            widget.displayName,
-                            style: const TextStyle(color: Colors.white, fontSize: (24), fontWeight: FontWeight.bold),
-                          ),
+                          if (!isEqualName)
+                            Text(nameContact, style: const TextStyle(color: Colors.white, fontSize: (24), fontWeight: FontWeight.bold)),
+                          Text(widget.extension, style: const TextStyle(color: Colors.white, fontSize: (24), fontWeight: FontWeight.bold)),
                           const SizedBox(height: 12),
                           BlocBuilder<CallCubit, AppCallState>(
                             buildWhen: (prev, curr) {

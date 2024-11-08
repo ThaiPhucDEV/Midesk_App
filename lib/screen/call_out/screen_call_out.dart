@@ -2,8 +2,11 @@ import 'dart:developer';
 
 import 'package:clipboard/clipboard.dart';
 import 'package:flutter/material.dart';
+import 'package:midesk/repositories/ticket_repository.dart';
 import '../../bloc/sip/cubit.dart';
+import '../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import '../../lang/l10n/language_constant.dart';
+import '../../model/home/contacts/contacts.dart';
 import '../../utils/accessories/style/HexColor.dart';
 import '../../utils/components/snackCustom.dart';
 import '../../utils/show_hide_info.dart';
@@ -189,7 +192,7 @@ class _ScreenCallOutState extends State<ScreenCallOut> {
     }
   }
 
-  void validateAndCall(String phone, String name) {
+  void validateAndCall(String phone, String name) async {
     if (SipCubit.instance.helper.registered) {
       CallingPageState.isOpenTicket = true;
       Navigator.push(context,

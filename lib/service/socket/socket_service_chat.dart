@@ -15,8 +15,6 @@ import 'package:midesk/service/service_singleton.dart';
 import 'package:midesk/utils/preference_utils.dart';
 import 'package:mime/mime.dart';
 import 'package:socket_io_client/socket_io_client.dart' as io;
-
-import '../../bloc/chat_bloc/chat_state.dart';
 import '../../model/user/user_locator.dart';
 import '../../network/rest_api.dart';
 import '../../utils/MyBuffer.dart';
@@ -39,11 +37,6 @@ class SocketChat {
   void setTicketCall(String data) {
     idTicketCall = data;
     log('idticketcall SocketChat $idTicketCall');
-  }
-
-  String get getTicketCall {
-    print("get method idCALL => $idTicketCall");
-    return idTicketCall;
   }
 
   // SocketChat() {
@@ -453,11 +446,10 @@ class SocketChat {
 
   openTicket(Function(Map<String, dynamic>) onData) {
     _socket.on('OPEN TICKET', (data) {
+      idTicketCall = '';
       log('open TICKET $data');
-      // int id = data['id'];
       idTicketCall = "${data['id']}";
-      print('ticket id called openTicket $idTicketCall');
-      // SocketChat().setTicketCall("${data['id']}");
+      print('ticket id openTicket ::: $idTicketCall');
       onData(data);
     });
   }

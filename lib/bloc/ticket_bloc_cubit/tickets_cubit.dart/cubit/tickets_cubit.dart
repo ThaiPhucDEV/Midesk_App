@@ -50,6 +50,9 @@ class TicketsCubit extends Cubit<TicketsState> {
     });
   }
 
+//Search contact //Call this function when there are incoming and outgoing calls
+  static Future getContactByPhone(String phone) async => await TicketRepository().getContactByPhone(phone);
+
   //add float button call
   updateButtonCall(bool data) {
     emit(state.copyWith(addButtonCall: data, status: StateStatus.success));
@@ -923,7 +926,8 @@ class TicketsCubit extends Cubit<TicketsState> {
         } else {
           emit(state.copyWith(canLoadmore: true));
         }
-        emit(state.copyWith(contacts: value, status: StateStatus.success, filterTimeTicketContact: filter, filterTicketStatus: filterTicketStatus));
+        emit(state.copyWith(
+            contacts: value, page: 1, status: StateStatus.success, filterTimeTicketContact: filter, filterTicketStatus: filterTicketStatus));
       }).onError((String error, stackTrace) {
         emit(state.copyWith(status: StateStatus.failure, message: error));
       });
@@ -935,9 +939,7 @@ class TicketsCubit extends Cubit<TicketsState> {
 //load more data ticket for contact
   Future<void> loadMoreTicketsContact({bool refresh = true, int? id}) async {
     emit(state.copyWith(canLoadmore: true));
-    if (state.canLoadmore == false) {
-      return;
-    }
+    if (state.canLoadmore == false) return;
     emit(state.copyWith(page: state.page + 1));
     await repository
         .fetchTicketContacts(page: state.page, id: id!, filter: state.filterTimeTicketContact, filterTicketStatus: state.filterTicketStatus)

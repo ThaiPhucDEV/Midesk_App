@@ -6,6 +6,11 @@ import 'package:midesk/utils/action/app_dialog.dart';
 import '../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import '../../screen/home_screen/export_home.dart';
 
+import 'package:dio/dio.dart' as dio;
+
+import '../../service/libs/dart_sip/src/logger.dart';
+import '../../utils/app_env.dart';
+
 bool mountedSocket = false;
 
 class HomeScreen extends StatefulWidget {
@@ -244,6 +249,7 @@ class HomeScreenState extends State<HomeScreen> implements WidgetsBindingObserve
     if (SipCubit.instance.isBlockLife) return;
     print("[CHECK LifeCycleState:  $state]");
     if (Platform.isAndroid) {
+      print("AppLifecycleState:  $state] openFile ${SipCubit.instance.isOpenInFile}");
       if (state == AppLifecycleState.hidden && !SipCubit.instance.isOpenInFile) {
         if (SipCubit.instance.helper.registered || SipCubit.instance.helper.connecting) {
           SipCubit.instance.unregister(isFromMinimizeState: true);
@@ -253,15 +259,17 @@ class HomeScreenState extends State<HomeScreen> implements WidgetsBindingObserve
           SipCubit.instance.isOpenInFile = false;
         }
         if (!SipCubit.instance.helper.registered) CallService.registerSip();
+      } else if (state == AppLifecycleState.inactive) {
+        if (SipCubit.instance.helper.registered || SipCubit.instance.helper.connecting) {
+          SipCubit.instance.unregister();
+        }
       }
     } else {
       if (state == AppLifecycleState.resumed) {
         if (SipCubit.instance.isOpenInFile) {
           SipCubit.instance.isOpenInFile = false;
         }
-        if (!SipCubit.instance.helper.registered) {
-          CallService.registerSip();
-        }
+        if (!SipCubit.instance.helper.registered) CallService.registerSip();
       } else if (state == AppLifecycleState.inactive) {
         if (SipCubit.instance.helper.registered || SipCubit.instance.helper.connecting) {
           SipCubit.instance.unregister();
@@ -270,6 +278,7 @@ class HomeScreenState extends State<HomeScreen> implements WidgetsBindingObserve
         await AppMethodChannel.instance.invokeMethod(MethodKey.closeApp);
       }
     }
+
     if (state == AppLifecycleState.detached) {
       PreferenceUtils.setBool('stateInternet', false);
       //Check call when open app from background
@@ -297,22 +306,21 @@ class HomeScreenState extends State<HomeScreen> implements WidgetsBindingObserve
       if (Platform.isAndroid) {
         isLaunchedApp = PreferenceUtils.getBool(PrefKey.isLaunchedApp) ?? false;
       }
+      var phoneContact = PreferenceUtils.getString(PrefKey.prevCallNum);
       Navigator.push(
         context,
         MaterialPageRoute(
           builder: (context) => CallingPage(
-            isCallOut: !isLaunchedApp,
-            isFromPusher: isIncomingFromPusher,
-            isLaunchedApp: isLaunchedApp,
-            extension: PreferenceUtils.getString(PrefKey.prevCallNum) ?? "Incoming call",
-            displayName: PreferenceUtils.getString(PrefKey.prevDisplayName) ?? 'Incoming call',
-          ),
+              isCallOut: !isLaunchedApp,
+              isFromPusher: isIncomingFromPusher,
+              isLaunchedApp: isLaunchedApp,
+              extension: PreferenceUtils.getString(PrefKey.prevCallNum) ?? "Incoming call",
+              displayName: phoneContact ?? "Iconcomming call"),
         ),
       ).whenComplete(() => CallingPageState.callCubit.disposeWave());
     }
     //call api for chat save to isar
     initialChat();
-
     await checkMicroPermission();
     FirebaseMessaging firebaseMessage = FirebaseMessaging.instance;
     String tokenFirebase = await firebaseMessage.getToken() ?? '';
@@ -479,20 +487,17 @@ class HomeScreenState extends State<HomeScreen> implements WidgetsBindingObserve
           body: BlocProvider(
             create: (context) => SipCubit.instance,
             child: BlocListener<SipCubit, SipState>(
-              listener: (context, state) {
+              listener: (context, state) async {
                 if (state is SipIncomingCallState) {
-                  log("abcdef");
+                  var itemCall = state.call;
                   Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => CallingPage(
-                        isCallOut: false,
-                        currCall: state.call,
-                        extension: state.call.remote_identity!,
-                        displayName: state.call.remote_identity!,
-                      ),
-                    ),
-                  ).whenComplete(() => CallingPageState.callCubit.disposeWave());
+                      context,
+                      MaterialPageRoute(
+                          builder: (context) => CallingPage(
+                              isCallOut: false,
+                              currCall: itemCall,
+                              extension: itemCall.remote_identity!,
+                              displayName: itemCall.remote_identity!))).whenComplete(() => CallingPageState.callCubit.disposeWave());
                 }
               },
               child: _buildBody(),
@@ -514,7 +519,7 @@ class HomeScreenState extends State<HomeScreen> implements WidgetsBindingObserve
     showModalBottomSheet(
         backgroundColor: colorBr,
         context: context,
-        builder: (context) => Container(
+        builder: (context) => SizedBox(
             height: 120.0,
             child: Padding(
                 padding: const EdgeInsets.only(top: 16.0),

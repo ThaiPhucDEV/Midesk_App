@@ -933,13 +933,9 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                               });
                                               _cubit.onActionMerge();
                                             } else {
-                                              setState(() {
-                                                isAlert = false;
-                                              });
-                                              Navigator.pushNamed(context, RoutePaths.screen_ticketDetail,
-                                                  arguments: ArgDetailTicket(
-                                                    id: item.id,
-                                                  )).whenComplete(() {
+                                              setState(() => isAlert = false);
+                                              Navigator.pushNamed(context, RoutePaths.screen_ticketDetail, arguments: ArgDetailTicket(id: item.id))
+                                                  .whenComplete(() {
                                                 if (MyApp.network == NetworkStatus.connect && !_cubit.isFilterAdvance) {
                                                   BlocProvider.of<TicketsCubit>(context).changeTicketFilter(
                                                       refresh: false,

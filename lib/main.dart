@@ -150,6 +150,7 @@ Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
     final config = CallKeepIncomingConfig.fromBaseConfig(
       config: callKeepBaseConfig,
       uuid: uuid,
+      duration: timeOutCall.toDouble(),
       contentTitle: displayName,
       hasVideo: false,
       handle: callNum,
@@ -239,7 +240,7 @@ Future main() async {
         RepositoryProvider(create: (context) => OrderRepository()),
       ],
       child: MultiBlocProvider(providers: [
-        // BlocProvider<TicketsCubit>(create: (context) => TicketsCubit(TicketRepository(), SocketChat()), child: MyApp()),
+        BlocProvider<TicketsCubit>(create: (context) => TicketsCubit(TicketRepository(), SocketChat()), child: MyApp()),
         BlocProvider<AuthenticationBloc>(create: (context) {
           // return AuthenticationBloc(
           // userRepository: context.read<UserRepository>());
@@ -354,13 +355,8 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver implements Ob
                           child: IconButton(
                               splashRadius: 20,
                               iconSize: 16.0,
-                              onPressed: () {
-                                CallingPageState.callCubit.cancelCall();
-                              },
-                              icon: const Icon(
-                                Icons.call,
-                                color: Colors.white,
-                              )))),
+                              onPressed: () => CallingPageState.callCubit.cancelCall(),
+                              icon: const Icon(Icons.call, color: Colors.white)))),
                   SizedBox(
                       height: 45,
                       width: 45,
@@ -521,11 +517,12 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver implements Ob
             locale: _locale,
             home: BlocConsumer<HomeCubit, HomeState>(
               listener: (context, state) {
-                if (state.message == 'show') {
-                  showGlobalOverlay(context, timerDuration);
-                } else if (state.message == 'hidden') {
-                  _removeOverlay();
-                }
+                // if (state.message == 'show') {
+                //   showGlobalOverlay(context, timerDuration);
+                // } else // if (state.message == 'hidden')
+                // {
+                //   _removeOverlay();
+                // }
               },
               builder: (context, state) {
                 print('state builder ${state.status}');

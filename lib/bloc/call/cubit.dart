@@ -1,3 +1,4 @@
+import 'dart:developer';
 import 'dart:io';
 
 import 'package:audioplayers/audioplayers.dart';
@@ -12,8 +13,10 @@ import 'package:midesk/utils/app_method_channel.dart';
 import 'package:mitek_callkeep/mitek_callkeep.dart';
 import 'package:socket_io_client/socket_io_client.dart' as IO;
 
+import '../../model/home/contacts/contacts.dart';
 import '../../service/libs/dart_sip/src/constants.dart';
 import '../../service/libs/dart_sip/src/mifone_helper.dart';
+import '../ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import 'state.dart';
 
 abstract class ObserveTimer {
@@ -58,6 +61,16 @@ class CallCubit extends Cubit<AppCallState> implements MiFoneHelperListener {
 
   ///isOpen means the ticket details are open
   // bool isOpen = false;
+
+  Future<bool> checkIncomingFlag() async {
+    if (Platform.isAndroid) {
+      bool isIncomingFlag = PreferenceUtils.getBool(PrefKey.isIncomingFromFCM) ?? false;
+      return isIncomingFlag;
+    } else {
+      bool isIncomingFlag = await AppMethodChannel.instance.invokeMethod('check_flag_incoming');
+      return isIncomingFlag;
+    }
+  }
 
   Future<void> init() async {
     assetsAudioPlayer.setReleaseMode(ReleaseMode.loop);
@@ -138,11 +151,7 @@ class CallCubit extends Cubit<AppCallState> implements MiFoneHelperListener {
         });
       }
       Duration timeOut;
-      if (Platform.isAndroid) {
-        timeOut = const Duration(seconds: androidTimeOutAwaitCall);
-      } else {
-        timeOut = const Duration(seconds: iOSTimeOutAwaitCall);
-      }
+      timeOut = const Duration(seconds: timeOutCall);
       timerTimeOut = Timer.periodic(timeOut, (timer) async {
         isTimeOut = true;
         if (currCall == null) {

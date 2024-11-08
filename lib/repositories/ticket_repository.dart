@@ -930,4 +930,12 @@ class TicketRepository {
       return Future.error(e);
     }
   }
+
+  Future getContactByPhone(String phone) async {
+    try {
+      return await api.getContactByPhone(phone);
+    } on AppException catch (e) {
+      return Future.error(e);
+    }
+  }
 }

@@ -2,9 +2,12 @@ import 'dart:developer';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:html_editor_enhanced/html_editor.dart';
 import 'package:midesk/bloc/sip/cubit.dart';
 import 'package:midesk/bloc/ticket_bloc_cubit/ticket_order/ticket_order_cubit.dart';
+import 'package:midesk/core/sip_observe.dart';
+import 'package:midesk/service/libs/dart_sip/mifone_sdk.dart';
 import 'package:midesk/utils/components/snackCustom.dart';
 import 'package:midesk/model/home/ticket/ticket/ticket_model.dart';
 import 'package:midesk/screen/chat/call/callscreen.dart';
@@ -179,6 +182,10 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
     }
   }
 
+  // bool isCheckState() {
+  //   return SipCubit.currentCallState == CallStateEnum.CONFIRMED || SipCubit.currentCallState == CallStateEnum.STREAM;
+  // }
+
   bool checkDelete = false;
   //state.ticket.getTicketCategory.childrenLevel1
   Widget buildSuccess(BuildContext context) {
@@ -197,6 +204,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
             SnackBar(content: Text(FunctionCommon.getAlert(state.mess)), behavior: SnackBarBehavior.floating, backgroundColor: Colors.green));
       }
     }, builder: (context, state) {
+      log("state current call :: ${SipCubit.currentCallState}");
       List<String> data = [];
       if (MyApp.network != NetworkStatus.connect) {
         String name = state.ticket.getTicketCategory.childrenLevel1.name;
@@ -210,11 +218,13 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
             appBar: AppBar(
               elevation: 0, backgroundColor: kAppBar,
               leading: IconButton(
-                  icon: const Icon(
-                    Icons.keyboard_backspace_rounded,
-                  ),
+                  icon: const Icon(Icons.keyboard_backspace_rounded),
                   onPressed: () {
-                    (state.isSend) ? FunctionCommon().dialogChangeData() : Navigator.of(context).pop();
+                    // if (isCheckState()) {
+                    //   MySnackBar.showSnackBar(context, title: translation(context).endCalltoSwitch, color: kredAccent);
+                    //   return;
+                    // }
+                    state.isSend ? FunctionCommon().dialogChangeData() : Navigator.of(context).pop();
                   }),
               //   automaticallyImplyLeading: false,
               title: _buildAppbar(context),
@@ -647,7 +657,12 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                       },
                                       context: context);
                                 } else {
-                                  customSnackBar(context, state.ticket.requesterInfo.phone);
+                                  // if (isCheckState()) {
+                                  //   MySnackBar.showSnackBar(context, title: translation(context).endCalltoSwitch, color: kredAccent);
+                                  //   return;
+                                  // }
+                                  var item = state.ticket.requesterInfo;
+                                  customSnackBar(context, item.phone, item.fullname);
                                 }
                               } else {
                                 ScaffoldMessenger.of(context).showSnackBar(SnackBar(
@@ -1196,7 +1211,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
           return PopupMenuButton<int>(
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.0)),
               itemBuilder: (context) => [
-                    if (state.ticket.isDeleted == 0 && checkPerDelete())
+                    if (state.ticket.isDeleted == 0 && checkPerDelete()) //&& (!isCheckState())
                       PopupMenuItem(
                           height: 40,
                           onTap: () {
@@ -1543,6 +1558,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
     super.dispose();
     _cubit.closeSocket();
     controller.clearFocus();
+    isDispose = true;
   }
 
   inputChip(TicketDetailState state, {required color, required label, required icon, double? size = 0, required String title}) {
@@ -1910,7 +1926,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
         .replaceAll("[HO_TEN_LH]", ' ${state.ticket.requesterInfo.fullname.toUpperCase()}');
   }
 
-  customSnackBar(BuildContext context, String phone) {
+  customSnackBar(BuildContext context, String phone, String fullname) {
     if (!SipCubit.instance.helper.registered) {
       showAdaptiveActionSheet(
         context: context,
@@ -1967,7 +1983,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
               ),
               onPressed: (context) {
                 Navigator.of(context).pop();
-                validateAndCall(phone);
+                validateAndCall(phone, fullname);
               }),
         ],
         cancelAction: CancelAction(
@@ -1978,12 +1994,26 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
     }
   }
 
-  void validateAndCall(String phone) {
+  //
+  // await TicketsCubit.getContactByPhone(phone).then((value) {
+  // var data = (value['data']['data'] as List).map((e) => DataContacts.fromJson(e)).toList();
+  // String nameContact = data.first.fullname;
+  // log('nameContact ${data.first.fullname}');
+  // Navigator.push(
+  // context,
+  // MaterialPageRoute(
+  // builder: (context) => CallingPage(isCallOut: true, extension: phone, displayName: data.isNotEmpty ? nameContact : phone)))
+  //     .whenComplete(() {
+  // CallingPageState.isOpenTicket = false;
+  // CallingPageState.callCubit.disposeWave();
+  // Navigator.of(context).pop();
+  // });
+  // });
+  void validateAndCall(String phone, String name) async {
     if (SipCubit.instance.helper.registered) {
       Navigator.push(context, MaterialPageRoute(builder: (context) {
         CallingPageState.isOpenTicket = true;
-        log('page112 ${CallingPageState.isOpenTicket}');
-        return CallingPage(isCallOut: true, extension: phone, displayName: phone);
+        return CallingPage(isCallOut: true, extension: phone, displayName: name);
       })).whenComplete(() {
         CallingPageState.isOpenTicket = false;
         CallingPageState.callCubit.disposeWave();
@@ -2197,4 +2227,6 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
               return buildSuccess(context);
             }));
   }
+
+  bool isDispose = false;
 }

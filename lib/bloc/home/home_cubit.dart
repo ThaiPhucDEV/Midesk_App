@@ -10,6 +10,7 @@ class HomeCubit extends Cubit<HomeState> {
   }
 
   void showDragCall(String input) {
+    emit(state.copyWith(message: ''));
     emit(state.copyWith(status: StatusHome.loaded, message: input));
   }
 }

@@ -1175,16 +1175,10 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
 
 //get list macros
   Future getMacros() async {
-    //emit(state.copyWith(ticketStatus: StatusDetail.loading));
     try {
       var data = await ticketRepo.getMacros();
-      // print('==log===' + pr1.toString());
       var macrosValue = (data['data']['data'] as List).map((e) => Macros.fromJson(e["data"])).toList();
-      // macrosValue.removeWhere((e) {
-      //   return e.action.value.contains('che anh') || e.action.value.isEmpty;
-      // }); //remove html
-
-      log("==getMacros=== ${macrosValue.length}");
+      macrosValue.removeWhere((e) => e.action.value.isEmpty);
       emit(state.copyWith(macros: macrosValue, ticketStatus: StatusDetail.success, titleFirst: state.ticket.title));
     } on AppException catch (e) {
       tryCatchError(e);

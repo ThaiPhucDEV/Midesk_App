@@ -44,6 +44,7 @@ class CallService {
   }
 
   static Future<void> registerSip({Function? onSipNone}) async {
+    print('call to register');
     SipInfo? sipInfo = DecryptionUtil.getSipInfo();
     if (sipInfo == null) {
       if (onSipNone != null) onSipNone();

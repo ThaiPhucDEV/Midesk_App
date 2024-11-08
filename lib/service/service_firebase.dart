@@ -22,13 +22,13 @@ class FireBaseService {
   }
 
   Future<void> initLogFile() async {
-    final directory = await getApplicationDocumentsDirectory();
-    _logFile = File('${directory.path}/app_log_fcm.txt');
-    logger.d('_logFile $_logFile');
-    print('_logFile $_logFile');
-    if (!(await _logFile!.exists())) {
-      await _logFile!.create();
-    }
+    // final directory = await getApplicationDocumentsDirectory();
+    // _logFile = File('${directory.path}/app_log_fcm.txt');
+    // logger.d('_logFile $_logFile');
+    // print('_logFile $_logFile');
+    // if (!(await _logFile!.exists())) {
+    //   await _logFile!.create();
+    // }
   }
 
   var logger = Logger();

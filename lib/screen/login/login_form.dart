@@ -236,9 +236,7 @@ class LoginFormState extends State<LoginForm> {
         _isPassError = false;
       }
       if (!_isUserError! && !_isPassError!) {
-        BlocProvider.of<LoginBloc>(context).add(
-          LoginButtonPressed(username: Urtext.text, password: Passkeys.text, key: valueVersion),
-        );
+        BlocProvider.of<LoginBloc>(context).add(LoginButtonPressed(username: Urtext.text, password: Passkeys.text, key: valueVersion));
       }
       setState(() {
         firstClickLogin = true;

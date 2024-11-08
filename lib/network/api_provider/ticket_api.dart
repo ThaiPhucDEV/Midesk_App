@@ -1318,4 +1318,15 @@ class TicketAPI {
       return Future.error(e);
     }
   }
+
+  Future getContactByPhone(String phone) async {
+    try {
+      var params = {'search': 'phone<=>$phone'};
+      var res = await _apiDioHttpProvider.dioGetRequest('v2/contact', params: params);
+      print('Result getContactByPhone :::: $params :: DATA: $res');
+      return res;
+    } on AppException catch (e) {
+      return Future.error(e);
+    }
+  }
 }
