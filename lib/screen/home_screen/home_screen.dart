@@ -315,7 +315,7 @@ class HomeScreenState extends State<HomeScreen> implements WidgetsBindingObserve
               isFromPusher: isIncomingFromPusher,
               isLaunchedApp: isLaunchedApp,
               extension: PreferenceUtils.getString(PrefKey.prevCallNum) ?? "Incoming call",
-              displayName: phoneContact ?? "Iconcomming call"),
+              displayName: phoneContact ?? "Incoming call"),
         ),
       ).whenComplete(() => CallingPageState.callCubit.disposeWave());
     }
@@ -489,6 +489,7 @@ class HomeScreenState extends State<HomeScreen> implements WidgetsBindingObserve
             child: BlocListener<SipCubit, SipState>(
               listener: (context, state) async {
                 if (state is SipIncomingCallState) {
+                  print("SipInCommingCall state in HomeScreen");
                   var itemCall = state.call;
                   Navigator.push(
                       context,

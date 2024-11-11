@@ -68,7 +68,7 @@ class TicketNewState {
   //   "Thông báo",
   // ];
 
-  List<Macros> macros = [];
+  List<ParentMacro> macros = [];
   TicketNewState(
       {this.state = StateStatus.init,
       this.searchedCategories = const [],
@@ -135,7 +135,7 @@ class TicketNewState {
       String? title,
       String? label,
       List<NestedMenuItem>? labels,
-      List<Macros>? macros,
+      List<ParentMacro>? macros,
       String? tag,
       String? colorTag,
       int? idAgentDepartment,

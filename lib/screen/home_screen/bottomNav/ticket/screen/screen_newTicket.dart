@@ -1,3 +1,4 @@
+import 'package:midesk/model/home/ticket/ticket/macros.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_imagemore.dart';
 import 'package:midesk/utils/validator/custom_validator.dart';
 import 'package:midesk/utils/show_hide_info.dart';
@@ -1743,7 +1744,6 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
   }
 
   String? isSelected;
-
   final GlobalKey _popupKey = GlobalKey();
   // String initMic = "Báo giá";
   _offsetPopup(TicketNewState state) => DropdownButtonHideUnderline(
@@ -1776,7 +1776,14 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                     child: SizedBox(
                       height: 48.0,
                       child: Row(
-                        children: [_buildTextMacros(context), const SizedBox(width: 10), const Icon(Icons.arrow_drop_down)],
+                        children: [
+                          _buildTextMacros(context),
+                          const SizedBox(width: 10),
+                          const Icon(
+                            Icons.arrow_drop_down,
+                            color: Colors.grey,
+                          )
+                        ],
                       ),
                     ),
                     onTap: () async {
@@ -1807,20 +1814,21 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                           items: <DropdownMenuItem>[
                             for (var i in state.macros)
                               DropdownMenuItem<String>(
-                                  value: i.action.value,
+                                  value: i.macros.action.value,
                                   onTap: () async {
-                                    await cubit.onUpdateMacro(i);
-                                    editTingTitle.text = cubit.changeTitleMacros(i.action.value);
-                                    editTingAnswer.text = cubit.updateTextFieldAnswer(i.action.value, i.action.type);
+                                    print('type dataMic ${state.dataMic.action.type}');
+                                    await cubit.onUpdateMacro(i.macros);
+                                    editTingTitle.text = cubit.changeTitleMacros(i.macros.action.value);
+                                    if (i.macros.action.type.isEmpty) return;
+                                    editTingAnswer.text = cubit.updateTextFieldAnswer(i.macros.action.value, i.macros.action.type);
                                     controller.clear();
-                                    controller.insertHtml(i.answer);
+                                    controller.insertHtml(i.macros.answer);
                                   },
                                   child: SizedBox(
                                       width: 120,
                                       child: Padding(
                                           padding: const EdgeInsets.only(left: 8.0),
-                                          child: Text(i.action.value,
-                                              maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12)))))
+                                          child: Text(i.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12)))))
                           ],
                           onChanged: (data) {
                             setState(() {
@@ -1892,11 +1900,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                         ),
                       )
                     : GestureDetector(
-                        onTap: () {
-                          if (!kIsWeb) {
-                            controller.clearFocus();
-                          }
-                        },
+                        onTap: () => controller.clearFocus(),
                         child: SizedBox(
                             height: 280.0,
                             child: Zoom(
@@ -2130,7 +2134,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
         ]));
   }
 
-  void initData() {
+  void initData() async {
     if (widget.newScreen == NewScreen.ticketProfile) {
       if (locator.get<UserLocator>().getId() == widget.newContact.id) {
         cubit.onUpdateRequester(
