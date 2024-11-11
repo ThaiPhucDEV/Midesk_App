@@ -140,11 +140,6 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
     // cubit.getMacros();
     cubit.initDropdownMacros();
     initData();
-    aa = [
-      ABC(title: 'abc', macros: Macros(action: ActionMacro(value: 'abc'))),
-      ABC(title: 'abc2', macros: Macros()),
-      ABC(title: 'abc3', macros: Macros()),
-    ];
   }
 
   getFile(BuildContext context) async {
@@ -1749,7 +1744,6 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
   }
 
   String? isSelected;
-  List<ABC> aa = [];
   final GlobalKey _popupKey = GlobalKey();
   // String initMic = "Báo giá";
   _offsetPopup(TicketNewState state) => DropdownButtonHideUnderline(
@@ -1777,87 +1771,88 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
               buttonHeight: 30,
               itemHeight: 30),
           if (Authorize().IsAdd('macro'))
-            Container(
-              height: 50,
-              width: 100,
-              child: ListView(
-                children: [for (var i in aa) Text("${aa.length}")],
-              ),
-            )
-          // (state.macros.isEmpty)
-          //     ? GestureDetector(
-          //         child: SizedBox(
-          //           height: 48.0,
-          //           child: Row(
-          //             children: [_buildTextMacros(context), const SizedBox(width: 10), const Icon(Icons.arrow_drop_down)],
-          //           ),
-          //         ),
-          //         onTap: () async {
-          //           await cubit.getMacros();
-          //           Future.delayed(const Duration(milliseconds: 200), () {
-          //             final popupButton = _popupKey.currentState as DropdownButton2State?;
-          //             popupButton?.callTap();
-          //           });
-          //         },
-          //       )
-          //     : Row(
-          //         mainAxisSize: MainAxisSize.min,
-          //         children: [
-          //           DropdownButton2(
-          //               key: _popupKey,
-          //               dropdownDecoration: const BoxDecoration(borderRadius: BorderRadius.all(Radius.circular(10.0))),
-          //               offset: const Offset(0.0, 100.0),
-          //               dropdownMaxHeight: 150,
-          //               alignment: AlignmentDirectional.center,
-          //               itemPadding: EdgeInsets.zero,
-          //               hint: state.macros.isEmpty
-          //                   ? Text(translation(context).emptyMacros,
-          //                       style: const TextStyle(fontSize: 14, color: Colors.grey), overflow: TextOverflow.ellipsis)
-          //                   : Text(translation(context).macros,
-          //                       style: const TextStyle(fontSize: 14, color: Colors.grey), overflow: TextOverflow.ellipsis),
-          //               value: isSelected,
-          //               scrollbarAlwaysShow: true,
-          //               items: <DropdownMenuItem>[
-          //                 for (var i in state.macros)
-          //                   DropdownMenuItem<String>(
-          //                       value: i.action.value,
-          //                       onTap: () async {
-          //                         await cubit.onUpdateMacro(i);
-          //                         editTingTitle.text = cubit.changeTitleMacros(i.action.value);
-          //                         editTingAnswer.text = cubit.updateTextFieldAnswer(i.action.value, i.action.type);
-          //                         controller.clear();
-          //                         controller.insertHtml(i.answer);
-          //                       },
-          //                       child: SizedBox(
-          //                           width: 120,
-          //                           child: Padding(
-          //                               padding: const EdgeInsets.only(left: 8.0),
-          //                               child: Text(i.action.value,
-          //                                   maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12)))))
-          //               ],
-          //               onChanged: (data) {
-          //                 setState(() {
-          //                   isSelected = data;
-          //                 });
-          //               }),
-          //           // const SizedBox(width: 0.0),
-          //           if (isSelected != null)
-          //             IconButton(
-          //                 onPressed: () {
-          //                   SipCubit.instance.isOpenInFile = true;
-          //                   Future.delayed(const Duration(milliseconds: 200), () {
-          //                     setState(() {
-          //                       isSelected = null;
-          //                       editTingAnswer.text = '';
-          //                       editTingTitle.text = '';
-          //                     });
-          //                     cubit.resetMacros();
-          //                     cubit.clearHtml();
-          //                   });
-          //                 },
-          //                 icon: const Icon(Icons.highlight_remove_rounded, size: 18.0))
-          //         ],
-          //       ),
+            (state.macros.isEmpty)
+                ? GestureDetector(
+                    child: SizedBox(
+                      height: 48.0,
+                      child: Row(
+                        children: [
+                          _buildTextMacros(context),
+                          const SizedBox(width: 10),
+                          const Icon(
+                            Icons.arrow_drop_down,
+                            color: Colors.grey,
+                          )
+                        ],
+                      ),
+                    ),
+                    onTap: () async {
+                      await cubit.getMacros();
+                      Future.delayed(const Duration(milliseconds: 200), () {
+                        final popupButton = _popupKey.currentState as DropdownButton2State?;
+                        popupButton?.callTap();
+                      });
+                    },
+                  )
+                : Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      DropdownButton2(
+                          key: _popupKey,
+                          dropdownDecoration: const BoxDecoration(borderRadius: BorderRadius.all(Radius.circular(10.0))),
+                          offset: const Offset(0.0, 100.0),
+                          dropdownMaxHeight: 150,
+                          alignment: AlignmentDirectional.center,
+                          itemPadding: EdgeInsets.zero,
+                          hint: state.macros.isEmpty
+                              ? Text(translation(context).emptyMacros,
+                                  style: const TextStyle(fontSize: 14, color: Colors.grey), overflow: TextOverflow.ellipsis)
+                              : Text(translation(context).macros,
+                                  style: const TextStyle(fontSize: 14, color: Colors.grey), overflow: TextOverflow.ellipsis),
+                          value: isSelected,
+                          scrollbarAlwaysShow: true,
+                          items: <DropdownMenuItem>[
+                            for (var i in state.macros)
+                              DropdownMenuItem<String>(
+                                  value: i.macros.action.value,
+                                  onTap: () async {
+                                    print('type dataMic ${state.dataMic.action.type}');
+                                    await cubit.onUpdateMacro(i.macros);
+                                    editTingTitle.text = cubit.changeTitleMacros(i.macros.action.value);
+                                    if (i.macros.action.type.isEmpty) return;
+                                    editTingAnswer.text = cubit.updateTextFieldAnswer(i.macros.action.value, i.macros.action.type);
+                                    controller.clear();
+                                    controller.insertHtml(i.macros.answer);
+                                  },
+                                  child: SizedBox(
+                                      width: 120,
+                                      child: Padding(
+                                          padding: const EdgeInsets.only(left: 8.0),
+                                          child: Text(i.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12)))))
+                          ],
+                          onChanged: (data) {
+                            setState(() {
+                              isSelected = data;
+                            });
+                          }),
+                      // const SizedBox(width: 0.0),
+                      if (isSelected != null)
+                        IconButton(
+                            onPressed: () {
+                              SipCubit.instance.isOpenInFile = true;
+                              Future.delayed(const Duration(milliseconds: 200), () {
+                                setState(() {
+                                  isSelected = null;
+                                  editTingAnswer.text = '';
+                                  editTingTitle.text = '';
+                                });
+                                cubit.resetMacros();
+                                cubit.clearHtml();
+                              });
+                            },
+                            icon: const Icon(Icons.highlight_remove_rounded, size: 18.0))
+                    ],
+                  ),
         ]),
       ));
 
@@ -1905,11 +1900,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                         ),
                       )
                     : GestureDetector(
-                        onTap: () {
-                          if (!kIsWeb) {
-                            controller.clearFocus();
-                          }
-                        },
+                        onTap: () => controller.clearFocus(),
                         child: SizedBox(
                             height: 280.0,
                             child: Zoom(
@@ -2143,7 +2134,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
         ]));
   }
 
-  void initData() {
+  void initData() async {
     if (widget.newScreen == NewScreen.ticketProfile) {
       if (locator.get<UserLocator>().getId() == widget.newContact.id) {
         cubit.onUpdateRequester(

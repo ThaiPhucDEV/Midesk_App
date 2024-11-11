@@ -957,6 +957,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
 
   void clearMacros(TicketDetailState state) async {
     _cubit.resetMacros();
+
     // controller.disable();
     await _cubit.clearHtml().then((value) {
       if (state.dataMic.action.type == 'public_reply_template') {
@@ -1618,7 +1619,14 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                         child: SizedBox(
                                           height: 48.0,
                                           child: Row(
-                                            children: [_buildTextMacros(context), const SizedBox(width: 10), const Icon(Icons.arrow_drop_down)],
+                                            children: [
+                                              _buildTextMacros(context),
+                                              const SizedBox(width: 10),
+                                              const Icon(
+                                                Icons.arrow_drop_down,
+                                                color: Colors.grey,
+                                              )
+                                            ],
                                           ),
                                         ),
                                         onTap: () async {
@@ -1652,19 +1660,20 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                               items: <DropdownMenuItem>[
                                                 for (var i in state.macros)
                                                   DropdownMenuItem<String>(
-                                                      value: i.action.value,
+                                                      value: i.macros.action.value,
                                                       onTap: () async {
                                                         if (checkDelete) {
                                                           focusNode.requestFocus();
                                                           // _cubit.changeTitle(i.action.value);
-                                                          txtWriteReplyController.text = _cubit.changeTextFieldAnswer(i.action.value, i.action.type);
-                                                          await _cubit.changeDataMacro(i);
+                                                          txtWriteReplyController.text =
+                                                              _cubit.changeTextFieldAnswer(i.macros.action.value, i.macros.action.type);
+                                                          await _cubit.changeDataMacro(i.macros);
                                                           txtWriteReplyController.selection =
                                                               TextSelection.fromPosition(TextPosition(offset: txtWriteReplyController.text.length));
                                                           controller.clear();
-                                                          String replaceData = buildReplaceAll(i.answer, state);
+                                                          String replaceData = buildReplaceAll(i.macros.answer, state);
                                                           controller.insertHtml(replaceData);
-                                                          if (i.action.value.isEmpty || i.action.type.isEmpty) {
+                                                          if (i.macros.action.value.isEmpty || i.macros.action.type.isEmpty) {
                                                             _cubit.initDropdown();
                                                           }
                                                         }
@@ -1673,7 +1682,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                           constraints: const BoxConstraints(maxWidth: 120),
                                                           child: Padding(
                                                               padding: const EdgeInsets.only(left: 8.0),
-                                                              child: Text(i.action.value,
+                                                              child: Text(i.title,
                                                                   maxLines: 2,
                                                                   overflow: TextOverflow.ellipsis,
                                                                   style: const TextStyle(fontSize: 12)))))

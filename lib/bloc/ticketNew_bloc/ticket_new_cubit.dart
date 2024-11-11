@@ -102,10 +102,11 @@ class TicketNewCubit extends Cubit<TicketNewState> {
 
 // change title of macros when onTap it
   String changeTitleMacros(String data) {
+    print('changeTitleMacros ${data}');
     late String result;
     for (var i in state.macros) {
-      if (i.action.value == data) {
-        result = i.title;
+      if (i.macros.action.value == data) {
+        result = i.macros.title;
       }
     }
     if (result.isEmpty) {
@@ -154,18 +155,19 @@ class TicketNewCubit extends Cubit<TicketNewState> {
       emit(state.copyWith(isAnswerText: true));
     }
     for (var i in state.macros) {
-      if (i.action.value == data) {
-        return i.answer;
+      if (i.macros.action.value == data) {
+        return i.macros.answer;
       }
       emit(state.copyWith(isSend: true));
     }
   }
 
   //get data macros
-  Future getMacros() async {
+  getMacros() async {
     var data = await ticketRepo.getMacros();
-    var listMacro = (data['data']['data'] as List).map((e) => Macros.fromJson(e["data"])).toList();
-    listMacro.removeWhere((e) => e.action.value.isEmpty); //remove html
+
+    var listMacro = (data['data']['data'] as List).map((e) => ParentMacro.fromJson(e)).toList();
+    // listMacro.removeWhere((e) => e.macros.action.value.isEmpty); //remove html
     emit(state.copyWith(macros: listMacro, state: StateStatus.success));
   }
 
@@ -184,29 +186,27 @@ class TicketNewCubit extends Cubit<TicketNewState> {
 
 //on upate macros
   onUpdateMacro(Macros data) async {
-    // emit(state.copyWith(state: StateStatus.success, categorys: readData));
-    // return readData;
-    // for (var i in ) {
-    if (state.macros.contains(data)) {
-      var dataCate = data.category.titleCate.reversed.toList();
-
-      String nameDepartment = data.assignee.agent.nameAgent;
-      int idAgentDepartment = data.assignee.agent.id;
-      String priority = data.priority.nameEn;
-      String idCate = data.category.id;
-      String title = data.action.value;
-
-      emit(state.copyWith(
-          state: StateStatus.success,
-          title: title.isEmpty ? state.title : title,
-          dbPriority: priority.isEmpty ? state.dbPriority : priority,
-          onTapCategory: dataCate.isEmpty ? state.onTapCategory : dataCate,
-          dataMic: data,
-          department: nameDepartment.isEmpty ? state.department : nameDepartment,
-          idAgentDepartment: idAgentDepartment == -1 ? state.idAgentDepartment : idAgentDepartment,
-          idCategory: idCate.isEmpty ? state.idCategory : idCate));
+    for (var i in state.macros) {
+      log("select macro ${state.dataMic.action.type}");
+      if (i.macros == data) {
+        var dataCate = data.category.titleCate.reversed.toList();
+        String nameDepartment = data.assignee.agent.nameAgent;
+        int idAgentDepartment = data.assignee.agent.id;
+        String priority = data.priority.nameEn;
+        String idCate = data.category.id;
+        String title = data.action.value;
+        print("abc ${state.dataMic.action.type}");
+        emit(state.copyWith(
+            state: StateStatus.success,
+            title: title.isEmpty ? state.title : title,
+            dbPriority: priority.isEmpty ? state.dbPriority : priority,
+            onTapCategory: dataCate.isEmpty ? state.onTapCategory : dataCate,
+            dataMic: data.action.type.isEmpty ? data.copyWith(action: data.action.copyWith(type: 'public_reply')) : data,
+            department: nameDepartment.isEmpty ? state.department : nameDepartment,
+            idAgentDepartment: idAgentDepartment == -1 ? state.idAgentDepartment : idAgentDepartment,
+            idCategory: idCate.isEmpty ? state.idCategory : idCate));
+      }
     }
-    // }
   }
 
 //initial dropdown

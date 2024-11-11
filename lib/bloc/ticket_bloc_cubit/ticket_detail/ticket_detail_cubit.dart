@@ -828,8 +828,8 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
     }
     print('isAnswerText ${state.isAnswerText}');
     for (var i in state.macros) {
-      if (i.action.value == data) {
-        return i.answer;
+      if (i.macros.action.value == data) {
+        return i.macros.answer;
       }
       emit(state.copyWith(ticketStatus: StatusDetail.success, isSend: true));
     }
@@ -1177,9 +1177,9 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
   Future getMacros() async {
     try {
       var data = await ticketRepo.getMacros();
-      var macrosValue = (data['data']['data'] as List).map((e) => Macros.fromJson(e["data"])).toList();
-      macrosValue.removeWhere((e) => e.action.value.isEmpty);
-      emit(state.copyWith(macros: macrosValue, ticketStatus: StatusDetail.success, titleFirst: state.ticket.title));
+      var listMacro = (data['data']['data'] as List).map((e) => ParentMacro.fromJson(e)).toList();
+      // macrosValue.removeWhere((e) => e.action.value.isEmpty);
+      emit(state.copyWith(macros: listMacro, ticketStatus: StatusDetail.success, titleFirst: state.ticket.title));
     } on AppException catch (e) {
       tryCatchError(e);
     }
@@ -1195,72 +1195,74 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
 //handle when onSelected Macros
   changeDataMacro(Macros macro) async {
     resetMacros();
-    if (state.macros.contains(macro)) {
-      var dataCate = macro.category.titleCate.reversed.toList();
-      print('CATEGORY $dataCate');
-      late int idCate;
-      String statusTicket = state.ticket.status;
-      macro.category == const Category.empty() ? idCate = state.ticket.category : idCate = int.parse(macro.category.id);
-      emit(state.copyWith(
-          classify: ClassifyComment.internal,
-          ticket: state.ticket.copyWith(
-              priority: macro.priority.id == -1 ? state.ticket.priority : macro.priority.id,
-              title: macro.title == "" ? state.ticket.title : macro.title,
-              status: macro.status == ""
-                  ? state.dataStatus.isNotEmpty
-                      ? state.dataStatus
-                      : statusTicket
-                  : macro.status,
-              category: idCate,
-              getTicketAssign: macro.assignee.agent.nameAgent != ""
-                  ? mod.GetTicketAssign(fullname: macro.assignee.agent.nameAgent, id: macro.assignee.agent.id)
-                  : mod.GetTicketAssign(fullname: state.ticket.getTicketAssign.fullname, id: state.ticket.getTicketAssign.id)),
-          selectedCategories: dataCate,
-          dataMic: macro,
-          // department: data.assignee.agent.nameAgent,
-          idAgent: macro.assignee.agent.id == -1 ? state.ticket.assignAgent : macro.assignee.agent.id,
-          idCategory: idCate,
-          ticketStatus: StatusDetail.success));
+    for (var item in state.macros) {
+      // if (state.macros.contains(macro))
+      if (item.macros == macro) {
+        var dataCate = macro.category.titleCate.reversed.toList();
+        print('CATEGORY $dataCate');
+        late int idCate;
+        String statusTicket = state.ticket.status;
+        macro.category == const Category.empty() ? idCate = state.ticket.category : idCate = int.parse(macro.category.id);
+        emit(state.copyWith(
+            classify: ClassifyComment.internal,
+            ticket: state.ticket.copyWith(
+                priority: macro.priority.id == -1 ? state.ticket.priority : macro.priority.id,
+                title: macro.title == "" ? state.ticket.title : macro.title,
+                status: macro.status == ""
+                    ? state.dataStatus.isNotEmpty
+                        ? state.dataStatus
+                        : statusTicket
+                    : macro.status,
+                category: idCate,
+                getTicketAssign: macro.assignee.agent.nameAgent != ""
+                    ? mod.GetTicketAssign(fullname: macro.assignee.agent.nameAgent, id: macro.assignee.agent.id)
+                    : mod.GetTicketAssign(fullname: state.ticket.getTicketAssign.fullname, id: state.ticket.getTicketAssign.id)),
+            selectedCategories: dataCate,
+            dataMic: macro,
+            // department: data.assignee.agent.nameAgent,
+            idAgent: macro.assignee.agent.id == -1 ? state.ticket.assignAgent : macro.assignee.agent.id,
+            idCategory: idCate,
+            ticketStatus: StatusDetail.success));
 
-      bool changePri = state.ticket.priority != state.originalTicket.priority;
-      bool changeStatus = state.ticket.status.toLowerCase() != state.originalTicket.status.toLowerCase();
-      bool changeAss = state.ticket.getTicketAssign.fullname != state.originalTicket.getTicketAssign.fullname;
-      var original = state.originalTicket.title;
-      var current = state.ticket.title;
-      bool changeSubject = original != current;
-      bool changeCate = false;
-      String origin = '';
-      String selectedCate = '';
+        bool changePri = state.ticket.priority != state.originalTicket.priority;
+        bool changeStatus = state.ticket.status.toLowerCase() != state.originalTicket.status.toLowerCase();
+        bool changeAss = state.ticket.getTicketAssign.fullname != state.originalTicket.getTicketAssign.fullname;
+        var original = state.originalTicket.title;
+        var current = state.ticket.title;
+        bool changeSubject = original != current;
+        bool changeCate = false;
+        String origin = '';
+        String selectedCate = '';
 
-      var categories = dataCate.toList();
-      if (categories.isNotEmpty) {
-        List<String> nameOriginal = [
-          state.originalTicket.getTicketCategory.childrenLevel1.name,
-          state.originalTicket.getTicketCategory.childrenLevel2.name,
-          state.originalTicket.getTicketCategory.childrenLevel3.name
-        ];
-        for (var i in nameOriginal) {
-          origin = origin + i;
+        var categories = dataCate.toList();
+        if (categories.isNotEmpty) {
+          List<String> nameOriginal = [
+            state.originalTicket.getTicketCategory.childrenLevel1.name,
+            state.originalTicket.getTicketCategory.childrenLevel2.name,
+            state.originalTicket.getTicketCategory.childrenLevel3.name
+          ];
+          for (var i in nameOriginal) {
+            origin = origin + i;
+          }
+          for (var i in categories) {
+            selectedCate = selectedCate + i;
+          }
+          changeCate = origin != selectedCate;
+          // emit(state.copyWith(ticketStatus: StatusDetail.success, changeCategory: changeCate));
         }
-        for (var i in categories) {
-          selectedCate = selectedCate + i;
-        }
-        changeCate = origin != selectedCate;
-        // emit(state.copyWith(ticketStatus: StatusDetail.success, changeCategory: changeCate));
+
+        emit(state.copyWith(
+            ticketStatus: StatusDetail.success,
+            changeSubject: changeSubject,
+            changeCategory: changeCate,
+            changePriority: changePri,
+            changeStatus: changeStatus,
+            changeAssign: changeAss));
+        emit(state.copyWith(isSelectMacro: true));
+        isSend();
+        log('change changeDataMacro $macro');
       }
-
-      emit(state.copyWith(
-          ticketStatus: StatusDetail.success,
-          changeSubject: changeSubject,
-          changeCategory: changeCate,
-          changePriority: changePri,
-          changeStatus: changeStatus,
-          changeAssign: changeAss));
-      emit(state.copyWith(isSelectMacro: true));
-      isSend();
-      log('change changeDataMacro $macro');
     }
-    // }
   }
 
 // update label

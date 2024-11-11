@@ -111,7 +111,7 @@ class TicketDetailState extends Equatable {
   bool isSelect;
   int selectId;
   bool alertSelectMerge;
-  List<Macros> macros = [];
+  List<ParentMacro> macros = [];
   Macros dataMic;
   String currentTime;
   String titleFirst;
@@ -260,7 +260,7 @@ class TicketDetailState extends Equatable {
       String? isSelected,
       String? idTicketCalled,
       Macros? dataMic,
-      List<Macros>? macros,
+      List<ParentMacro>? macros,
       bool? isVisible,
       bool? sizeTicketMerge,
       bool? alertSelectMerge,

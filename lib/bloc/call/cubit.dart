@@ -74,8 +74,7 @@ class CallCubit extends Cubit<AppCallState> implements MiFoneHelperListener {
 
   Future<void> init() async {
     assetsAudioPlayer.setReleaseMode(ReleaseMode.loop);
-    if (isCallOut) {
-      print('Start Call Out');
+    if (isCallOut && !isFromPusher) {
       CallService.makeCall(
         phone: remoteTarget,
         voiceOnly: true,
