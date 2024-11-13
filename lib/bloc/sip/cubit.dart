@@ -73,45 +73,56 @@ class SipCubit extends Cubit<SipState> implements MiFoneHelperListener {
     }
     if (state.state == CallStateEnum.ACCEPTED) {
       Future.delayed(const Duration(milliseconds: 800), () {
-        // var dataId = SocketChat.idTicketCall;
-        // log('idTicketcall in cubit $dataId');
-        // if (dataId.isNotEmpty) {
-        //   // dataId = '11292';
-        //   var context = locator<NavigationService>().navigatorKey.currentContext!;
-        //   // var cubit = BlocProvider.of<HomeCubit>(context);
-        //   timer.run(() {
-        //     Navigator.push(context, CupertinoPageRoute(builder: (context) {
-        //       // if (CallingPageState.isOpenTicket) cubit.showDragCall('show');
-        //       return DetailTicketScreen(id: int.parse(dataId));
-        //     })).then((value) {
-        //       Navigator.pop(context);
-        //     });
-        //   }, milisecon: 1000);
-        // }
+        var dataId = SocketChat.idTicketCall;
+        log('idTicketcall in cubit $dataId');
+        if (dataId.isNotEmpty) {
+          // dataId = '11292';ff
+          var context = locator<NavigationService>().navigatorKey.currentContext!;
+          var cubit = BlocProvider.of<HomeCubit>(context);
+          timer.run(() {
+            Navigator.push(context, CupertinoPageRoute(builder: (context) {
+              if (CallingPageState.isOpenTicket) cubit.showDragCall('show');
+              return DetailTicketScreen(id: int.parse(dataId));
+            })).then((value) {
+              Navigator.pop(context);
+            });
+          }, milisecon: 1000);
+        } else {
+          log('idTicketcall null :: $dataId');
+        }
       });
     }
     if (state.state == CallStateEnum.ENDED) {
-      // var context = locator<NavigationService>().navigatorKey.currentContext!;
-      // var cubit = BlocProvider.of<HomeCubit>(context);
-      // cubit.showDragCall('hidden');
+      var context = locator<NavigationService>().navigatorKey.currentContext!;
+      var cubit = BlocProvider.of<HomeCubit>(context);
+
+      if (CallingPageState.isOpenTicket) {
+        log('openning ${CallingPageState.isOpenTicket}');
+        cubit.showDragCall('hidden');
+        CallingPage.isOpening = false;
+        SocketChat.idTicketCall = '';
+      } else {
+        // Navigator.pop(context);
+      }
+
       // var dataId = '';
       // var dataId = '11834';
-      var dataId = SocketChat.idTicketCall;
-      log('idTicketcall in cubit $dataId');
-      if (dataId.isNotEmpty) {
-        // dataId = '11292';
-        var context = locator<NavigationService>().navigatorKey.currentContext!;
-        // var cubit = BlocProvider.of<HomeCubit>(context);
-        timer.run(() {
-          Navigator.push(context, CupertinoPageRoute(builder: (context) {
-            // if (CallingPageState.isOpenTicket) cubit.showDragCall('show');
-            return DetailTicketScreen(id: int.parse(dataId));
-          })).then((value) {
-            // Navigator.pop(context);
-          });
-        }, milisecon: 1000);
-      }
-      return;
+      // var dataId = SocketChat.idTicketCall;
+      // log('idTicketcall in cubit $dataId');
+      // if (dataId.isNotEmpty) {
+      //   // dataId = '11292';
+      //   var context = locator<NavigationService>().navigatorKey.currentContext!;
+      //   // var cubit = BlocProvider.of<HomeCubit>(context);
+      //   timer.run(() {
+      //     Navigator.push(context, CupertinoPageRoute(builder: (context) {
+      //       // if (CallingPageState.isOpenTicket) cubit.showDragCall('show');
+      //       return DetailTicketScreen(id: int.parse(dataId));
+      //     })).then((value) {
+      //       // Navigator.pop(context);
+      //     });
+      //   }, milisecon: 1000);
+      // }
+      // return;
     }
   }
 

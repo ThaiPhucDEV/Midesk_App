@@ -237,7 +237,6 @@ class CallCubit extends Cubit<AppCallState> implements MiFoneHelperListener {
   }
 
   void acceptCall() {
-    CallingPageState.isOpenTicket = true;
     CallingPageState.callCubit.disposeWave();
     CallService.handleAcceptCall(
       call: currCall!,

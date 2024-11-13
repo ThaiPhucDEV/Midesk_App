@@ -156,7 +156,7 @@ class CallingPageState extends State<CallingPage> with TickerProviderStateMixin,
               } catch (e) {}
               if (state.callingState == AppCallingStateEnum.end) {
                 log('CallingPageState.isOpenTicket ${CallingPageState.isOpenTicket} ==>idticketCall :: ${SocketChat.idTicketCall}');
-                if (CallingPageState.isOpenTicket && SocketChat.idTicketCall.isNotEmpty) return;
+                if (CallingPageState.isOpenTicket) return;
                 Navigator.pop(context);
               }
             }

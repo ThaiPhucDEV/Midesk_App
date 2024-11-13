@@ -524,12 +524,13 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver implements Ob
             locale: _locale,
             home: BlocConsumer<HomeCubit, HomeState>(
               listener: (context, state) {
-                // if (state.message == 'show') {
-                //   showGlobalOverlay(context, timerDuration);
-                // } else // if (state.message == 'hidden')
-                // {
-                //   _removeOverlay();
-                // }
+                print('state drag ${state.message}');
+                if (state.message == 'show') {
+                  showGlobalOverlay(context, timerDuration);
+                } else // if (state.message == 'hidden')
+                {
+                  _removeOverlay();
+                }
               },
               builder: (context, state) {
                 print('state builder ${state.status}');

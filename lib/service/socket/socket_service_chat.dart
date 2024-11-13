@@ -448,6 +448,7 @@ class SocketChat {
     _socket.on('OPEN TICKET', (data) {
       idTicketCall = '';
       log('open TICKET $data');
+      // idTicketCall = "11292";
       idTicketCall = "${data['id']}";
       print('ticket id openTicket ::: $idTicketCall');
       onData(data);
