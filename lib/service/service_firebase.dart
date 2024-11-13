@@ -1,9 +1,12 @@
+import 'dart:convert';
 import 'dart:io';
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:html_unescape/html_unescape.dart';
 import 'package:logger/logger.dart';
+import 'package:midesk/screen/chat/chat_screen.dart';
 import 'package:path_provider/path_provider.dart';
 import '../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
+import '../model/chat/ChatMessage.dart';
 import '../model/user/user_locator.dart';
 import '../screen/home_screen/bottomNav/ticket/export/export_main.dart';
 import '../screen/navigation/Argument/agrument.dart';
@@ -38,7 +41,29 @@ class FireBaseService {
     await LocalNotificationService().intialize();
     FirebaseMessaging.instance.getInitialMessage().then((message) {
       if (message != null) {
-        writeLog('${message.data}');
+        var naviKey = locator<NavigationService>().navigatorKey;
+        print('getInitialMessage ${message.data}');
+        String isChat = message.data['name_router'] ?? "";
+        if (isChat.isNotEmpty) {
+          var data = message.data;
+          naviKey.currentState!.pushNamed(RoutePaths.screen_chatDetail,
+              arguments: ArgChatDetail(
+                  flag: 0,
+                  newChats: [],
+                  avatar: data['zalo_avatar'],
+                  countNewChat: 0,
+                  idChat: int.parse(data['id']),
+                  typeChat: data['type'],
+                  chats: ChatMessage(
+                    name: data['name'],
+                    channel: data['channel'],
+                    id_page: data['id_page'],
+                    groupid: int.parse(data['groupid']),
+                    id_key: data['key_id'],
+                  ),
+                  idKey: data['key_id']));
+          return;
+        }
         bool isLogout = message.data['logoutAccount'] == '1';
         if (isLogout) {
           var context = locator<NavigationService>().navigatorKey.currentContext!;
@@ -49,14 +74,11 @@ class FireBaseService {
         }
         var route = message.data['screen'];
         var dataId = message.data["code"];
-        // var datatitle = message.data["title"];
         if (route != null) {
-          locator<NavigationService>().navigatorKey.currentState?.pushNamed(
-                '/$route',
-                arguments: ArgDetailTicket(
-                  id: int.parse(dataId),
-                ),
-              );
+          locator<NavigationService>().navigatorKey.currentState?.pushNamed('/$route',
+              arguments: ArgDetailTicket(
+                id: int.parse(dataId),
+              ));
         }
         logger.d('run when kill 2');
         handleFetchNotify();
@@ -81,18 +103,16 @@ class FireBaseService {
     //when app foreground // app using open
     FirebaseMessaging.onMessage.listen((RemoteMessage message) async {
       print("Message nhận được:  ${message.data}");
-
       if (message.notification != null) {
+        // LocalNotificationService().showNotification(
+        //     id: message.notification.hashCode,
+        //     title: message.notification?.title ?? "",
+        //     body: _parseHtmlString(message.notification!.body ?? ""),
+        //     payload: message.data['payload'] ?? "payload is null"); //jsonEncode(message.data) ??
+
         // if this message is a Logout message
         bool isLogout = message.data['logoutAccount'] == '1';
-
         print('Message also contained a notification: ${message.notification}');
-        LocalNotificationService().showNotification(
-            id: message.notification.hashCode,
-            title: message.notification?.title ?? "",
-            body: _parseHtmlString(message.notification!.body ?? ""),
-            payload: message.data['payload'] ?? 'payload is null');
-
         if (isLogout) {
           var context = locator<NavigationService>().navigatorKey.currentContext!;
           //case 2 : no remove token and logout
@@ -104,9 +124,7 @@ class FireBaseService {
       }
     });
 
-    //start when tap on notify
     ///When the app is in background but opened and user taps
-    ///on the notification
     FirebaseMessaging.onMessageOpenedApp.listen((message) {
       print('[FCM] Tab in Background:  ${message.data}');
       // var route = message.data['screen'];
@@ -127,7 +145,7 @@ class FireBaseService {
         _resetData(context);
         return;
       }
-      LocalNotificationService().onSelectNotification(message.data['payload']);
+      LocalNotificationService().onSelectNotification(jsonEncode(message.data));
       handleFetchNotify();
     });
   }
@@ -155,11 +173,5 @@ class FireBaseService {
     if (payload != null && payload.isNotEmpty) {
       print('String Payload:::: $payload');
     }
-  }
-
-  String _parseHtmlString(String htmlString) {
-    var unescape = HtmlUnescape();
-    var text = unescape.convert(htmlString);
-    return text;
   }
 }

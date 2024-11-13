@@ -50,6 +50,7 @@ class HomeScreenState extends State<HomeScreen> implements WidgetsBindingObserve
   void initState() {
     Authorize().init(locator.get<UserLocator>().getUserMap());
     init();
+    subScribeTopicChat();
     scrollController = ScrollController();
     WidgetsBinding.instance.addObserver(this);
     cubitTickets = BlocProvider.of<TicketsCubit>(context);
@@ -61,6 +62,15 @@ class HomeScreenState extends State<HomeScreen> implements WidgetsBindingObserve
     fetchNotify();
     _handleBottomBar();
     log('listBottomBars $listBottomBar');
+  }
+
+  void subScribeTopicChat() {
+    //subscribe to listen update from fcm
+    FirebaseMessaging.instance.subscribeToTopic('midesk-uat_2').then((value) {
+      print('Đã đăng ký vào topic "chat"');
+    }).catchError((e) {
+      print('Lỗi khi đăng ký vào topic: $e');
+    });
   }
 
   _handleBottomBar() async {

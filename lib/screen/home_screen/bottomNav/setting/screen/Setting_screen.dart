@@ -202,6 +202,11 @@ class _SettingScreenState extends State<SettingScreen> with SipListener {
     String deviceId = await _getId();
     // case 1: remove token -> logout
     if (MyApp.network == NetworkStatus.connect) {
+      FirebaseMessaging.instance.unsubscribeFromTopic('midesk-uat_2').then((value) {
+        print('Đã cancel đăng ký vào topic "chat"');
+      }).catchError((e) {
+        print('Lỗi khi cancel đăng ký vào topic: $e');
+      });
       FirebaseTokenRepository().deleteToken(deviceId, data.data_user.agent_id).whenComplete(() {
         BlocProvider.of<TicketsCubit>(context).closeSocketChat();
         // print("[DELETE TOKEN FIREBASE]  ${value.toString()}"),

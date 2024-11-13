@@ -1043,7 +1043,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                               onPressed: () {
                                 if (formKey.currentState!.validate()) {
                                   if (state.isSend == true) {
-                                    handleSubmited(state);
+                                    handleSubmit(state);
                                   }
                                 }
                               },
@@ -1911,7 +1911,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                 if (checkDelete)
                   buildItemsOption(
                       keyForm: formKey,
-                      handleSubmited: () => handleSubmited(state),
+                      handleSubmited: () => handleSubmit(state),
                       getFile: () => getFile(),
                       loadingImage: () => loadingImage(),
                       getImageFromCamera: () => getImageFromCamera()),
@@ -2034,7 +2034,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
     }
   }
 
-  Future handleSubmited(TicketDetailState state) async {
+  Future handleSubmit(TicketDetailState state) async {
     if (state.originalTicket.status == "Closed") {
       MySnackBar.showSnackBar(context, title: 'This ticket has been closed!', color: kredAccent);
       return;

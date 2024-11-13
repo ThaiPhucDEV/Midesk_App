@@ -227,12 +227,6 @@ Future main() async {
   IsarService().openDB();
   FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
 
-  //subscribe to listen update from fcm
-  FirebaseMessaging.instance.subscribeToTopic('midesk-uat_2').then((value) {
-    print('Đã đăng ký vào topic "chat"');
-  }).catchError((e) {
-    print('Lỗi khi đăng ký vào topic: $e');
-  });
   await SystemChrome.setPreferredOrientations([
     DeviceOrientation.portraitUp,
     DeviceOrientation.portraitDown,

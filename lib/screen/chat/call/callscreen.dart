@@ -8,6 +8,7 @@ import 'package:midesk/bloc/call/cubit.dart';
 import 'package:midesk/bloc/call/state.dart';
 import 'package:midesk/constants.dart';
 
+import '../../../bloc/sip/cubit.dart';
 import '../../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import '../../../model/home/contacts/contacts.dart';
 import '../../../service/libs/dart_sip/src/mifone_helper.dart';
@@ -156,7 +157,8 @@ class CallingPageState extends State<CallingPage> with TickerProviderStateMixin,
               } catch (e) {}
               if (state.callingState == AppCallingStateEnum.end) {
                 log('CallingPageState.isOpenTicket ${CallingPageState.isOpenTicket} ==>idticketCall :: ${SocketChat.idTicketCall}');
-                if (CallingPageState.isOpenTicket) return;
+                log('lengthphone2  :: ${SipCubit.lengthPhone}');
+                if (CallingPageState.isOpenTicket && SipCubit.lengthPhone > 4) return;
                 Navigator.pop(context);
               }
             }

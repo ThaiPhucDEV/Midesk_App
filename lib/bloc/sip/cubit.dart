@@ -60,10 +60,11 @@ class SipCubit extends Cubit<SipState> implements MiFoneHelperListener {
   }
 
   static CallStateEnum currentCallState = CallStateEnum.NONE;
-
+  static int lengthPhone = 0;
   Debouncer timer = Debouncer();
   @override
   void callStateChanged(Call call, CallState state) {
+    lengthPhone = call.remote_identity!.length;
     print("Sip Cubit: callStateChanged: ${state.state}");
     currentCallState = state.state;
     observingCallState(state.state);
@@ -72,23 +73,18 @@ class SipCubit extends Cubit<SipState> implements MiFoneHelperListener {
       emit(SipIncomingCallState(call));
     }
     if (state.state == CallStateEnum.ACCEPTED) {
+      var context = locator<NavigationService>().navigatorKey.currentContext!;
+      var cubit = BlocProvider.of<HomeCubit>(context);
       Future.delayed(const Duration(milliseconds: 800), () {
         var dataId = SocketChat.idTicketCall;
         log('idTicketcall in cubit $dataId');
         if (dataId.isNotEmpty) {
-          // dataId = '11292';ff
-          var context = locator<NavigationService>().navigatorKey.currentContext!;
-          var cubit = BlocProvider.of<HomeCubit>(context);
           timer.run(() {
             Navigator.push(context, CupertinoPageRoute(builder: (context) {
-              if (CallingPageState.isOpenTicket) cubit.showDragCall('show');
+              if (CallingPageState.isOpenTicket && lengthPhone > 4) cubit.showDragCall('show');
               return DetailTicketScreen(id: int.parse(dataId));
-            })).then((value) {
-              Navigator.pop(context);
-            });
+            })).then((value) => Navigator.pop(context));
           }, milisecon: 1000);
-        } else {
-          log('idTicketcall null :: $dataId');
         }
       });
     }
@@ -101,8 +97,6 @@ class SipCubit extends Cubit<SipState> implements MiFoneHelperListener {
         cubit.showDragCall('hidden');
         CallingPage.isOpening = false;
         SocketChat.idTicketCall = '';
-      } else {
-        // Navigator.pop(context);
       }
 
       // var dataId = '';
