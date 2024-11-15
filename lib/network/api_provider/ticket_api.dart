@@ -1329,4 +1329,19 @@ class TicketAPI {
       return Future.error(e);
     }
   }
+
+  Future click2Call(String ticketId, String extension, String phone) async {
+    try {
+      var params = {
+        'ticket_id': ticketId,
+        'extension': extension,
+        'phone': phone,
+      };
+      var res = await _apiDioHttpProvider.dioPostRequest('v2/ticket/click2call', params: params);
+      print('Result click2Call :::: $params :: DATA: $res');
+      return res;
+    } on AppException catch (e) {
+      return Future.error(e);
+    }
+  }
 }

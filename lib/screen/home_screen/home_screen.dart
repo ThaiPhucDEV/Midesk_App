@@ -5,13 +5,12 @@ import 'package:flutter/material.dart';
 import 'package:midesk/utils/action/app_dialog.dart';
 import '../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import '../../screen/home_screen/export_home.dart';
-
 import 'package:dio/dio.dart' as dio;
 
-import '../../service/libs/dart_sip/src/logger.dart';
-import '../../utils/app_env.dart';
-
 bool mountedSocket = false;
+bool onTapedCall = false;
+
+enum PreviousScreen { Home, Other }
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({Key? key}) : super(key: key);
@@ -387,17 +386,17 @@ class HomeScreenState extends State<HomeScreen> implements WidgetsBindingObserve
   @override
   Widget build(BuildContext context) {
     //hide mess and notification
-    SizeExtension().init(context);
+    SizeScreen().init(context);
     return Builder(builder: (context) {
       return PopScope(
         canPop: false,
         child: Scaffold(
           bottomNavigationBar: ShowHideBottomBar(
             scrollController: scrollController,
-            height: Platform.isIOS ? (SizeExtension.safeBlockVertical! * 8) : (SizeExtension.safeBlockVertical! * 6.8),
+            height: Platform.isIOS ? (SizeScreen.safeBlockVertical! * 8) : (SizeScreen.safeBlockVertical! * 6.8),
             child: BottomNavigationBar(
-              selectedFontSize: (SizeExtension.safeBlockHorizontal! * 2.5),
-              unselectedFontSize: SizeExtension.safeBlockHorizontal! * 2.5,
+              selectedFontSize: (SizeScreen.safeBlockHorizontal! * 2.5),
+              unselectedFontSize: SizeScreen.safeBlockHorizontal! * 2.5,
               selectedLabelStyle: const TextStyle(fontWeight: FontWeight.bold),
               unselectedItemColor: Colors.black,
               selectedItemColor: Colors.blue,
@@ -451,7 +450,7 @@ class HomeScreenState extends State<HomeScreen> implements WidgetsBindingObserve
                         activeIcon: Padding(
                             padding: const EdgeInsets.only(bottom: 5),
                             child: Image.asset('assets/images/bell_ring.png',
-                                color: kBlueColor, width: SizeExtension.safeBlockVertical! * 8, height: SizeExtension.safeBlockHorizontal! * 6)),
+                                color: kBlueColor, width: SizeScreen.safeBlockVertical! * 8, height: SizeScreen.safeBlockHorizontal! * 6)),
                         label: translation(context).notification,
                         icon: BlocConsumer<TicketsCubit, TicketsState>(listener: (context, state) {
                           timer.run(() {
@@ -465,7 +464,7 @@ class HomeScreenState extends State<HomeScreen> implements WidgetsBindingObserve
                                 ? Padding(
                                     padding: const EdgeInsets.only(bottom: 5),
                                     child: Image.asset('assets/images/bell_ring.png',
-                                        width: SizeExtension.safeBlockVertical! * 8, height: SizeExtension.safeBlockHorizontal! * 6))
+                                        width: SizeScreen.safeBlockVertical! * 8, height: SizeScreen.safeBlockHorizontal! * 6))
                                 : Padding(
                                     padding: const EdgeInsets.only(bottom: 5),
                                     child: Badge(
@@ -474,7 +473,7 @@ class HomeScreenState extends State<HomeScreen> implements WidgetsBindingObserve
                                         backgroundColor: kredAccent,
                                         label: Text('${state.countUnread}'),
                                         child: Image.asset('assets/images/bell_ring.png',
-                                            width: SizeExtension.safeBlockVertical! * 8, height: SizeExtension.safeBlockHorizontal! * 6)));
+                                            width: SizeScreen.safeBlockVertical! * 8, height: SizeScreen.safeBlockHorizontal! * 6)));
                           });
                         })),
                 if (listBottomBar.contains('Setting'))
@@ -782,8 +781,8 @@ class HomeScreenState extends State<HomeScreen> implements WidgetsBindingObserve
   }
 
   BottomNavigationBarItem buildIconBottom({String label = '', String pathIcon = '', Function? onLongPress}) {
-    var width = SizeExtension.safeBlockVertical! * 8;
-    var height = SizeExtension.safeBlockHorizontal! * 6;
+    var width = SizeScreen.safeBlockVertical! * 8;
+    var height = SizeScreen.safeBlockHorizontal! * 6;
     return BottomNavigationBarItem(
         activeIcon: GestureDetector(
             onLongPress: () {

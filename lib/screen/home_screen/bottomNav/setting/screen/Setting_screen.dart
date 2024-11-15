@@ -243,7 +243,7 @@ class _SettingScreenState extends State<SettingScreen> with SipListener {
 
   @override
   Widget build(BuildContext context) {
-    SizeExtension().init(context);
+    SizeScreen().init(context);
     return DefaultTabController(
       length: 2,
       child: Scaffold(
@@ -289,7 +289,7 @@ class _SettingScreenState extends State<SettingScreen> with SipListener {
     return Padding(
         padding: const EdgeInsets.symmetric(vertical: 10.0),
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          SizedBox(width: SizeExtension.screenWidth! * 0.25, child: Text(title, style: const TextStyle(fontWeight: FontWeight.w500))),
+          SizedBox(width: SizeScreen.screenWidth! * 0.25, child: Text(title, style: const TextStyle(fontWeight: FontWeight.w500))),
           const SizedBox(width: 15.0),
           SizedBox(child: widget, width: 190)
         ]));

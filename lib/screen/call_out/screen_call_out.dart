@@ -12,6 +12,9 @@ import '../../utils/components/snackCustom.dart';
 import '../../utils/show_hide_info.dart';
 import '../../utils/validator/custom_validator.dart';
 import '../chat/call/callscreen.dart';
+import '../home_screen/home_screen.dart';
+import '../navigation/Argument/agrument.dart';
+import '../navigation/router.dart';
 
 class ScreenCallOut extends StatefulWidget {
   @override
@@ -195,9 +198,9 @@ class _ScreenCallOutState extends State<ScreenCallOut> {
   void validateAndCall(String phone, String name) async {
     if (SipCubit.instance.helper.registered) {
       CallingPageState.isOpenTicket = true;
-      Navigator.push(context,
-              MaterialPageRoute(builder: (context) => CallingPage(isCallOut: true, extension: phone, displayName: name.isNotEmpty ? name : phone)))
-          .whenComplete(() {
+      var arg = ArgCallingPage(displayName: name, isCallOut: true, extension: phone);
+      onTapedCall = true;
+      Navigator.pushNamed(context, RoutePaths.screen_callingPage, arguments: arg).whenComplete(() {
         CallingPageState.isOpenTicket = false;
         CallingPageState.callCubit.disposeWave();
         Navigator.of(context).pop();

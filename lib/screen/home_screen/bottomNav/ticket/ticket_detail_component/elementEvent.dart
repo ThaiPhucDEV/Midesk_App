@@ -62,7 +62,7 @@ class ElementEvent extends StatelessWidget {
                 const SizedBox(width: 8),
                 Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   SizedBox(
-                      width: SizeExtension.maxWidth * 0.75,
+                      width: SizeScreen.maxWidth * 0.75,
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -94,11 +94,11 @@ class ElementEvent extends StatelessWidget {
                   ),
                   Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Text("${translation(context).location}: ", style: TextStyle(color: Colors.grey, fontWeight: FontWeight.w500)),
-                    SizedBox(width: SizeExtension.maxWidth * 0.55, child: Text(item.eventLocation, maxLines: 2))
+                    SizedBox(width: SizeScreen.maxWidth * 0.55, child: Text(item.eventLocation, maxLines: 2))
                   ]),
                   Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Text("${translation(context).note}: ", style: TextStyle(color: Colors.grey, fontWeight: FontWeight.w500)),
-                    SizedBox(width: SizeExtension.maxWidth * 0.55, child: Text(item.note, maxLines: 2))
+                    SizedBox(width: SizeScreen.maxWidth * 0.55, child: Text(item.note, maxLines: 2))
                   ])
                 ]),
               ])),

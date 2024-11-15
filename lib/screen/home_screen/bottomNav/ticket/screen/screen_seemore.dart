@@ -142,7 +142,7 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
   }
 
   buildBody(BuildContext context) {
-    SizeExtension().init(context);
+    SizeScreen().init(context);
     return BlocConsumer<TicketDetailCubit, TicketDetailState>(listenWhen: (previous, current) {
       return current.ticketStatus == StatusDetail.exitsTagLabel;
     }, listener: (context, state) {

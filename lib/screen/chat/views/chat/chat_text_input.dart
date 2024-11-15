@@ -368,7 +368,7 @@ class _InputMessage extends State<ChatTextInput> {
     return Center(
       child: SizedBox(
           height: 350,
-          width: SizeExtension.maxWidth * 0.9,
+          width: SizeScreen.maxWidth * 0.9,
           child: Material(
               color: kF4F4F4,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20.0)),

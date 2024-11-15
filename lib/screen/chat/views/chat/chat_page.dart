@@ -47,6 +47,7 @@ class ChatPage extends StatefulWidget {
       required this.avatar,
       required this.flag,
       this.countNewChat = -1,
+      this.isFromFCM = false,
       this.newChats = const []})
       : super(key: key);
   ChatMessage chats;
@@ -54,6 +55,7 @@ class ChatPage extends StatefulWidget {
   String idKey;
   String? typeChat;
   int countNewChat;
+  bool isFromFCM;
   int flag;
   int idChat;
   List<ChatMessage> newChats;
@@ -82,7 +84,9 @@ class ChatPageChild extends State<ChatPage> {
     super.initState();
     _cubit = context.read<ChatPageCubit>();
     _cubit.chatId = widget.chats.id;
-    _cubit.initData(widget.chats, dataChat: widget.newChats, countNewChat: widget.countNewChat, typeChat: widget.typeChat).then((value) {});
+    _cubit
+        .initData(widget.chats, dataChat: widget.newChats, countNewChat: widget.countNewChat, typeChat: widget.typeChat, isFromFCM: widget.isFromFCM)
+        .then((value) {});
     _cubit.getTemplateMessage();
     _cubit.fetchTags();
     _cubit.getChatsPined(widget.idKey);
@@ -272,7 +276,7 @@ class ChatPageChild extends State<ChatPage> {
                                             color: chatBackup.tags.isNotEmpty ? Colors.white : null,
                                             margin: const EdgeInsets.only(bottom: 0),
                                             height: 36.0,
-                                            width: SizeExtension.maxWidth * 0.9,
+                                            width: SizeScreen.maxWidth * 0.9,
                                             child: SingleChildScrollView(
                                                 scrollDirection: Axis.horizontal,
                                                 padding: EdgeInsets.zero,
@@ -626,7 +630,7 @@ class ChatPageChild extends State<ChatPage> {
         builder: (context, state) {
           return SizedBox(
               height: 350,
-              width: SizeExtension.maxWidth * 0.9,
+              width: SizeScreen.maxWidth * 0.9,
               child: Material(
                   color: kF4F4F4,
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20.0)),

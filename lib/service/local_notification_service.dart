@@ -124,6 +124,7 @@ class LocalNotificationService {
         naviKey.currentState!.pushNamed(RoutePaths.screen_chatDetail,
             arguments: ArgChatDetail(
                 flag: 0,
+                isFromFCM: true,
                 newChats: [],
                 avatar: data['zalo_avatar'],
                 countNewChat: 0,

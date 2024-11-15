@@ -15,7 +15,7 @@ class FirebaseTokenRepository {
       "token": token, // token firebase
       "apnsToken": apnsToken, // token apns
       "extension": extension,
-      "platform": platform + (!kDebugMode ? ".dev" : ""),
+      "platform": platform + (kDebugMode ? ".dev" : ""), //xoá dấu ! khi build lên store
     };
     print('dioPost Method insertToken $body');
     final response = await apiDioHttpProvider.dioPostRequest(ConstantBase.addTokenFirebase, body: body);

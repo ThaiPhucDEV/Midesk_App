@@ -231,23 +231,25 @@ Future main() async {
     DeviceOrientation.portraitUp,
     DeviceOrientation.portraitDown,
   ]);
-  runApp(MultiRepositoryProvider(
-      providers: [
-        RepositoryProvider(create: (context) => UserRepository()),
-        RepositoryProvider(create: (context) => TicketRepository()),
-        RepositoryProvider(create: (context) => NotificationRepo()),
-        RepositoryProvider(create: (context) => SeemoreRepository()),
-        RepositoryProvider(create: (context) => ChatRepository()),
-        RepositoryProvider(create: (context) => OrderRepository()),
-      ],
-      child: MultiBlocProvider(providers: [
-        BlocProvider<TicketsCubit>(create: (context) => TicketsCubit(TicketRepository(), SocketChat()), child: MyApp()),
-        BlocProvider<AuthenticationBloc>(create: (context) {
-          // return AuthenticationBloc(
-          // userRepository: context.read<UserRepository>());
-          return AuthenticationBloc(userRepository: context.read<UserRepository>())..add(AuthenticationInited());
-        })
-      ], child: MyApp())));
+  runApp(
+    MultiRepositoryProvider(
+        providers: [
+          RepositoryProvider(create: (context) => UserRepository()),
+          RepositoryProvider(create: (context) => TicketRepository()),
+          RepositoryProvider(create: (context) => NotificationRepo()),
+          RepositoryProvider(create: (context) => SeemoreRepository()),
+          RepositoryProvider(create: (context) => ChatRepository()),
+          RepositoryProvider(create: (context) => OrderRepository()),
+        ],
+        child: MultiBlocProvider(providers: [
+          BlocProvider<TicketsCubit>(create: (context) => TicketsCubit(TicketRepository(), SocketChat()), child: MyApp()),
+          BlocProvider<AuthenticationBloc>(create: (context) {
+            // return AuthenticationBloc(
+            // userRepository: context.read<UserRepository>());
+            return AuthenticationBloc(userRepository: context.read<UserRepository>())..add(AuthenticationInited());
+          })
+        ], child: const MyApp())),
+  );
 }
 
 class MyApp extends StatefulWidget {
@@ -270,12 +272,11 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver implements Ob
   // DioHttpProvider api = DioHttpProvider();
   final _firebase = FireBaseService();
   final userRepository = UserRepository();
-  final ticketRepo = TicketRepository();
   final customersRepo = ContactsRepo();
+  final ticketRepo = TicketRepository();
+  final socketChat = SocketChat();
   final seemoreRepo = SeemoreRepository();
   final notifiRepo = NotificationRepo();
-  final socketChat = SocketChat();
-
   // late TicketsCubit cubitTickets;
   String timerDuration = 'Đang kết nối';
 
@@ -500,7 +501,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver implements Ob
           minTextAdapt: true,
           splitScreenMode: true,
           child: MaterialApp(
-            navigatorObservers: [routeObserver],
+            navigatorObservers: [routeObserver, ScreenTrackingObserver()],
             onGenerateRoute: AppRoute().generateRoute,
             debugShowCheckedModeBanner: false,
             navigatorKey: locator<NavigationService>().navigatorKey,
@@ -519,12 +520,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver implements Ob
             home: BlocConsumer<HomeCubit, HomeState>(
               listener: (context, state) {
                 print('state drag ${state.message}');
-                if (state.message == 'show') {
-                  showGlobalOverlay(context, timerDuration);
-                } else // if (state.message == 'hidden')
-                {
-                  _removeOverlay();
-                }
+                // (state.message == 'show') ? showGlobalOverlay(context, timerDuration) : _removeOverlay(); // if (state.message == 'hidden')
               },
               builder: (context, state) {
                 print('state builder ${state.status}');

@@ -414,7 +414,7 @@ class _MessageViewState extends State<MessageView> {
 
   Widget buildContentMessageView(BaseMessenger baseMessenger, bool isSendByUser, int id, String datetime, int index, {bool enablePadding = false}) {
     if (baseMessenger.image.isNotEmpty && baseMessenger.link == '' && baseMessenger.image.first != '') {
-      var size = SizeExtension.maxWidth;
+      var size = SizeScreen.maxWidth;
       print("BUILD MESSAGE IMGGGG------------ ${baseMessenger.photo}");
       return Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.end, children: [
         Container(

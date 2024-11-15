@@ -25,6 +25,7 @@ import '../../../model/home/ticket/ticket/tags.dart';
 import '../../../model/home/ticket/ticket/ticket_socket.dart';
 import '../../../model/home/ticket/ticket/tickets.dart';
 import '../../../model/user/user_locator.dart';
+import '../../../screen/home_screen/home_screen.dart';
 import '../../../service/file_local_txt/read_write_category.dart';
 import '../../../service/file_local_txt/read_write_label.dart';
 import '../../../service/file_local_txt/read_write_tag.dart';
@@ -99,13 +100,26 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
     //listen event called ,when called -> fetch api update ticket detail + local
     socketChat.handleUpdate(
       (data) {
-        var rs = Content.fromJson(jsonDecode(data[0]['content']));
+        var input = jsonDecode(data[0]['content']);
+        log('data[0] ${data[0]}');
         ticketId = data[0]['ticket_id'];
-        if (ticketId == state.ticket.id) {
-          if (locator.get<UserLocator>().getId() == rs.createby.id) {
-            emit(state.copyWith(checkLoad: false));
-          } else {
-            emit(state.copyWith(checkLoad: true));
+
+        if (input['from'] == null) {
+          var rs = Content.fromJson(input);
+          var getIdRequester = rs.createby;
+          if (ticketId == state.ticket.id && getIdRequester.id != locator.get<UserLocator>().getId()) {
+            emit(state.copyWith(checkLoad: true, ticketStatus: StatusDetail.success));
+          }
+        } else {
+          if (ticketId == state.ticket.id) {
+            var rs = ContentCall.fromJson(input);
+            if (locator.get<UserLocator>().getId() != rs.createby.id) {
+              emit(state.copyWith(checkLoad: true, ticketStatus: StatusDetail.success));
+              // } else {
+              //   emit(state.copyWith(checkLoad: false, ticketStatus: StatusDetail.success));
+            } else {
+              fetchTicket(id: '$ticketId');
+            }
           }
         }
       },
@@ -674,6 +688,21 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
         // await getTicketContact(state.ticket.requester, state.ticket.id);
       });
       initDropdown();
+    }
+  }
+
+  static bool isClick2Call = false;
+  //check click to call ->update ticket if response 200
+  Future click2Call(String phone) async {
+    print('init isClick2Call $isClick2Call');
+    String ticketId = state.ticket.id.toString();
+    String extension = locator<UserLocator>().getUser().data_user.extension;
+    try {
+      await ticketRepo.click2Call(ticketId, extension, phone);
+      isClick2Call = true;
+    } on AppException catch (e) {
+      isClick2Call = false;
+      tryCatchError(e);
     }
   }
 

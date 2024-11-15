@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -7,6 +9,7 @@ import 'package:midesk/repositories/contacts_repository.dart';
 import 'package:midesk/repositories/seemore_repository.dart';
 import 'package:midesk/repositories/ticket_repository.dart';
 import 'package:midesk/repositories/user_repository.dart';
+import 'package:midesk/screen/chat/call/callscreen.dart';
 import 'package:midesk/screen/login/login_screen.dart';
 import 'package:midesk/screen/chat/views/chat/chat_page.dart';
 import 'package:midesk/screen/home_screen/bottomNav/customer/screen_information.dart';
@@ -40,10 +43,12 @@ class AppRoute {
           settings: settings,
           builder: (context) {
             ArgChatDetail arg = settings.arguments as ArgChatDetail;
+            print('isFrom ${arg.isFromFCM}');
             return BlocProvider(
               create: (context) => ChatPageCubit(socketChat, chatRepository, ticketRepo),
               child: ChatPage(
                   flag: arg.flag,
+                  isFromFCM: arg.isFromFCM,
                   newChats: arg.newChats,
                   idChat: arg.idChat,
                   typeChat: arg.typeChat,
@@ -62,7 +67,7 @@ class AppRoute {
             return BlocProvider(
               create: (context) => TicketDetailCubit(ticketRepo, seemoreRepo, socketChat),
               child: DetailTicketScreen(
-                id: arg.id,
+                id: arg.id, currentScreen: arg.screen,
                 //  indexx: arg.index,
               ),
             );
@@ -138,6 +143,24 @@ class AppRoute {
             );
           },
         );
+      case RoutePaths.screen_callingPage:
+        ArgCallingPage arg = settings.arguments as ArgCallingPage;
+        return MaterialPageRoute<String>(
+          settings: settings,
+          builder: (context) {
+            return MultiBlocProvider(
+              providers: [BlocProvider.value(value: cubit)],
+              child: CallingPage(
+                isCallOut: arg.isCallOut,
+                displayName: arg.displayName,
+                extension: arg.extension,
+                currCall: arg.currCall,
+                isFromPusher: arg.isFromPusher,
+                isLaunchedApp: arg.isLaunchedApp,
+              ),
+            );
+          },
+        );
       case RoutePaths.screen_NewContact:
         return MaterialPageRoute<String>(
           settings: settings,
@@ -210,4 +233,34 @@ class RoutePaths {
   static const String screen_webView = '/webview';
   static const String screen_chatPage = '/chat_page';
   static const String screen_call_activity = '/callscreen';
+  static const String screen_callingPage = '/callingPage';
+}
+
+class ScreenTrackingObserver extends NavigatorObserver {
+  // Lưu trữ danh sách tên màn hình trong stack
+  List<String> routeNames = [];
+//final observer = Navigator.of(context).widget.navigatorObservers[0] as ScreenTrackingObserver;
+  @override
+  void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) {
+    super.didPush(route, previousRoute);
+    // Thêm tên màn hình vào danh sách
+    routeNames.add(route.settings.name ?? 'Unknown');
+    print("Pushed route: ${route.settings.name}");
+    log("routeNames:: $routeNames");
+  }
+
+  @override
+  void didPop(Route<dynamic> route, Route<dynamic>? previousRoute) {
+    super.didPop(route, previousRoute);
+    // Loại bỏ màn hình khỏi danh sách khi pop
+    routeNames.remove(route.settings.name);
+    print("Popped route: ${route.settings.name}");
+    log("routeNames:: $routeNames");
+  }
+
+  // Kiểm tra xem route có trong stack hay không
+  bool isRouteInStack(String routeName) {
+    log("routeNames:: $routeNames");
+    return routeNames.contains(routeName);
+  }
 }

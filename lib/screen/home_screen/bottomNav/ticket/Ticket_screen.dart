@@ -13,6 +13,7 @@ import '../../../../service/libs/auths/authorize.dart';
 import '../../../../utils/components/widgets/widget_emptydata.dart';
 import '../../../call_out/screen_call_out.dart';
 import '../../../chat/call/callscreen.dart';
+import '../../home_screen.dart';
 import 'export/export_ticket_screen.dart';
 import 'package:midesk/utils/accessories/size/scale_size.dart' as sc;
 import 'package:flutter/material.dart';
@@ -934,7 +935,8 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                               _cubit.onActionMerge();
                                             } else {
                                               setState(() => isAlert = false);
-                                              Navigator.pushNamed(context, RoutePaths.screen_ticketDetail, arguments: ArgDetailTicket(id: item.id))
+                                              Navigator.pushNamed(context, RoutePaths.screen_ticketDetail,
+                                                      arguments: ArgDetailTicket(id: item.id, screen: PreviousScreen.Home))
                                                   .whenComplete(() {
                                                 if (MyApp.network == NetworkStatus.connect && !_cubit.isFilterAdvance) {
                                                   BlocProvider.of<TicketsCubit>(context).changeTicketFilter(
@@ -993,7 +995,7 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                   child: BlocProvider.value(
                     value: _cubit,
                     child: SizedBox(
-                        height: sc.SizeExtension.maxHeight * 0.65,
+                        height: sc.SizeScreen.maxHeight * 0.65,
                         child: Stack(children: [
                           BlocConsumer<TicketsCubit, TicketsState>(builder: (context, state) {
                             return Container(

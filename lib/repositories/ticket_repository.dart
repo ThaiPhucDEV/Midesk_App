@@ -938,4 +938,12 @@ class TicketRepository {
       return Future.error(e);
     }
   }
+
+  Future click2Call(String ticketId, String extension, String phone) async {
+    try {
+      return await api.click2Call(ticketId, extension, phone);
+    } on AppException catch (e) {
+      return Future.error(e);
+    }
+  }
 }

@@ -353,7 +353,8 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
 
   static bool isDispose = false;
   String? idChat;
-  Future initData(ChatMessage chats, {List<ChatMessage>? dataChat = const [], int countNewChat = -1, String? typeChat}) async {
+  Future initData(ChatMessage chats,
+      {List<ChatMessage>? dataChat = const [], bool isFromFCM = false, int countNewChat = -1, String? typeChat}) async {
     //currentDetailChat
     isDispose = false;
     ChatCubit.isContextDetail = true;
@@ -364,6 +365,7 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
     if (dd.isNotEmpty) {
       List<ChatMessage> data = ChatMessage.decode(dd);
       await fetchData(
+          isFromFCM: isFromFCM,
           id: chats.channel == 'chat' ? chats.id_channel : chats.id_key,
           dataChat: data,
           typeChat: typeChat,
@@ -372,7 +374,12 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
       // await initNewChat(data, id, countNewChat);
     } else {
       await fetchData(
-          id: chats.channel == 'chat' ? chats.id_channel : chats.id_key, dataChat: [], typeChat: typeChat, channel: chats.channel, flag: chats.flag);
+          isFromFCM: isFromFCM,
+          id: chats.channel == 'chat' ? chats.id_channel : chats.id_key,
+          dataChat: [],
+          typeChat: typeChat,
+          channel: chats.channel,
+          flag: chats.flag);
     }
     await IsarService().changeSeenChatMessage("${chats.id}");
     // if (isDispose) return;
@@ -407,175 +414,175 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
   Future fetchData(
       {required String id,
       bool refresh = false,
+      bool isFromFCM = false,
       bool isReload = false,
       List<ChatMessage> dataChat = const [],
       String? channel,
       String? typeChat,
       int flag = 0}) async {
-    await IsarService().getDetailChat(id, dataChat).then((values) async {
-      print('LENGTH VALUES ${values.length}');
-      // if (isReload == true) {
-      //   try {
-      //     await _chatPageRepository.fetchingMessage(1, id, typeChat).then((value) {
-      //       var newData = ResponseMessage.fromJson(value);
-      //       if (newData.data.to < 10 || newData.data.total <= 10) {
-      //         emit(state.copyWith(canLoadmore: false));
-      //       }
-      //       IsarService().saveData(newData.data);
-      //       log('ID_CHAT ${newData.data}');
-      //       try {
-      //         fetchTicketClose(id: '${newData.data.idChat}');
-      //       } on AppException catch (e) {
-      //         tryCatchError(e);
-      //       }
-      //       emit(state.copyWith(
-      //           data: newData.data,
-      //           status: Status.success,
-      //           chatContact: newData.data.chatContact,
-      //           chatData: newData.data.chatData.data));
-      //     }).onError((String error, stackTrace) {
-      //       print(stackTrace);
-      //       emit(state.copyWith(status: Status.failure, mess: error));
-      //     });
-      //   } on AppException catch (e) {
-      //     tryCatchError(e);
-      //   }
-      // }
-      if (values.isNotEmpty) {
-        lengthOffset = values.length;
-        // print('%length isNotEmpty $lengthOffset');
-        var results = values.map((e) => ChatDataChild(data: [e])).toList();
-        if (results.first.data.first.reply == 1) {
-          //user =0 , me = 1
-          emit(state.copyWith(status: Status.success, sendByMe: 1, isSended: false));
-        } else {
-          emit(state.copyWith(status: Status.success, sendByMe: 0, isSended: false));
-        }
-        List<BaseMessenger> ds = filterElement(results);
-        emit(state.copyWith(status: Status.success, chatData: results, chatMessage: ds));
-        await IsarService().getDataById(id).then((value) {
-          emit(state.copyWith(data: value, status: Status.success, idContact: value.chatContact.id));
-          try {
-            fetchTicketClose(id: '${value.idChat}');
-          } on AppException catch (e) {
-            tryCatchError(e);
+    var values = await IsarService().getDetailChat(id, dataChat);
+
+    if (values.isEmpty || isFromFCM) {
+      lengthOffset = 10;
+      print('isFromFCM $isFromFCM');
+      emit(state.copyWith(status: Status.loading));
+      try {
+        await _chatPageRepository.fetchingMessage(1, id, typeChat, channel: channel).then((value) {
+          var newData = ResponseMessage.fromJson(value);
+          if (newData.data.chatData.data.first.data.isNotEmpty) {
+            BaseMessenger itemLastBaseMess = newData.data.chatData.data.first.data.first;
+            print('log reply chat notEmpty $itemLastBaseMess');
+
+            //show hide sent widget
+            emit(state.copyWith(sendByMe: itemLastBaseMess.reply == 1 ? 1 : 0, isSended: false, canLoadmore: true));
           }
-        });
-        emit(state.copyWith(canLoadmore: false));
-        bool input = await checkTimeChat(id);
 
-        ///Call Api to update Unread to Read
-        // var now = DateTime.now();
-        // int microsecondsSinceEpoch = now.microsecondsSinceEpoch;
-        // int nanosecondsSinceEpoch = microsecondsSinceEpoch * 1000;
-        // String output = nanosecondsSinceEpoch.toString().substring(0, 10);
-        // int date = int.parse(output);
-        int offset = 0;
-        // if (typeChat == 'liveChat' || typeChat == 'zalo') {
-        //   params = state.chatMessage.length;
-        // } else {
-        //   params = date;
-        // }
-
-        await _chatPageRepository.fetchMessageLoadMore(id, offset, typeChat, channel);
-        if (input == false) {
-          //"thời gian không hợp lệ"
-          lengthOffset = values.length;
-          emit(state.copyWith(loadChatCheckTime: true));
-          try {
-            await _chatPageRepository.fetchMessageLoadMore(id, offset, typeChat, channel).then((value) {
-              var newData = ResponseMessage.fromJson(value);
-              IsarService().saveData(newData.data);
-              log('ID_CHAT2 ${newData.data}');
-              // fetchTicketClose(id: '${newData.data.idChat}');
-              if (newData.data.chatData.data.isNotEmpty) {
-                IsarService().getDetailChat(id, dataChat).then((values) {
-                  emit(state.copyWith(status: Status.success, chatData: []));
-                  var results = values.map((e) => ChatDataChild(data: [e])).toList();
-                  List<BaseMessenger> ds = filterElement(newData.data.chatData.data);
-                  emit(state.copyWith(
-                      data: newData.data,
-                      status: Status.success,
-                      chatMessage: ds,
-                      idContact: newData.data.chatContact.id,
-                      chatData: results,
-                      loadChatCheckTime: false));
-                });
-
-                int lengthChat = state.chatMessage.length;
-                if (lengthChat >= newData.data.total || newData.data.total <= 10) {
-                  emit(state.copyWith(canLoadmore: false));
-                } else {
-                  emit(state.copyWith(canLoadmore: true));
-                }
-              } else {
-                var results = values.map((e) => ChatDataChild(data: [e])).toList();
-                emit(state.copyWith(status: Status.success, chatData: results));
-              }
-            }).onError((String error, stackTrace) {
-              print(stackTrace);
-              emit(state.copyWith(status: Status.failure, mess: error));
-            });
-          } on AppException catch (e) {
-            tryCatchError(e);
+          IsarService().saveData(newData.data);
+          log('ID_CHAT1 ${newData.data}');
+          fetchTicketClose(id: '${newData.data.idChat}');
+          List<BaseMessenger> ds = filterElement(newData.data.chatData.data);
+          var getId = newData.data.chatContact.id;
+          //get id to call api activities
+          int finalId = getId == 0 ? newData.data.idChatContact : getId;
+          emit(state.copyWith(
+            chatMessage: ds,
+            data: newData.data,
+            postFb: newData.data.commentInfo.postFb,
+            status: Status.success,
+            idContact: finalId,
+            chatData: newData.data.chatData.data,
+          ));
+          int lengthChat = state.chatMessage.length;
+          if (lengthChat >= newData.data.total || newData.data.total <= 10) {
+            emit(state.copyWith(isSended: false, sendByMe: 0, canLoadmore: false));
+            // emit(state.copyWith(isSended: false, sendByMe: 0, chatEmpty: true));
+          } else {
+            emit(state.copyWith(canLoadmore: true));
           }
-        }
-      } else if (values.isEmpty) {
-        lengthOffset = 10;
-        // if (!typeChat!.contains('inbox')) {
-        emit(state.copyWith(status: Status.loading));
-        // }
-        try {
-          await _chatPageRepository.fetchingMessage(1, id, typeChat, channel: channel).then((value) {
-            var newData = ResponseMessage.fromJson(value);
-            if (newData.data.chatData.data.first.data.isNotEmpty) {
-              BaseMessenger itemLastBaseMess = newData.data.chatData.data.first.data.first;
-              print('log reply chat notEmpty ${itemLastBaseMess}');
-
-              //show hide sent widget
-              emit(state.copyWith(sendByMe: itemLastBaseMess.reply == 1 ? 1 : 0, isSended: false, canLoadmore: true));
-            }
-
-            IsarService().saveData(newData.data);
-            log('ID_CHAT1 ${newData.data}');
-            fetchTicketClose(id: '${newData.data.idChat}');
-            List<BaseMessenger> ds = filterElement(newData.data.chatData.data);
-            var getId = newData.data.chatContact.id;
-            //get id to call api activities
-            int finalId = getId == 0 ? newData.data.idChatContact : getId;
-            emit(state.copyWith(
-              chatMessage: ds,
-              data: newData.data,
-              postFb: newData.data.commentInfo.postFb,
-              status: Status.success,
-              idContact: finalId,
-              chatData: newData.data.chatData.data,
-            ));
-            int lengthChat = state.chatMessage.length;
-            if (lengthChat >= newData.data.total || newData.data.total <= 10) {
-              emit(state.copyWith(isSended: false, sendByMe: 0, canLoadmore: false));
-              // emit(state.copyWith(isSended: false, sendByMe: 0, chatEmpty: true));
+          if (state.chatMessage.isNotEmpty) {
+            var lastDateSend = state.chatMessage.firstWhere((element) => element.reply == 0); //1721009521
+            if (!isWithinSevenDays(lastDateSend.datecreate) && channel == 'facebook' && typeChat == 'inbox' || channel == 'facebook' && flag == 1) {
+              emit(state.copyWith(isBlockSendMessFB: true, isSended: false, sendByMe: 0));
             } else {
-              emit(state.copyWith(canLoadmore: true));
+              emit(state.copyWith(isBlockSendMessFB: false));
             }
-            if (state.chatMessage.isNotEmpty) {
-              var lastDateSend = state.chatMessage.firstWhere((element) => element.reply == 0); //1721009521
-              if (!isWithinSevenDays(lastDateSend.datecreate) && channel == 'facebook' && typeChat == 'inbox' || channel == 'facebook' && flag == 1) {
-                emit(state.copyWith(isBlockSendMessFB: true, isSended: false, sendByMe: 0));
+          }
+        }).onError((String error, stackTrace) {
+          print(stackTrace);
+          emit(state.copyWith(status: Status.failure, mess: error));
+        });
+      } on AppException catch (e) {
+        print('logcat $e');
+        tryCatchError(e);
+      }
+    }
+    // if (isReload == true) {
+    //   try {
+    //     await _chatPageRepository.fetchingMessage(1, id, typeChat).then((value) {
+    //       var newData = ResponseMessage.fromJson(value);
+    //       if (newData.data.to < 10 || newData.data.total <= 10) {
+    //         emit(state.copyWith(canLoadmore: false));
+    //       }
+    //       IsarService().saveData(newData.data);
+    //       log('ID_CHAT ${newData.data}');
+    //       try {
+    //         fetchTicketClose(id: '${newData.data.idChat}');
+    //       } on AppException catch (e) {
+    //         tryCatchError(e);
+    //       }
+    //       emit(state.copyWith(
+    //           data: newData.data,
+    //           status: Status.success,
+    //           chatContact: newData.data.chatContact,
+    //           chatData: newData.data.chatData.data));
+    //     }).onError((String error, stackTrace) {
+    //       print(stackTrace);
+    //       emit(state.copyWith(status: Status.failure, mess: error));
+    //     });
+    //   } on AppException catch (e) {
+    //     tryCatchError(e);
+    //   }
+    // }
+    else if (values.isNotEmpty) {
+      lengthOffset = values.length;
+      // print('%length isNotEmpty $lengthOffset');
+      var results = values.map((e) => ChatDataChild(data: [e])).toList();
+      if (results.first.data.first.reply == 1) {
+        //user =0 , me = 1
+        emit(state.copyWith(status: Status.success, sendByMe: 1, isSended: false));
+      } else {
+        emit(state.copyWith(status: Status.success, sendByMe: 0, isSended: false));
+      }
+      List<BaseMessenger> ds = filterElement(results);
+      emit(state.copyWith(status: Status.success, chatData: results, chatMessage: ds));
+      await IsarService().getDataById(id).then((value) {
+        emit(state.copyWith(data: value, status: Status.success, idContact: value.chatContact.id));
+        try {
+          fetchTicketClose(id: '${value.idChat}');
+        } on AppException catch (e) {
+          tryCatchError(e);
+        }
+      });
+      emit(state.copyWith(canLoadmore: false));
+      bool input = await checkTimeChat(id);
+
+      ///Call Api to update Unread to Read
+      // var now = DateTime.now();
+      // int microsecondsSinceEpoch = now.microsecondsSinceEpoch;
+      // int nanosecondsSinceEpoch = microsecondsSinceEpoch * 1000;
+      // String output = nanosecondsSinceEpoch.toString().substring(0, 10);
+      // int date = int.parse(output);
+      int offset = 0;
+      // if (typeChat == 'liveChat' || typeChat == 'zalo') {
+      //   params = state.chatMessage.length;
+      // } else {
+      //   params = date;
+      // }
+
+      await _chatPageRepository.fetchMessageLoadMore(id, offset, typeChat, channel);
+      if (input == false) {
+        //"thời gian không hợp lệ"
+        lengthOffset = values.length;
+        emit(state.copyWith(loadChatCheckTime: true));
+        try {
+          await _chatPageRepository.fetchMessageLoadMore(id, offset, typeChat, channel).then((value) {
+            var newData = ResponseMessage.fromJson(value);
+            IsarService().saveData(newData.data);
+            log('ID_CHAT2 ${newData.data}');
+            // fetchTicketClose(id: '${newData.data.idChat}');
+            if (newData.data.chatData.data.isNotEmpty) {
+              IsarService().getDetailChat(id, dataChat).then((values) {
+                emit(state.copyWith(status: Status.success, chatData: []));
+                var results = values.map((e) => ChatDataChild(data: [e])).toList();
+                List<BaseMessenger> ds = filterElement(newData.data.chatData.data);
+                emit(state.copyWith(
+                    data: newData.data,
+                    status: Status.success,
+                    chatMessage: ds,
+                    idContact: newData.data.chatContact.id,
+                    chatData: results,
+                    loadChatCheckTime: false));
+              });
+
+              int lengthChat = state.chatMessage.length;
+              if (lengthChat >= newData.data.total || newData.data.total <= 10) {
+                emit(state.copyWith(canLoadmore: false));
               } else {
-                emit(state.copyWith(isBlockSendMessFB: false));
+                emit(state.copyWith(canLoadmore: true));
               }
+            } else {
+              var results = values.map((e) => ChatDataChild(data: [e])).toList();
+              emit(state.copyWith(status: Status.success, chatData: results));
             }
           }).onError((String error, stackTrace) {
             print(stackTrace);
             emit(state.copyWith(status: Status.failure, mess: error));
           });
         } on AppException catch (e) {
-          print('logcat $e');
           tryCatchError(e);
         }
       }
-    });
+    }
   }
 
   bool isWithinSevenDays(int timespan) {

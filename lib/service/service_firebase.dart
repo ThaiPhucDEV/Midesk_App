@@ -48,6 +48,7 @@ class FireBaseService {
           var data = message.data;
           naviKey.currentState!.pushNamed(RoutePaths.screen_chatDetail,
               arguments: ArgChatDetail(
+                  isFromFCM: true,
                   flag: 0,
                   newChats: [],
                   avatar: data['zalo_avatar'],

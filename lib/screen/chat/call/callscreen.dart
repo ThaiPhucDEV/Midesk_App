@@ -6,7 +6,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:midesk/bloc/call/cubit.dart';
 import 'package:midesk/bloc/call/state.dart';
+import 'package:midesk/bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
 import 'package:midesk/constants.dart';
+import 'package:midesk/screen/home_screen/bottomNav/ticket/export/export_main.dart';
 
 import '../../../bloc/sip/cubit.dart';
 import '../../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
@@ -25,6 +27,7 @@ class CallingPage extends StatefulWidget {
       this.isFromPusher = false,
       required this.displayName})
       : super(key: key);
+
   final String displayName;
   final bool isFromPusher;
   final bool isCallOut;
@@ -156,10 +159,16 @@ class CallingPageState extends State<CallingPage> with TickerProviderStateMixin,
                 }
               } catch (e) {}
               if (state.callingState == AppCallingStateEnum.end) {
-                log('CallingPageState.isOpenTicket ${CallingPageState.isOpenTicket} ==>idticketCall :: ${SocketChat.idTicketCall}');
-                log('lengthphone2  :: ${SipCubit.lengthPhone}');
-                if (CallingPageState.isOpenTicket && SipCubit.lengthPhone > 4) return;
-                Navigator.pop(context);
+                SocketChat.idTicketCall = '';
+                // if (!SipCubit.isNewTicket) {
+                //   Navigator.pop(context);
+                //   return;
+                // }
+                // log('CallingPageState.isOpenTicket ${CallingPageState.isOpenTicket} ==>idticketCall :: ${SocketChat.idTicketCall}');
+                // log('lengthphone2  :: ${SipCubit.lengthPhone}');
+                //
+                // // if (CallingPageState.isOpenTicket && SipCubit.lengthPhone > 4 && !TicketDetailCubit.isClick2Call) return;
+                // Navigator.pop(context);
               }
             }
             if (state.callingState == AppCallingStateEnum.failed) {

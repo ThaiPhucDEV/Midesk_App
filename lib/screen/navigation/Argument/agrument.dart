@@ -1,9 +1,11 @@
 import 'package:midesk/screen/home_screen/bottomNav/customer/screen_profile.dart';
+import 'package:midesk/service/libs/dart_sip/src/mifone_helper.dart';
 import '../../../bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
 import '../../../model/chat/ChatMessage.dart';
 import '../../../model/home/contacts/contact.dart';
 import '../../../model/home/ticket/ticket/tags.dart';
 import '../../home_screen/bottomNav/ticket/screen/screen_newTicket.dart';
+import '../../home_screen/home_screen.dart';
 
 class ArgWebView {
   final String url;
@@ -19,6 +21,22 @@ class ArgChatPage {
   int idChat;
   String avatar;
   ArgChatPage(this.chat, this.key, this.flag, this.avatar, this.idChat);
+}
+
+class ArgCallingPage {
+  final String displayName;
+  final bool isFromPusher;
+  final bool isCallOut;
+  final bool isLaunchedApp;
+  Call? currCall;
+  final String extension;
+  ArgCallingPage(
+      {required this.displayName,
+      this.isFromPusher = false,
+      required this.isCallOut,
+      this.isLaunchedApp = false,
+      this.currCall,
+      required this.extension});
 }
 
 class ArgNewTicket {
@@ -65,9 +83,10 @@ class ArgSeemore {
 
 class ArgDetailTicket {
   final int id;
-
+  PreviousScreen screen;
   ArgDetailTicket({
     this.id = 0,
+    this.screen = PreviousScreen.Home,
   });
 }
 
@@ -80,11 +99,13 @@ class ArgChatDetail {
   int idChat;
   int flag;
   List<ChatMessage> newChats;
+  bool isFromFCM;
 
   ArgChatDetail(
       {required this.chats,
       required this.idKey,
       this.typeChat = '',
+      this.isFromFCM = false,
       required this.idChat,
       required this.avatar,
       required this.flag,
