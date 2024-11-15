@@ -374,7 +374,7 @@ class TicketAPI {
       var params = {'sub_field': 'field:contact,field:creator,field:assign'};
       var res = await _apiDioHttpProvider.dioGetRequest('v2/relationList/ticket/$id', params: params);
       if (res != null) {
-        print('result api contacts');
+        print('fetchParentChild');
         print(res.toString());
         return res;
       }

@@ -321,11 +321,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                     state.request == AppString.textRequester
                                         ? InkWell(
                                             onTap: () {
-                                              _buildActionRequest(
-                                                state: state,
-                                                context: context,
-                                                title: translation(context).requester,
-                                              );
+                                              _buildActionRequest(state: state, context: context, title: translation(context).requester);
                                             },
                                             child: isHidden == true
                                                 ? const SizedBox()

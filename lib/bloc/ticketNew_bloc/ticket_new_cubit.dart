@@ -38,18 +38,17 @@ class TicketNewCubit extends Cubit<TicketNewState> {
   Future fetchRequester() async {
     if (MyApp.network == NetworkStatus.connect) {
       // Contacts data = await IsarService().getAllContacts();
-      // emit(state.copyWith(contacts: data, state: StateStatus.success));
-      // if (data.data.isEmpty) {
-      //   try {
-      //     var data = await ticketRepo.fetchRequester();
-      //     IsarService().saveAllContacts(data: data);
-      //     emit(state.copyWith(contacts: data, state: StateStatus.success));
-      //   } on AppException catch (e) {
-      //     emit(state.copyWith(contacts: const Contacts.empty(), state: StateStatus.success));
-      //   }
-      // } else {
-      //   emit(state.copyWith(contacts: data, state: StateStatus.success));
-      // }
+      if (state.contacts.data.isEmpty) {
+        try {
+          var data = await ticketRepo.fetchRequester();
+          IsarService().saveAllContacts(data: data);
+          emit(state.copyWith(contacts: data, state: StateStatus.success));
+        } on AppException catch (e) {
+          emit(state.copyWith(contacts: const Contacts.empty(), state: StateStatus.success));
+        }
+      } else {
+        emit(state.copyWith(contacts: state.contacts, state: StateStatus.success));
+      }
     } else {
       Contacts data = await IsarService().getAllContacts();
       emit(state.copyWith(contacts: data, state: StateStatus.success));
