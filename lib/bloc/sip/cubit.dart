@@ -68,7 +68,6 @@ class SipCubit extends Cubit<SipState> implements MiFoneHelperListener {
     helper.unregister();
   }
 
-  static bool isNewTicket = true;
   static CallStateEnum currentCallState = CallStateEnum.NONE;
   static int lengthPhone = 0;
   Debouncer timer = Debouncer();
@@ -84,43 +83,34 @@ class SipCubit extends Cubit<SipState> implements MiFoneHelperListener {
       emit(SipIncomingCallState(call));
     }
     // if (state.state == CallStateEnum.ACCEPTED) {
-    //   // var context = locator<NavigationService>().navigatorKey.currentContext!;
-    //   // var cubit = BlocProvider.of<HomeCubit>(context);
+    //   var context = locator<NavigationService>().navigatorKey.currentContext!;
+    //   var cubit = BlocProvider.of<HomeCubit>(context);
     //   CallingPageState.isOpenTicket = true;
-    //   // Future.delayed(const Duration(milliseconds: 800), () {
-    //   //   String dataId = SocketChat.idTicketCall;
-    //   //   log('idTicketcall in cubit $dataId ${TicketDetailCubit.isClick2Call}');
-    //   //   if (dataId.isNotEmpty) {
-    //   //     log('idTicketcall isNotEmpty $dataId');
-    //   //
-    //   //     // ArgDetailTicket arg = ArgDetailTicket(id: int.parse(dataId));
-    //   //     // Navigator.pushNamed(context, RoutePaths.screen_ticketDetail, arguments: arg)
-    //   //     Navigator.push(context, MaterialPageRoute(builder: (context) {
-    //   //       if (CallingPageState.isOpenTicket && lengthPhone > 4 && !TicketDetailCubit.isClick2Call) cubit.showDragCall('show');
-    //   //       return DetailTicketScreen(
-    //   //         id: int.parse(dataId),
-    //   //       );
-    //   //     })).then((value) {
-    //   //       if (!TicketDetailCubit.isClick2Call) {
-    //   //         Navigator.pop(context);
-    //   //         if (onTapedCall) {
-    //   //           Navigator.popUntil(
-    //   //             context,
-    //   //             (route) => route.isFirst,
-    //   //           );
-    //   //         }
-    //   //       }
-    //   //     });
-    //   //     if (CallingPageState.isOpenTicket && lengthPhone > 4 && !TicketDetailCubit.isClick2Call) cubit.showDragCall('show');
-    //   //   } else {
-    //   //     isNewTicket = false;
-    //   //   }
-    //   // });
+    //
+    //   Future.delayed(const Duration(milliseconds: 800), () {
+    //     String dataId = SocketChat.idTicketCall;
+    //
+    //     log('idTicketcall in cubit $dataId ${TicketDetailCubit.isClick2Call}');
+    //     if (dataId.isNotEmpty) {
+    //       log('idTicketcall isNotEmpty $dataId');
+    //
+    //       // ArgDetailTicket arg = ArgDetailTicket(id: int.parse(dataId));
+    //       // Navigator.pushNamed(context, RoutePaths.screen_ticketDetail, arguments: arg)
+    //       Navigator.push(context, MaterialPageRoute(builder: (context) {
+    //         if (CallingPageState.isOpenTicket && lengthPhone > 4 && !TicketDetailCubit.isClick2Call) cubit.showDragCall('show');
+    //         return DetailTicketScreen(id: int.parse(dataId));
+    //       })).then((value) {
+    //         log('routerr cubit');
+    //         if (TicketDetailCubit.isClick2Call) Navigator.pop(context);
+    //         if (CallingPageState.isOpenTicket && SipCubit.lengthPhone > 4) Navigator.pop(context);
+    //       });
+    //       // if (CallingPageState.isOpenTicket && lengthPhone > 4 && !TicketDetailCubit.isClick2Call) cubit.showDragCall('show');
+    //     }
+    //   });
     // }
     if (state.state == CallStateEnum.ENDED) {
       var context = locator<NavigationService>().navigatorKey.currentContext!;
-      // var cubit = BlocProvider.of<HomeCubit>(context);
-      //
+      var cubit = BlocProvider.of<HomeCubit>(context);
       final seemoreRepo = SeemoreRepository();
       final ticketRepo = TicketRepository();
       final socketChat = SocketChat();
@@ -135,6 +125,16 @@ class SipCubit extends Cubit<SipState> implements MiFoneHelperListener {
       } else {
         Navigator.pop(context);
       }
+      // else {
+      // if (TicketDetailCubit.isClick2Call) Navigator.pop(context);
+      //
+      // if (CallingPageState.isOpenTicket && SipCubit.lengthPhone > 4) {
+      //   cubit.showDragCall('hidden');
+      //   CallingPage.isOpening = false;
+      //   return;
+      // }
+      // Navigator.pop(context);
+
       // // if (CallingPageState.isOpenTicket) {
       // //   log('openning ${CallingPageState.isOpenTicket}');
       // //   CallingPage.isOpening = false;
@@ -151,7 +151,7 @@ class SipCubit extends Cubit<SipState> implements MiFoneHelperListener {
       //     cubit.showDragCall('hidden');
       //     CallingPage.isOpening = false;
       //   }
-      //   CallingPageState.callCubit.disposeWave();
+      CallingPageState.callCubit.disposeWave();
     }
   }
 

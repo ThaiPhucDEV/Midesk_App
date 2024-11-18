@@ -520,7 +520,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver implements Ob
             home: BlocConsumer<HomeCubit, HomeState>(
               listener: (context, state) {
                 print('state drag ${state.message}');
-                // (state.message == 'show') ? showGlobalOverlay(context, timerDuration) : _removeOverlay(); // if (state.message == 'hidden')
+                (state.message == 'show') ? showGlobalOverlay(context, timerDuration) : _removeOverlay(); // if (state.message == 'hidden')
               },
               builder: (context, state) {
                 print('state builder ${state.status}');

@@ -104,6 +104,8 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
     var data = locator.get<UserLocator>().getUser();
     var id = data.data_user.agent_id;
     print("${locator.get<UserLocator>().getUser()}");
+    CallingPageState.isOpenTicket = false;
+    print("CallingPageState ${CallingPageState.isOpenTicket}");
     //call this function if connected with internet
     if (isConnected) {
       _cubit.initialData(id);
@@ -935,8 +937,7 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                               _cubit.onActionMerge();
                                             } else {
                                               setState(() => isAlert = false);
-                                              Navigator.pushNamed(context, RoutePaths.screen_ticketDetail,
-                                                      arguments: ArgDetailTicket(id: item.id, screen: PreviousScreen.Home))
+                                              Navigator.pushNamed(context, RoutePaths.screen_ticketDetail, arguments: ArgDetailTicket(id: item.id))
                                                   .whenComplete(() {
                                                 if (MyApp.network == NetworkStatus.connect && !_cubit.isFilterAdvance) {
                                                   BlocProvider.of<TicketsCubit>(context).changeTicketFilter(

@@ -83,11 +83,7 @@ class ArgSeemore {
 
 class ArgDetailTicket {
   final int id;
-  PreviousScreen screen;
-  ArgDetailTicket({
-    this.id = 0,
-    this.screen = PreviousScreen.Home,
-  });
+  ArgDetailTicket({this.id = 0});
 }
 
 class ArgChatDetail {

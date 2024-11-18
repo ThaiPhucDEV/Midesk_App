@@ -47,12 +47,12 @@ class SocketModel {
 }
 
 class Createby {
-  final int id;
+  final String id;
   final String name;
-  const Createby.empty({this.id = 0, this.name = ''});
+  const Createby.empty({this.id = '', this.name = ''});
   Createby({required this.id, required this.name});
   factory Createby.fromJson(Map<String, dynamic> json) {
-    return Createby(id: (json["id"] ?? 0), name: json['name'] ?? "");
+    return Createby(id: (json["id"] ?? ''), name: json['name'] ?? "");
   }
 
   @override

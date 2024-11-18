@@ -306,7 +306,7 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
     emit(state.copyWith(pageSampleMess: page, status: Status.success, mess: 'page template'));
   }
 
-  void getTemplateMessage({String? dataSearch, int? page = 1, bool loadMore = false}) async {
+  Future getTemplateMessage({String? dataSearch, int? page = 1, bool loadMore = false}) async {
     sampleMessSearch = dataSearch;
 
     var data = await ticketRepo.getTemplateMessage(sampleMessSearch, page: page);
@@ -316,6 +316,7 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
       emit(state.copyWith(templates: data, status: Status.success, mess: 'search template', pageSampleMess: page));
     }
     print('templates ${state.templates}');
+    return data;
   }
 
   Future sendMessage(ChatMessage chat, String message, String typeChat) async {

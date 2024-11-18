@@ -123,21 +123,22 @@ class LocalNotificationService {
         log('payload data $data');
         naviKey.currentState!.pushNamed(RoutePaths.screen_chatDetail,
             arguments: ArgChatDetail(
-                flag: 0,
-                isFromFCM: true,
-                newChats: [],
-                avatar: data['zalo_avatar'],
-                countNewChat: 0,
-                idChat: int.parse(data['id']),
-                typeChat: data['type'],
-                chats: ChatMessage(
-                  name: data['name'],
-                  channel: data['channel'],
-                  id_page: data['id_page'],
-                  groupid: int.parse(data['groupid']),
-                  id_key: data['key_id'],
-                ),
-                idKey: data['key_id']));
+              flag: 0,
+              isFromFCM: true,
+              newChats: [],
+              avatar: data['zalo_avatar'],
+              countNewChat: 0,
+              idChat: int.parse(data['id']),
+              typeChat: data['type'],
+              chats: ChatMessage(
+                name: data['name'],
+                channel: data['channel'],
+                id_page: data['id_page'],
+                groupid: int.parse(data['groupid']),
+                id_key: data['key_id'] == "null" || data['key_id'] == null ? data['chat_id'].toString() : data['key_id'],
+              ),
+              idKey: data['key_id'] == "null" || data['key_id'] == null ? data['chat_id'].toString() : data['key_id'],
+            ));
         return;
       }
       String router = data['name_router'] ?? payload;

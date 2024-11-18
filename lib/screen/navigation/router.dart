@@ -55,7 +55,7 @@ class AppRoute {
                   avatar: arg.chats.avatar,
                   countNewChat: arg.countNewChat,
                   chats: arg.chats,
-                  idKey: arg.chats.id_key.toString()),
+                  idKey: arg.idKey.toString()),
             );
           },
         );
@@ -66,10 +66,9 @@ class AppRoute {
             ArgDetailTicket arg = settings.arguments as ArgDetailTicket;
             return BlocProvider(
               create: (context) => TicketDetailCubit(ticketRepo, seemoreRepo, socketChat),
-              child: DetailTicketScreen(
-                id: arg.id, currentScreen: arg.screen,
-                //  indexx: arg.index,
-              ),
+              child: DetailTicketScreen(id: arg.id
+                  //  indexx: arg.index,
+                  ),
             );
           },
         );

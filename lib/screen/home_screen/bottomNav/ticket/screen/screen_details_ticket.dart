@@ -31,9 +31,8 @@ import '../export/export_ticket_detail.dart';
 import '../item_ticket/item_imagemore.dart';
 
 class DetailTicketScreen extends StatefulWidget {
-  DetailTicketScreen({Key? key, required this.id, this.title = '', this.currentScreen = PreviousScreen.Other}) : super(key: key);
+  DetailTicketScreen({Key? key, required this.id, this.title = ''}) : super(key: key);
   int id;
-  PreviousScreen currentScreen;
   String title;
   @override
   State<DetailTicketScreen> createState() => _DetailTicketScreenState();
@@ -227,6 +226,8 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                         MySnackBar.showSnackBar(context, title: translation(context).endCalltoSwitch, color: kredAccent);
                         return;
                       }
+
+                      log('routerr screen');
                       state.isSend ? FunctionCommon().dialogChangeData() : Navigator.of(context).pop();
                       // if (!SipCubit.isNewTicket && widget.currentScreen != PreviousScreen.Home) Navigator.pop(context);
                     }),
@@ -1578,11 +1579,10 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
     super.dispose();
     _cubit.closeSocket();
     controller.clearFocus();
-    CallingPageState.isOpenTicket = false;
+    // CallingPageState.isOpenTicket = false;
     TicketDetailCubit.isClick2Call = false;
     // SipCubit.isNewTicket = true;
     isDispose = true;
-    onTapedCall = false;
   }
 
   inputChip(TicketDetailState state, {required color, required label, required icon, double? size = 0, required String title}) {
@@ -2016,7 +2016,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
               onPressed: (context) {
                 Navigator.of(context).pop();
                 _cubit.click2Call(phone).then((data) {
-                  validateAndCall(phone, fullname);
+                  validateAndCall(phone, fullname).then((value) {});
                 });
               }),
         ],
@@ -2043,13 +2043,13 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
   // Navigator.of(context).pop();
   // });
   // });
-  void validateAndCall(String phone, String name) async {
+  Future validateAndCall(String phone, String name) async {
     if (SipCubit.instance.helper.registered) {
       CallingPageState.isOpenTicket = true;
       // return CallingPage(isCallOut: true, extension: phone, displayName: name);
       var arg = ArgCallingPage(displayName: name, isCallOut: true, extension: phone);
       Navigator.pushNamed(context, RoutePaths.screen_callingPage, arguments: arg).whenComplete(() {
-        CallingPageState.isOpenTicket = false;
+        // CallingPageState.isOpenTicket = false;
         CallingPageState.callCubit.disposeWave();
         // if (!SipCubit.isNewScreen) {
         //   // Navigator.of(context).popUntil((route) => route.isFirst);

@@ -107,7 +107,7 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
         if (input['from'] == null) {
           var rs = Content.fromJson(input);
           var getIdRequester = rs.createby;
-          if (ticketId == state.ticket.id && getIdRequester.id != locator.get<UserLocator>().getId()) {
+          if (ticketId == state.ticket.id && getIdRequester.id != locator.get<UserLocator>().getId().toString()) {
             emit(state.copyWith(checkLoad: true, ticketStatus: StatusDetail.success));
           }
         } else {

@@ -87,7 +87,6 @@ class CallCubit extends Cubit<AppCallState> implements MiFoneHelperListener {
       AppMethodChannel.instance.invokeMethod(MethodKey.startService);
     }
     if (isFromPusher) {
-      //CallStateEnum
       if (Platform.isIOS) {
         String url = 'https://call-app-dev.mitek.vn';
         IO.Socket socket = IO.io(
@@ -297,6 +296,7 @@ class CallCubit extends Cubit<AppCallState> implements MiFoneHelperListener {
         emit(AppCallingState(AppCallingStateEnum.failed));
       } else {
         emit(AppCallingState(AppCallingStateEnum.end));
+        print('END CALL in Cubit');
         SipCubit.instance.helper.removeMiFoneHelperListener(this);
       }
     } else if (state.state == CallStateEnum.ACCEPTED) {

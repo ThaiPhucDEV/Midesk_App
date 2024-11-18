@@ -33,11 +33,11 @@ class SocketChat {
   late io.Socket _socket;
   String? userName;
   static String idTicketCall = '';
-
-  void setTicketCall(String data) {
-    idTicketCall = data;
-    log('idticketcall SocketChat $idTicketCall');
-  }
+  //
+  // void setTicketCall(String data) {
+  //   idTicketCall = data;
+  //   log('idticketcall SocketChat $idTicketCall');
+  // }
 
   // SocketChat() {
   //   _socket = openSocket('$url');

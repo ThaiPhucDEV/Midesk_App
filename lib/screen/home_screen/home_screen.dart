@@ -8,9 +8,6 @@ import '../../screen/home_screen/export_home.dart';
 import 'package:dio/dio.dart' as dio;
 
 bool mountedSocket = false;
-bool onTapedCall = false;
-
-enum PreviousScreen { Home, Other }
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({Key? key}) : super(key: key);

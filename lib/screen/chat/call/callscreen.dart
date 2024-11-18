@@ -161,7 +161,6 @@ class CallingPageState extends State<CallingPage> with TickerProviderStateMixin,
               if (state.callingState == AppCallingStateEnum.end) {
                 SocketChat.idTicketCall = '';
                 // if (!SipCubit.isNewTicket) {
-                //   Navigator.pop(context);
                 //   return;
                 // }
                 // log('CallingPageState.isOpenTicket ${CallingPageState.isOpenTicket} ==>idticketCall :: ${SocketChat.idTicketCall}');

@@ -199,7 +199,7 @@ class _ScreenCallOutState extends State<ScreenCallOut> {
     if (SipCubit.instance.helper.registered) {
       CallingPageState.isOpenTicket = true;
       var arg = ArgCallingPage(displayName: name, isCallOut: true, extension: phone);
-      onTapedCall = true;
+
       Navigator.pushNamed(context, RoutePaths.screen_callingPage, arguments: arg).whenComplete(() {
         CallingPageState.isOpenTicket = false;
         CallingPageState.callCubit.disposeWave();
