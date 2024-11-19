@@ -1200,9 +1200,13 @@ class TicketAPI {
     }
   }
 
-  getTemplateMessage(String? data, {int? page = 1}) async {
+  getTemplateMessage(String? data, {int? page = 1, bool searchShortCut = false}) async {
     try {
-      var param = {"page": page, 'limit': 10, 'filter': data}; //{{url}}api/v3/sample-message?page=1&limit=10
+      var param = {
+        "page": page,
+        'limit': searchShortCut ? 100 : 10,
+        'search': searchShortCut ? 'key_word<like>$data' : 'title<like>${data ?? ""}'
+      }; //{{url}}api/v3/sample-message?page=1&limit=10
       var res = await _apiDioHttpProvider.dioGetRequest('v3/sample-message', params: param);
       if (res != null) {
         print("RESULT getTemplateMessage $res");

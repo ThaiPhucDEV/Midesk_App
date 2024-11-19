@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:lottie/lottie.dart';
+import 'package:midesk/bloc/chat_bloc/chat_cubit.dart';
 import 'package:midesk/constants.dart';
 import 'package:midesk/model/chat/AgentOnline.dart';
 import 'package:midesk/model/chat/ChatMessage.dart';
@@ -796,13 +797,12 @@ class ChatPageChild extends State<ChatPage> {
         elevation: 0,
         automaticallyImplyLeading: false,
         leading: IconButton(
-          icon: const Icon(
-            Icons.keyboard_backspace_rounded,
-          ),
-          onPressed: () => {
-            Navigator.pop(context),
-          },
-        ),
+            icon: const Icon(Icons.keyboard_backspace_rounded),
+            onPressed: () {
+              Navigator.pop(context);
+              var cubitChatPage = BlocProvider.of<ChatCubit>(context);
+              cubitChatPage.fetchChats();
+            }),
         title: BlocBuilder<ChatPageCubit, ChatsPageState>(builder: (context, state) {
           return InkWell(
               borderRadius: BorderRadius.circular(12),

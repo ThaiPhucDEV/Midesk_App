@@ -143,6 +143,7 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
   int numberLiked = 0;
   String? sampleMessSearch;
   bool _isDisposed = false;
+  List<Template>? listShortCut = [];
 
   void dispose() {
     // _socket.dispose();
@@ -306,17 +307,16 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
     emit(state.copyWith(pageSampleMess: page, status: Status.success, mess: 'page template'));
   }
 
-  Future getTemplateMessage({String? dataSearch, int? page = 1, bool loadMore = false}) async {
+  Future getTemplateMessage({String? dataSearch, int? page = 1, bool loadMore = false, bool enableShortcut = false}) async {
     sampleMessSearch = dataSearch;
 
-    var data = await ticketRepo.getTemplateMessage(sampleMessSearch, page: page);
+    var data = await ticketRepo.getTemplateMessage(sampleMessSearch, page: page, enableShortcut: enableShortcut);
+    if (enableShortcut) return data;
     if (loadMore) {
       emit(state.copyWith(templates: [...state.templates, ...data], status: Status.success, mess: 'search template', pageSampleMess: page));
     } else {
       emit(state.copyWith(templates: data, status: Status.success, mess: 'search template', pageSampleMess: page));
     }
-    print('templates ${state.templates}');
-    return data;
   }
 
   Future sendMessage(ChatMessage chat, String message, String typeChat) async {
@@ -367,7 +367,7 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
       List<ChatMessage> data = ChatMessage.decode(dd);
       await fetchData(
           isFromFCM: isFromFCM,
-          id: chats.channel == 'chat' ? chats.id_channel : chats.id_key,
+          id: chats.channel == 'chat' && chats.id_channel.isNotEmpty ? chats.id_channel : chats.id_key,
           dataChat: data,
           typeChat: typeChat,
           channel: chats.channel,
@@ -376,7 +376,7 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
     } else {
       await fetchData(
           isFromFCM: isFromFCM,
-          id: chats.channel == 'chat' ? chats.id_channel : chats.id_key,
+          id: chats.channel == 'chat' && chats.id_channel.isNotEmpty ? chats.id_channel : chats.id_key,
           dataChat: [],
           typeChat: typeChat,
           channel: chats.channel,

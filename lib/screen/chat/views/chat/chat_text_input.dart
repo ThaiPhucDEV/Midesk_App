@@ -18,6 +18,7 @@ import 'package:open_file_plus/open_file_plus.dart';
 import 'package:path/path.dart' as p;
 import '../../../../bloc/sip/cubit.dart';
 import '../../../../lang/l10n/language_constant.dart';
+import '../../../../model/chat/TemplateMess.dart';
 import '../../../../utils/accessories/size/scale_size.dart';
 import '../../../../bloc/chat_bloc/page/chat_page_cubit.dart';
 import '../../../../utils/action/debounce.dart';
@@ -281,33 +282,14 @@ class _InputMessage extends State<ChatTextInput> {
                           }
                         },
                         onChanged: (text) async {
-                          print('texttext $text');
-                          if (text.startsWith('/')) {
-                            // if (text.startsWith('/')) {
-                            timer.run(() async {
-                              var data = await cubit.getTemplateMessage(dataSearch: text.replaceAll('/', ''));
-                              if (data.isEmpty) {
-                              } else {
-                                showModalShortCut();
-                              }
-                              // cubit.loadingFileSuccess();
-                              // File image2 = File('');
-                              // List<File> ab = [];
-                              // // Navigator.of(context).pop();
-                              // if (state.templates.first.images.first.isNotEmpty) {
-                              //   String name = splitPathFile(state.templates.first.images.first.split('/').last);
-                              //   print('item name img==>  $name  ');
-                              //   image2 = await DownLoadService.downloadFile(state.templates.first.images.first, name);
-                              //   ab.add(image2);
-                              // }
-                              //
-                              // textController.text = state.templates.first.content;
-                              // cubit.loadingFile(ab, isClear: true);
-                            }, milisecon: 2000);
-
-                            if (state.isSended!) return;
-                            cubit.changeContent(text);
-                          }
+                          timer.run(() async {
+                            if (text.startsWith('/') && text.isNotEmpty) {
+                              var data = await cubit.getTemplateMessage(enableShortcut: true, dataSearch: text.replaceAll('/', ''));
+                              if (data.isNotEmpty) showModalShortCut(data);
+                            }
+                          }, milisecon: 2000);
+                          if (state.isSended!) return;
+                          cubit.changeContent(text);
                         },
                         textCapitalization: TextCapitalization.sentences)),
                 Row(mainAxisSize: MainAxisSize.min, children: [
@@ -461,7 +443,7 @@ class _InputMessage extends State<ChatTextInput> {
       borderRadius: BorderRadius.all(Radius.circular(2)),
     ),
   );
-  void showModalShortCut() {
+  void showModalShortCut(List<Template> listTemplate) {
     showModalBottomSheet(
         shape: const RoundedRectangleBorder(borderRadius: BorderRadius.only(topLeft: Radius.circular(24), topRight: Radius.circular(24))),
         context: context,
@@ -481,7 +463,7 @@ class _InputMessage extends State<ChatTextInput> {
                       const Divider(height: 0.1),
                       Expanded(
                           child: ListView(controller: controller, padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5), children: [
-                        for (var i in state.templates)
+                        for (var i in listTemplate)
                           InkWell(
                               onTap: () async {
                                 cubit.loadingFileSuccess();

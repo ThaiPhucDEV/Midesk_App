@@ -860,8 +860,8 @@ class TicketRepository {
     }
   }
 
-  Future<List<Template>> getTemplateMessage(String? data, {int? page = 1}) async {
-    var res = await api.getTemplateMessage(data, page: page);
+  Future<List<Template>> getTemplateMessage(String? data, {int? page = 1, bool enableShortcut = false}) async {
+    var res = await api.getTemplateMessage(data, page: page, searchShortCut: enableShortcut);
 
     return (res['data']['data'] as List).map((e) => Template.fromJson(e)).toList();
   }

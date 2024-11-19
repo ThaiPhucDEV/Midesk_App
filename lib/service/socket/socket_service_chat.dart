@@ -33,6 +33,7 @@ class SocketChat {
   late io.Socket _socket;
   String? userName;
   static String idTicketCall = '';
+  static String idAgentCall = '';
   //
   // void setTicketCall(String data) {
   //   idTicketCall = data;
@@ -447,9 +448,11 @@ class SocketChat {
   openTicket(Function(Map<String, dynamic>) onData) {
     _socket.on('OPEN TICKET', (data) {
       idTicketCall = '';
+      idAgentCall = '';
       log('open TICKET $data');
       // idTicketCall = "11292";
       idTicketCall = "${data['id']}";
+      idAgentCall = "${data['assign_agent']}";
       print('ticket id openTicket ::: $idTicketCall');
       onData(data);
     });

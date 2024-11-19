@@ -159,7 +159,7 @@ class CallingPageState extends State<CallingPage> with TickerProviderStateMixin,
                 }
               } catch (e) {}
               if (state.callingState == AppCallingStateEnum.end) {
-                SocketChat.idTicketCall = '';
+                // SocketChat.idTicketCall = '';
                 // if (!SipCubit.isNewTicket) {
                 //   return;
                 // }
@@ -308,7 +308,7 @@ class CallingPageState extends State<CallingPage> with TickerProviderStateMixin,
                           const SizedBox(height: 348),
                           if (!isEqualName)
                             Text(nameContact, style: const TextStyle(color: Colors.white, fontSize: (24), fontWeight: FontWeight.bold)),
-                          Text(widget.extension, style: const TextStyle(color: Colors.white, fontSize: (24), fontWeight: FontWeight.bold)),
+                          Text(widget.extension, style: const TextStyle(color: Colors.white, fontSize: (18), fontWeight: FontWeight.bold)),
                           const SizedBox(height: 12),
                           BlocBuilder<CallCubit, AppCallState>(
                             buildWhen: (prev, curr) {
