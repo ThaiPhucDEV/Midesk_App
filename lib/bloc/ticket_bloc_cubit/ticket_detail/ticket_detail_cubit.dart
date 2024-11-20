@@ -106,21 +106,23 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
 
         if (input['from'] == null) {
           var rs = Content.fromJson(input);
-          var getIdRequester = rs.createby;
-          log('getID:: ${getIdRequester.id} change ${locator.get<UserLocator>().getId()} ');
-          if (ticketId == state.ticket.id && getIdRequester.id != locator.get<UserLocator>().getId().toString()) {
+          String idAccount = "${locator.get<UserLocator>().getId()}";
+
+          print('type id :: ${rs.createby.id is int}');
+          String getIdRequester = rs.createby.id is int ? "${rs.createby.id}" : "${rs.createby.id}";
+          print('getID:: $getIdRequester change $idAccount ');
+
+          if (ticketId == state.ticket.id && getIdRequester != idAccount) {
             emit(state.copyWith(checkLoad: true, ticketStatus: StatusDetail.success));
           }
         } else {
-          if (ticketId == state.ticket.id) {
-            var rs = ContentCall.fromJson(input);
-            if (locator.get<UserLocator>().getId() != rs.createby.id) {
-              emit(state.copyWith(checkLoad: true, ticketStatus: StatusDetail.success));
-              // } else {
-              //   emit(state.copyWith(checkLoad: false, ticketStatus: StatusDetail.success));
-            } else {
-              fetchTicket(id: '$ticketId');
-            }
+          var rs = ContentCall.fromJson(input);
+          int idAccount = locator.get<UserLocator>().getId();
+
+          if (ticketId == state.ticket.id && idAccount != rs.createby.id) {
+            emit(state.copyWith(checkLoad: true, ticketStatus: StatusDetail.success));
+          } else {
+            fetchTicket(id: '$ticketId');
           }
         }
       },

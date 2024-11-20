@@ -285,7 +285,13 @@ class _InputMessage extends State<ChatTextInput> {
                           timer.run(() async {
                             if (text.startsWith('/') && text.isNotEmpty) {
                               var data = await cubit.getTemplateMessage(enableShortcut: true, dataSearch: text.replaceAll('/', ''));
-                              if (data.isNotEmpty) showModalShortCut(data);
+                              if (data.isNotEmpty) {
+                                showModalShortCut(data);
+                              } else {
+                                if (context.mounted) {
+                                  MySnackBar.showSnackBar(context, title: translation(context).textSearchFailNameContact, color: kredAccent);
+                                }
+                              }
                             }
                           }, milisecon: 2000);
                           if (state.isSended!) return;
@@ -883,12 +889,10 @@ class _InputMessage extends State<ChatTextInput> {
                   ? EmptyData()
                   : Column(
                       children: [
-                        Row(
-                          children: [
-                            Expanded(child: Text(translation(context).shortcut, style: const TextStyle(fontWeight: FontWeight.bold))),
-                            Expanded(child: Text(translation(context).category, style: const TextStyle(fontWeight: FontWeight.bold))),
-                          ],
-                        ),
+                        Row(children: [
+                          Expanded(child: Text(translation(context).shortcut, style: const TextStyle(fontWeight: FontWeight.bold))),
+                          Expanded(child: Text(translation(context).category, style: const TextStyle(fontWeight: FontWeight.bold))),
+                        ]),
                         Expanded(
                           child: ListView(
                             controller: controller,

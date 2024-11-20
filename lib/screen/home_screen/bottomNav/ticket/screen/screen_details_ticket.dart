@@ -212,236 +212,230 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
         data = splitName;
       }
       return Stack(children: [
-        PopScope(
-          canPop: false,
-          child: Scaffold(
-              resizeToAvoidBottomInset: true,
-              backgroundColor: kWhiteColor,
-              appBar: AppBar(
-                elevation: 0, backgroundColor: kAppBar,
-                leading: IconButton(
-                    icon: const Icon(Icons.keyboard_backspace_rounded),
-                    onPressed: () {
-                      if (getStateCall()) {
-                        MySnackBar.showSnackBar(context, title: translation(context).endCalltoSwitch, color: kredAccent);
-                        return;
-                      }
+        Scaffold(
+            resizeToAvoidBottomInset: true,
+            backgroundColor: kWhiteColor,
+            appBar: AppBar(
+              elevation: 0, backgroundColor: kAppBar,
+              leading: IconButton(
+                  icon: const Icon(Icons.keyboard_backspace_rounded),
+                  onPressed: () {
+                    if (getStateCall()) {
+                      MySnackBar.showSnackBar(context, title: translation(context).endCalltoSwitch, color: kredAccent);
+                      return;
+                    }
 
-                      log('routerr screen');
-                      state.isSend ? FunctionCommon().dialogChangeData() : Navigator.of(context).pop();
-                      // if (!SipCubit.isNewTicket && widget.currentScreen != PreviousScreen.Home) Navigator.pop(context);
-                    }),
-                //   automaticallyImplyLeading: false,
-                title: _buildAppbar(context),
-              ),
-              key: key,
-              body: RefreshIndicator(
-                onRefresh: () async {
-                  handelRefresh();
-                },
-                child: Column(
-                    // padding: EdgeInsets.zero,
-                    children: [
-                      Expanded(
-                          child: Stack(children: [
-                        Container(
-                            color: kWhiteColor,
-                            child: ListView(
-                                primary: true,
-                                shrinkWrap: true,
-                                keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-                                children: [
-                                  Column(mainAxisSize: MainAxisSize.min, children: [
-                                    Container(
-                                        decoration: const BoxDecoration(color: kF4F4F4),
-                                        child: Column(children: [
-                                          Row(
-                                            children: [
-                                              Container(
-                                                  width: MediaQuery.of(context).size.width,
-                                                  padding: const EdgeInsets.only(left: 3, right: 0, top: 10.0),
-                                                  child: Form(
-                                                      key: formKey,
-                                                      child: TextFormField(
-                                                          key: UniqueKey(),
-                                                          onTap: checkDelete
-                                                              ? () {
-                                                                  if (enableEdit()) {
-                                                                    dialogSubject(context, state);
-                                                                  }
-                                                                  // _cubit.changeStateCheckValue(valueNew: true);
-                                                                }
-                                                              : null,
-                                                          maxLines: 3,
-                                                          minLines: 1,
-                                                          validator: (value) {
-                                                            if (value == null || value.isEmpty) {
-                                                              _cubit.isSend();
-                                                              return 'Please enter title';
+                    log('routerr screen');
+                    state.isSend ? FunctionCommon().dialogChangeData() : Navigator.of(context).pop();
+                    // if (!SipCubit.isNewTicket && widget.currentScreen != PreviousScreen.Home) Navigator.pop(context);
+                  }),
+              //   automaticallyImplyLeading: false,
+              title: _buildAppbar(context),
+            ),
+            key: key,
+            body: RefreshIndicator(
+              onRefresh: () async {
+                handelRefresh();
+              },
+              child: Column(
+                  // padding: EdgeInsets.zero,
+                  children: [
+                    Expanded(
+                        child: Stack(children: [
+                      Container(
+                          color: kWhiteColor,
+                          child:
+                              ListView(primary: true, shrinkWrap: true, keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag, children: [
+                            Column(mainAxisSize: MainAxisSize.min, children: [
+                              Container(
+                                  decoration: const BoxDecoration(color: kF4F4F4),
+                                  child: Column(children: [
+                                    Row(
+                                      children: [
+                                        Container(
+                                            width: MediaQuery.of(context).size.width,
+                                            padding: const EdgeInsets.only(left: 3, right: 0, top: 10.0),
+                                            child: Form(
+                                                key: formKey,
+                                                child: TextFormField(
+                                                    key: UniqueKey(),
+                                                    onTap: checkDelete
+                                                        ? () {
+                                                            if (enableEdit()) {
+                                                              dialogSubject(context, state);
                                                             }
-                                                            return null;
-                                                          },
-                                                          initialValue: ShowHideInfo.maskPhoneNumber(state.ticket.title),
-                                                          readOnly: true,
-                                                          decoration: InputDecoration(
-                                                              border: InputBorder.none,
-                                                              suffixIcon: Row(
-                                                                mainAxisAlignment: MainAxisAlignment.center,
-                                                                mainAxisSize: MainAxisSize.min,
-                                                                children: [
-                                                                  if (state.changeSubject) iconChanged(),
-                                                                  const Icon(Icons.edit, size: 15, color: k9E9E9E),
-                                                                ],
-                                                              ),
-                                                              fillColor: kF4F4F4,
-                                                              filled: true),
-                                                          style: const TextStyle(
-                                                              fontWeight: FontWeight.w900,
-                                                              overflow: TextOverflow.ellipsis,
-                                                              fontSize: 15.0,
-                                                              color: kBlackColor)))),
-                                            ],
-                                          ),
-                                          buildContent(state, context, data)
-                                        ])),
-                                    if (state.ticket.getTicketsDetail.isNotEmpty)
-                                      Visibility(
-                                        visible: !state.isVisible,
-                                        child: Container(
-                                            color: kWhiteColor,
-                                            padding: const EdgeInsets.only(left: 15.0, right: 15.0, top: 22.0),
-                                            child: ItemComment(
-                                              date: state.ticket.getTicketsDetail.first.dateCreate,
-                                              private: state.ticket.getTicketsDetail.first.private,
-                                              image: state.ticket.getTicketsDetail.first.getTicketCreator != null
-                                                  ? state.ticket.getTicketsDetail.first.getTicketCreator.path
-                                                  : "",
-                                              name: state.ticket.getTicketsDetail.first.getTicketCreator.fullname.toString(),
-                                              file: state.ticket.getTicketsDetail.first.attaments,
-                                              title: state.ticket.getTicketsDetail.first.content.toString(),
-                                              audio: state.ticket.getTicketsDetail.first.audio,
-                                              tag_content: state.ticket.getTicketsDetail.first.tag_content,
-                                            )),
-                                      ),
-                                    state.ticket.getTicketsDetail.length > 2
-                                        ? Container(
-                                            color: kWhiteColor,
-                                            padding: EdgeInsets.symmetric(
-                                              vertical: 0.5,
-                                              horizontal: MediaQuery.of(context).size.width * 0.1,
-                                            ),
-                                            child: Visibility(
-                                                visible: !state.isVisible,
-                                                child: InkWell(
-                                                    onTap: () {
-                                                      // setState(() {
-                                                      //   isVisible = !isVisible;
-                                                      // });
-                                                      _cubit.openCollapse(payload: !state.isVisible);
+                                                            // _cubit.changeStateCheckValue(valueNew: true);
+                                                          }
+                                                        : null,
+                                                    maxLines: 3,
+                                                    minLines: 1,
+                                                    validator: (value) {
+                                                      if (value == null || value.isEmpty) {
+                                                        _cubit.isSend();
+                                                        return 'Please enter title';
+                                                      }
+                                                      return null;
                                                     },
-                                                    child: Stack(alignment: AlignmentDirectional.centerStart, children: [
-                                                      Container(
-                                                          decoration: BoxDecoration(
-                                                        color: kWhiteColor,
-                                                        border: Border.all(color: const Color.fromARGB(255, 168, 168, 168)),
-                                                      )),
-                                                      Container(
-                                                          padding: const EdgeInsets.only(left: 10.0, bottom: 5.0, top: 5.0),
-                                                          child: CircleAvatar(
-                                                              radius: 16.0,
-                                                              backgroundColor: kD9D9D9,
-                                                              child: Text('${state.ticket.getTicketsDetail.length - 2}',
-                                                                  style: const TextStyle(fontSize: 13.0, color: Colors.black))))
-                                                    ]))))
-                                        : Container(
-                                            color: kWhiteColor,
-                                            height: 15.0,
-                                          ),
-                                    if (state.ticket.getTicketsDetail.isNotEmpty)
-                                      Visibility(
-                                          visible: state.isVisible,
-                                          child: Container(
-                                              color: kWhiteColor,
-                                              padding: const EdgeInsets.only(left: 4.0, right: 4.0, top: 10.0, bottom: 12.0),
-                                              child: ListView.builder(
-                                                //reverse: true,
-                                                shrinkWrap: true,
-                                                physics: const NeverScrollableScrollPhysics(),
-                                                itemBuilder: (context, index) {
-                                                  var item = state.ticket.getTicketsDetail[index];
-                                                  return Container(
-                                                      padding: const EdgeInsets.only(top: 10.0, left: 10.0, right: 10.0),
-                                                      child: ItemComment(
-                                                          date: item.dateCreate,
-                                                          private: item.private,
-                                                          name: item.getTicketCreator.fullname.toString(),
-                                                          title: item.content.toString(),
-                                                          image: item.getTicketCreator != const GetTicketsCreator.empty()
-                                                              ? item.getTicketCreator.path.toString()
-                                                              : "",
-                                                          file: item.attaments,
-                                                          audio: item.audio,
-                                                          tag_content: item.tag_content));
-                                                },
-                                                itemCount: state.ticket.getTicketsDetail.length,
-                                              ))),
-                                    if (state.ticket.getTicketsDetail.isNotEmpty)
-                                      Visibility(
+                                                    initialValue: ShowHideInfo.maskPhoneNumber(state.ticket.title),
+                                                    readOnly: true,
+                                                    decoration: InputDecoration(
+                                                        border: InputBorder.none,
+                                                        suffixIcon: Row(
+                                                          mainAxisAlignment: MainAxisAlignment.center,
+                                                          mainAxisSize: MainAxisSize.min,
+                                                          children: [
+                                                            if (state.changeSubject) iconChanged(),
+                                                            const Icon(Icons.edit, size: 15, color: k9E9E9E),
+                                                          ],
+                                                        ),
+                                                        fillColor: kF4F4F4,
+                                                        filled: true),
+                                                    style: const TextStyle(
+                                                        fontWeight: FontWeight.w900,
+                                                        overflow: TextOverflow.ellipsis,
+                                                        fontSize: 15.0,
+                                                        color: kBlackColor)))),
+                                      ],
+                                    ),
+                                    buildContent(state, context, data)
+                                  ])),
+                              if (state.ticket.getTicketsDetail.isNotEmpty)
+                                Visibility(
+                                  visible: !state.isVisible,
+                                  child: Container(
+                                      color: kWhiteColor,
+                                      padding: const EdgeInsets.only(left: 15.0, right: 15.0, top: 22.0),
+                                      child: ItemComment(
+                                        date: state.ticket.getTicketsDetail.first.dateCreate,
+                                        private: state.ticket.getTicketsDetail.first.private,
+                                        image: state.ticket.getTicketsDetail.first.getTicketCreator != null
+                                            ? state.ticket.getTicketsDetail.first.getTicketCreator.path
+                                            : "",
+                                        name: state.ticket.getTicketsDetail.first.getTicketCreator.fullname.toString(),
+                                        file: state.ticket.getTicketsDetail.first.attaments,
+                                        title: state.ticket.getTicketsDetail.first.content.toString(),
+                                        audio: state.ticket.getTicketsDetail.first.audio,
+                                        tag_content: state.ticket.getTicketsDetail.first.tag_content,
+                                      )),
+                                ),
+                              state.ticket.getTicketsDetail.length > 2
+                                  ? Container(
+                                      color: kWhiteColor,
+                                      padding: EdgeInsets.symmetric(
+                                        vertical: 0.5,
+                                        horizontal: MediaQuery.of(context).size.width * 0.1,
+                                      ),
+                                      child: Visibility(
                                           visible: !state.isVisible,
-                                          child: Container(
-                                            color: kWhiteColor,
-                                            padding: const EdgeInsets.only(left: 15.0, right: 15.0, bottom: 20.0),
-                                            child: state.ticket.getTicketsDetail.length == 1
-                                                ? Container()
-                                                : ItemComment(
-                                                    date: state.ticket.getTicketsDetail.last.dateCreate,
-                                                    private: state.ticket.getTicketsDetail.last.private,
-                                                    image: state.ticket.getTicketsDetail.last.getTicketCreator != null
-                                                        ? state.ticket.getTicketsDetail.last.getTicketCreator.path.toString()
-                                                        : "",
-                                                    name: state.ticket.getTicketsDetail.last.getTicketCreator.fullname.toString(),
-                                                    file: state.ticket.getTicketsDetail.last.attaments,
-                                                    title: state.ticket.getTicketsDetail.last.content.toString(),
-                                                    audio: state.ticket.getTicketsDetail.last.audio,
-                                                    tag_content: state.ticket.getTicketsDetail.last.tag_content),
-                                          ))
-                                  ])
-                                ])),
-                        if (state.isVisible && state.ticket.getTicketsDetail.length > 2)
-                          Positioned(
-                              bottom: 0.1,
-                              right: 0.1,
-                              child: Row(mainAxisAlignment: MainAxisAlignment.end, children: [
-                                GestureDetector(
-                                    onTap: () {
-                                      print('data visible ${state.isVisible}');
-                                      _cubit.openCollapse(payload: !state.isVisible);
-                                    },
+                                          child: InkWell(
+                                              onTap: () {
+                                                // setState(() {
+                                                //   isVisible = !isVisible;
+                                                // });
+                                                _cubit.openCollapse(payload: !state.isVisible);
+                                              },
+                                              child: Stack(alignment: AlignmentDirectional.centerStart, children: [
+                                                Container(
+                                                    decoration: BoxDecoration(
+                                                  color: kWhiteColor,
+                                                  border: Border.all(color: const Color.fromARGB(255, 168, 168, 168)),
+                                                )),
+                                                Container(
+                                                    padding: const EdgeInsets.only(left: 10.0, bottom: 5.0, top: 5.0),
+                                                    child: CircleAvatar(
+                                                        radius: 16.0,
+                                                        backgroundColor: kD9D9D9,
+                                                        child: Text('${state.ticket.getTicketsDetail.length - 2}',
+                                                            style: const TextStyle(fontSize: 13.0, color: Colors.black))))
+                                              ]))))
+                                  : Container(
+                                      color: kWhiteColor,
+                                      height: 15.0,
+                                    ),
+                              if (state.ticket.getTicketsDetail.isNotEmpty)
+                                Visibility(
+                                    visible: state.isVisible,
                                     child: Container(
-                                        padding: const EdgeInsets.only(bottom: 8.0, right: 12.0),
-                                        child: Row(
-                                          children: [
-                                            // Text(translation(context).collapse, style: const TextStyle(fontWeight: FontWeight.bold)),
-                                            RotationTransition(
-                                              turns: const AlwaysStoppedAnimation(135 / 360),
-                                              child: CircleAvatar(
-                                                backgroundColor: kThemeApp.withOpacity(0.77),
-                                                child: const Icon(
-                                                  FontAwesomeIcons.downLeftAndUpRightToCenter,
-                                                  size: 18.0,
-                                                ),
+                                        color: kWhiteColor,
+                                        padding: const EdgeInsets.only(left: 4.0, right: 4.0, top: 10.0, bottom: 12.0),
+                                        child: ListView.builder(
+                                          //reverse: true,
+                                          shrinkWrap: true,
+                                          physics: const NeverScrollableScrollPhysics(),
+                                          itemBuilder: (context, index) {
+                                            var item = state.ticket.getTicketsDetail[index];
+                                            return Container(
+                                                padding: const EdgeInsets.only(top: 10.0, left: 10.0, right: 10.0),
+                                                child: ItemComment(
+                                                    date: item.dateCreate,
+                                                    private: item.private,
+                                                    name: item.getTicketCreator.fullname.toString(),
+                                                    title: item.content.toString(),
+                                                    image: item.getTicketCreator != const GetTicketsCreator.empty()
+                                                        ? item.getTicketCreator.path.toString()
+                                                        : "",
+                                                    file: item.attaments,
+                                                    audio: item.audio,
+                                                    tag_content: item.tag_content));
+                                          },
+                                          itemCount: state.ticket.getTicketsDetail.length,
+                                        ))),
+                              if (state.ticket.getTicketsDetail.isNotEmpty)
+                                Visibility(
+                                    visible: !state.isVisible,
+                                    child: Container(
+                                      color: kWhiteColor,
+                                      padding: const EdgeInsets.only(left: 15.0, right: 15.0, bottom: 20.0),
+                                      child: state.ticket.getTicketsDetail.length == 1
+                                          ? Container()
+                                          : ItemComment(
+                                              date: state.ticket.getTicketsDetail.last.dateCreate,
+                                              private: state.ticket.getTicketsDetail.last.private,
+                                              image: state.ticket.getTicketsDetail.last.getTicketCreator != null
+                                                  ? state.ticket.getTicketsDetail.last.getTicketCreator.path.toString()
+                                                  : "",
+                                              name: state.ticket.getTicketsDetail.last.getTicketCreator.fullname.toString(),
+                                              file: state.ticket.getTicketsDetail.last.attaments,
+                                              title: state.ticket.getTicketsDetail.last.content.toString(),
+                                              audio: state.ticket.getTicketsDetail.last.audio,
+                                              tag_content: state.ticket.getTicketsDetail.last.tag_content),
+                                    ))
+                            ])
+                          ])),
+                      if (state.isVisible && state.ticket.getTicketsDetail.length > 2)
+                        Positioned(
+                            bottom: 0.1,
+                            right: 0.1,
+                            child: Row(mainAxisAlignment: MainAxisAlignment.end, children: [
+                              GestureDetector(
+                                  onTap: () {
+                                    print('data visible ${state.isVisible}');
+                                    _cubit.openCollapse(payload: !state.isVisible);
+                                  },
+                                  child: Container(
+                                      padding: const EdgeInsets.only(bottom: 8.0, right: 12.0),
+                                      child: Row(
+                                        children: [
+                                          // Text(translation(context).collapse, style: const TextStyle(fontWeight: FontWeight.bold)),
+                                          RotationTransition(
+                                            turns: const AlwaysStoppedAnimation(135 / 360),
+                                            child: CircleAvatar(
+                                              backgroundColor: kThemeApp.withOpacity(0.77),
+                                              child: const Icon(
+                                                FontAwesomeIcons.downLeftAndUpRightToCenter,
+                                                size: 18.0,
                                               ),
-                                            ).animate(
-                                              effects: [FadeEffect(duration: 1000.milliseconds)],
-                                            )
-                                          ],
-                                        )))
-                              ]))
-                      ])),
-                      buildBottom()
-                    ]),
-              )),
-        ),
+                                            ),
+                                          ).animate(
+                                            effects: [FadeEffect(duration: 1000.milliseconds)],
+                                          )
+                                        ],
+                                      )))
+                            ]))
+                    ])),
+                    buildBottom()
+                  ]),
+            )),
         if (state.ticketStatus == StatusDetail.loadingImage) LoadingWidget(title: translation(context).loading),
         if (state.checkLoad == true)
           Container(

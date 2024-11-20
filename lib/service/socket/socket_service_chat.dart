@@ -447,14 +447,18 @@ class SocketChat {
 
   openTicket(Function(Map<String, dynamic>) onData) {
     _socket.on('OPEN TICKET', (data) {
-      idTicketCall = '';
-      idAgentCall = '';
-      log('open TICKET $data');
+      // idTicketCall = '';
+      // idAgentCall = '';
+      print('open TICKET $data');
+      String idAgentFromCall = "${locator.get<UserLocator>().getId()}";
       // idTicketCall = "11292";
-      idTicketCall = "${data['id']}";
-      idAgentCall = "${data['assign_agent']}";
-      print('ticket id openTicket ::: $idTicketCall');
-      onData(data);
+      print('data openTicket $idAgentFromCall assign_agent :${data['assign_agent']}');
+      if (idAgentFromCall == data['assign_agent'].toString()) {
+        idTicketCall = "${data['id']}";
+        idAgentCall = "${data['assign_agent']}";
+        print('ticket id openTicket ::: $idTicketCall');
+        onData(data);
+      }
     });
   }
 

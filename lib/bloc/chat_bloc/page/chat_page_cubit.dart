@@ -310,12 +310,22 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
   Future getTemplateMessage({String? dataSearch, int? page = 1, bool loadMore = false, bool enableShortcut = false}) async {
     sampleMessSearch = dataSearch;
 
-    var data = await ticketRepo.getTemplateMessage(sampleMessSearch, page: page, enableShortcut: enableShortcut);
-    if (enableShortcut) return data;
-    if (loadMore) {
-      emit(state.copyWith(templates: [...state.templates, ...data], status: Status.success, mess: 'search template', pageSampleMess: page));
-    } else {
-      emit(state.copyWith(templates: data, status: Status.success, mess: 'search template', pageSampleMess: page));
+    try {
+      var data = await ticketRepo.getTemplateMessage(sampleMessSearch, page: page, enableShortcut: enableShortcut);
+      if (enableShortcut) return data;
+      if (loadMore) {
+        emit(state.copyWith(templates: [...state.templates, ...data], status: Status.success, mess: 'search template', pageSampleMess: page));
+      } else {
+        emit(state.copyWith(templates: data, status: Status.success, mess: 'search template', pageSampleMess: page));
+      }
+    } on Exception catch (e) {
+      log("getTemplateMessage Exception $e");
+      if (enableShortcut) {
+        return [];
+      } else {
+        emit(state.copyWith(templates: [], status: Status.success, mess: 'template empty', pageSampleMess: page));
+      }
+      // TODO
     }
   }
 

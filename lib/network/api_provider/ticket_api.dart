@@ -1205,7 +1205,11 @@ class TicketAPI {
       var param = {
         "page": page,
         'limit': searchShortCut ? 100 : 10,
-        'search': searchShortCut ? 'key_word<like>$data' : 'title<like>${data ?? ""}'
+        'search': searchShortCut
+            ? 'key_word<like>$data'
+            : data != null && data.contains('/')
+                ? 'key_word<like>${data.replaceAll('/', '')}'
+                : "title<like>${data ?? ""}"
       }; //{{url}}api/v3/sample-message?page=1&limit=10
       var res = await _apiDioHttpProvider.dioGetRequest('v3/sample-message', params: param);
       if (res != null) {

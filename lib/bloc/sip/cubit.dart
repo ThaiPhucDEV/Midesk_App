@@ -127,15 +127,20 @@ class SipCubit extends Cubit<SipState> implements MiFoneHelperListener {
 
       String idAgentFromCall = "${locator.get<UserLocator>().getId()}";
 
-      log("print idAgentFromCall $idAgentFromCall");
+      print("print idAgentFromCall $idAgentFromCall ::: $dataIdAgent");
 
       if (dataId.isNotEmpty && dataIdAgent == idAgentFromCall) {
+        print("print idAgentFromCall2 $idAgentFromCall ::: $dataIdAgent");
         Navigator.push(context, MaterialPageRoute(builder: (context) {
+          SocketChat.idAgentCall = '';
+          SocketChat.idTicketCall = '';
           return BlocProvider<TicketDetailCubit>(
             create: (context) => TicketDetailCubit(ticketRepo, seemoreRepo, socketChat),
             child: DetailTicketScreen(id: int.parse(dataId)),
           );
-        })).whenComplete(() => Navigator.pop(context));
+        })).whenComplete(() {
+          Navigator.pop(context);
+        });
       } else {
         Navigator.pop(context);
       }
