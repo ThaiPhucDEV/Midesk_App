@@ -12,6 +12,7 @@ import 'package:midesk/screen/home_screen/bottomNav/ticket/export/export_main.da
 
 import '../../../bloc/sip/cubit.dart';
 import '../../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
+import '../../../main.dart';
 import '../../../model/home/contacts/contacts.dart';
 import '../../../service/libs/dart_sip/src/mifone_helper.dart';
 import '../../../service/socket/socket_service_chat.dart';
@@ -35,7 +36,6 @@ class CallingPage extends StatefulWidget {
   Call? currCall;
   final String extension;
   static bool isOpening = false;
-  static String? displayNameDraggble;
 
   @override
   State<CallingPage> createState() => CallingPageState();
@@ -65,7 +65,6 @@ class CallingPageState extends State<CallingPage> with TickerProviderStateMixin,
   int indexComp = 0;
   static late Timer timer;
   late double maxSizeAni;
-
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     // TODO: implement didChangeAppLifecycleState
@@ -86,6 +85,7 @@ class CallingPageState extends State<CallingPage> with TickerProviderStateMixin,
     } else {
       setState(() => nameContact = widget.displayName);
     }
+    MyApp.displayNameDrag = nameContact;
   }
 
   @override
@@ -102,7 +102,6 @@ class CallingPageState extends State<CallingPage> with TickerProviderStateMixin,
       isCallOut: widget.isCallOut,
       currCall: widget.currCall,
     );
-    CallingPage.displayNameDraggble = widget.displayName;
     callCubit.disposeWave(data: false);
   }
 

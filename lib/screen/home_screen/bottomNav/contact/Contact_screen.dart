@@ -290,6 +290,9 @@ class _ContactScreenState extends State<ContactScreen> {
                                 }
                               }
                               return InkWell(
+                                  onLongPress: () {
+                                    print("Longpress");
+                                  },
                                   onTap: () async {
                                     await Navigator.pushNamed(context, RoutePaths.screen_inforContact,
                                             arguments: ArgInforContact(id: state.contacts[index].id, tContact: TypeContact.fromMain))

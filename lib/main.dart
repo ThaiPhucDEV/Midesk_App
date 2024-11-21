@@ -263,11 +263,12 @@ class MyApp extends StatefulWidget {
   static String checkConnect = '';
   static NetworkStatus network = NetworkStatus.connect;
 
+  static String displayNameDrag = '';
   @override
   State<StatefulWidget> createState() => _MyAppState();
 }
 
-class _MyAppState extends State<MyApp> with WidgetsBindingObserver implements ObserveTimer {
+class _MyAppState extends State<MyApp> with WidgetsBindingObserver implements ObserveTimer, MiFoneHelperListener {
   // late AuthenticationBloc authenBloc;
   // DioHttpProvider api = DioHttpProvider();
   final _firebase = FireBaseService();
@@ -278,7 +279,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver implements Ob
   final seemoreRepo = SeemoreRepository();
   final notifiRepo = NotificationRepo();
   // late TicketsCubit cubitTickets;
-  String timerDuration = 'Đang kết nối';
+  String timerDuration = 'Connecting...';
 
   Offset _offset = const Offset(100, 100); // Vị trí ban đầu
 
@@ -336,8 +337,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver implements Ob
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('${CallingPage.displayNameDraggble}',
-                        style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w600), maxLines: 2),
+                    Text(MyApp.displayNameDrag, style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w600), maxLines: 2),
                     const SizedBox(height: 5.0),
                     Text(timerDuration, style: const TextStyle(color: Colors.white, fontSize: 12.0)),
                   ],
@@ -419,6 +419,9 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver implements Ob
     WidgetsBinding.instance.addObserver(this);
     // authenBloc = context.read<AuthenticationBloc>();
     // authenBloc.add(AuthenticationInited());
+    WidgetsBinding.instance.addPostFrameCallback((timeStamp) {
+      SipCubit.instance.helper.addMiFoneHelperListener(this);
+    });
   }
 
   void listenConnect() async {
@@ -495,6 +498,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver implements Ob
           BlocProvider<ChartCubit>(create: (context) => ChartCubit(SettingRepo())),
           BlocProvider<TicketNewCubit>(create: (context) => TicketNewCubit(ticketRepo: ticketRepo, socket: socketChat), child: const HomeScreen()),
           BlocProvider<OrderCubit>(create: (context) => OrderCubit(), child: ScreenOrder(scrollController: scrollController)),
+          BlocProvider<CallCubit>(create: (context) => context.read<CallCubit>()..init(), child: const MyApp()),
         ],
         child: ScreenUtilInit(
           designSize: const Size(360, 690),
@@ -543,10 +547,67 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver implements Ob
         ));
   }
 
+  ///draggle
+  int countTime = 0;
+  Timer? _timer;
+
+  void startTimer({bool stop = false}) {
+    if (stop) {
+      setState(() {
+        timerDuration = '00:00';
+        countTime = 0;
+      });
+      _timer?.cancel();
+      print('stop:: $stop $timerDuration countTime:: $countTime');
+      return;
+    }
+
+    _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      countTime++;
+      int m = countTime ~/ 60;
+      int s = countTime % 60;
+      String durationString = '${(m < 10) ? '0$m' : m}:${(s < 10) ? '0$s' : s}';
+      setState(() => timerDuration = durationString);
+      print('timerDuration $timerDuration');
+    });
+  }
+
   @override
   void onDurationTimer(String timer) {
     setState(() {
-      timerDuration = timer;
+      // timerDuration = timer;
     });
+  }
+
+  @override
+  void callStateChanged(Call call, CallState state) {
+    print("call in main:: ${state.state}");
+    if (state.state == CallStateEnum.ACCEPTED) {
+      startTimer();
+    } else if (state.state == CallStateEnum.ENDED) {
+      startTimer(stop: true);
+      // SipCubit.instance.helper.removeMiFoneHelperListener(this);
+    }
+    // TODO: implement callStateChanged
+  }
+
+  @override
+  void onNewMessage(MiFoneMessageRequest msg) {
+    // TODO: implement onNewMessage
+  }
+
+  @override
+  void onNewNotify(Notify ntf) {
+    // TODO: implement onNewNotify
+  }
+
+  @override
+  void registrationStateChanged(RegistrationState state) {
+    // TODO: implement registrationStateChanged
+  }
+
+  @override
+  void transportStateChanged(TransportState state) {
+    // TODO: implement transportStateChanged
   }
 }

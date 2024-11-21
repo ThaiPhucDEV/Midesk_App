@@ -98,6 +98,8 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
     fetchInfoTicket();
     listenConnect();
     controller.setFullScreen();
+    CallingPageState.isOpenTicket = true;
+    print('isopen ticket ${CallingPageState.isOpenTicket}');
     // _cubit.initSocketChat();
     // _cubit.initSIPUser();
   }
@@ -186,9 +188,10 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
 
   bool getStateCall() => SipCubit.currentCallState == CallStateEnum.CONFIRMED || SipCubit.currentCallState == CallStateEnum.STREAM;
 
+  var contextGlobal = locator<NavigationService>().navigatorKey.currentContext!;
   bool checkDelete = false;
   //state.ticket.getTicketCategory.childrenLevel1
-  Widget buildSuccess(BuildContext context) {
+  Widget buildSuccess() {
     return BlocConsumer<TicketDetailCubit, TicketDetailState>(listener: (context, state) {
       if (state.ticketStatus == StatusDetail.reconnect) {
         Navigator.of(context).popUntil((route) => route.isFirst);
@@ -221,10 +224,9 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                   icon: const Icon(Icons.keyboard_backspace_rounded),
                   onPressed: () {
                     if (getStateCall()) {
-                      MySnackBar.showSnackBar(context, title: translation(context).endCalltoSwitch, color: kredAccent);
+                      disableTap();
                       return;
                     }
-
                     log('routerr screen');
                     state.isSend ? FunctionCommon().dialogChangeData() : Navigator.of(context).pop();
                     // if (!SipCubit.isNewTicket && widget.currentScreen != PreviousScreen.Home) Navigator.pop(context);
@@ -452,7 +454,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                             }),
                         TextButton(
                             child: Text(translation(context).update),
-                            onPressed: () => [_cubit.actionAlertUpdate(), _cubit.closeAlert(), _cubit.fetchListEvent('${widget.id}')])
+                            onPressed: () => [_cubit.actionAlertUpdate("${widget.id}"), _cubit.closeAlert(), _cubit.fetchListEvent('${widget.id}')])
                       ],
                       content: SizedBox(child: Text(translation(context).alertTitleUpdateTicket))))),
         if (state.ticketStatus == StatusDetail.noInternet)
@@ -486,6 +488,10 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
     });
   }
 
+  disableTap() {
+    MySnackBar.showSnackBar(contextGlobal, title: translation(context).endCalltoSwitch, color: kredAccent);
+  }
+
   Padding buildContent(TicketDetailState state, BuildContext context, List<String> data) {
     var contextt = locator<NavigationService>().navigatorKey.currentContext!;
     final observer = Navigator.of(contextt).widget.observers[1] as ScreenTrackingObserver;
@@ -506,7 +512,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                               //   return;
                               // }
                               if (getStateCall()) {
-                                MySnackBar.showSnackBar(context, title: translation(context).endCalltoSwitch, color: kredAccent);
+                                disableTap();
                                 return;
                               }
                               List<bool> listChange = [
@@ -672,7 +678,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                   //   return;
                                   // }
                                   if (getStateCall()) {
-                                    MySnackBar.showSnackBar(context, title: translation(context).endCalltoSwitch, color: kredAccent);
+                                    disableTap();
                                     return;
                                   }
                                   var item = state.ticket.requesterInfo;
@@ -1510,6 +1516,10 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
   }
 
   Future loadingImage() async {
+    if (getStateCall()) {
+      disableTap();
+      return;
+    }
     SipCubit.instance.isOpenInFile = true;
     List<XFile>? dataImage = await ImagePicker.platform.getMultiImage(
       maxHeight: 800,
@@ -1542,6 +1552,10 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
   // print("this is data of image list" + dataImage.toString());
 
   Future getImageFromCamera() async {
+    if (getStateCall()) {
+      disableTap();
+      return;
+    }
     try {
       SipCubit.instance.isOpenInFile = true;
       var image = await ImagePicker().pickImage(source: ImageSource.camera);
@@ -1553,6 +1567,10 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
   }
 
   Future getFile() async {
+    if (getStateCall()) {
+      disableTap();
+      return;
+    }
     SipCubit.instance.isOpenInFile = true;
     FilePickerResult? rs =
         await FilePicker.platform.pickFiles(allowMultiple: true, type: FileType.custom, allowedExtensions: ['docx', 'pdf', 'xlsx', 'pptx', 'ppt']);
@@ -1926,7 +1944,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
               const SizedBox(height: 15.0),
               if (state.isShowOption)
                 if (checkDelete)
-                  buildItemsOption(
+                  BuildItemsOption(
                       keyForm: formKey,
                       handleSubmited: () => handleSubmit(state),
                       getFile: () => getFile(),
@@ -2202,10 +2220,10 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                 return buildAppBar(body: Center(child: Text(state.mess)), title: "FAILURE!");
               }
               if (state.ticketStatus == StatusDetail.failureSearch) {
-                return buildSuccess(context);
+                return buildSuccess();
               }
               if (state.ticketStatus == StatusDetail.loadingImage) {
-                return buildSuccess(context);
+                return buildSuccess();
               }
               if (state.ticketStatus == StatusDetail.success) {
                 //check ticket deleted
@@ -2214,11 +2232,11 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                   initFirstItemMerge(state);
                 }
                 // initItemMergeFirst(state);
-                return buildSuccess(context);
+                return buildSuccess();
               }
               if (state.ticketStatus == StatusDetail.loadingDataCategory) {
                 return Stack(children: [
-                  buildSuccess(context),
+                  buildSuccess(),
                   Scaffold(
                       backgroundColor: const Color.fromARGB(179, 17, 16, 16),
                       body: Center(
@@ -2256,7 +2274,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                 initFirstItemMerge(state);
               }
               // initItemMergeFirst(state);
-              return buildSuccess(context);
+              return buildSuccess();
             }));
   }
 

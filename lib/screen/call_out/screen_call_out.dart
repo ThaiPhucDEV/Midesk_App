@@ -201,7 +201,6 @@ class _ScreenCallOutState extends State<ScreenCallOut> {
       var arg = ArgCallingPage(displayName: name, isCallOut: true, extension: phone);
 
       Navigator.pushNamed(context, RoutePaths.screen_callingPage, arguments: arg).whenComplete(() {
-        CallingPageState.isOpenTicket = false;
         CallingPageState.callCubit.disposeWave();
         Navigator.of(context).pop();
       });

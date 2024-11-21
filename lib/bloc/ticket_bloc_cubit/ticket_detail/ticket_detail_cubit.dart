@@ -122,7 +122,7 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
           if (ticketId == state.ticket.id && idAccount != rs.createby.id) {
             emit(state.copyWith(checkLoad: true, ticketStatus: StatusDetail.success));
           } else {
-            fetchTicket(id: '$ticketId');
+            fetchTicket(id: state.ticket.id.toString());
           }
         }
       },
@@ -223,8 +223,8 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
   }
 
 //action alert update
-  actionAlertUpdate() {
-    fetchTicket(id: '$ticketId');
+  actionAlertUpdate(String id) {
+    fetchTicket(id: id);
   }
 
 //init service socket

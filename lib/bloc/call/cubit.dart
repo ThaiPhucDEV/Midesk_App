@@ -12,11 +12,8 @@ import 'package:midesk/utils/aes_cruypto.dart';
 import 'package:midesk/utils/app_method_channel.dart';
 import 'package:mitek_callkeep/mitek_callkeep.dart';
 import 'package:socket_io_client/socket_io_client.dart' as IO;
-
-import '../../model/home/contacts/contacts.dart';
 import '../../service/libs/dart_sip/src/constants.dart';
 import '../../service/libs/dart_sip/src/mifone_helper.dart';
-import '../ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import 'state.dart';
 
 abstract class ObserveTimer {
@@ -356,9 +353,9 @@ class CallCubit extends Cubit<AppCallState> implements MiFoneHelperListener {
       int m = countTime ~/ 60;
       int s = countTime % 60;
       String durationString = '${(m < 10) ? '0$m' : m}:${(s < 10) ? '0$s' : s}';
+      notifyTimer(durationString);
       if (!_timer!.isActive) return;
       emit(TimerSate(durationString));
-      notifyTimer(durationString);
     });
   }
 }

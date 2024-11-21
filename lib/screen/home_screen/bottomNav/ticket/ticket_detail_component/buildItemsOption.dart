@@ -7,8 +7,8 @@ import '../../../../../utils/accessories/style/HexColor.dart';
 import '../../../../../bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
 import '../../../../../utils/app_string.dart';
 
-class buildItemsOption extends StatefulWidget {
-  buildItemsOption(
+class BuildItemsOption extends StatefulWidget {
+  BuildItemsOption(
       {super.key,
       required this.handleSubmited,
       required this.keyForm,
@@ -21,10 +21,10 @@ class buildItemsOption extends StatefulWidget {
   Function() getImageFromCamera;
   GlobalKey<FormState> keyForm;
   @override
-  State<buildItemsOption> createState() => _buildItemsOptionState();
+  State<BuildItemsOption> createState() => _BuildItemsOptionState();
 }
 
-class _buildItemsOptionState extends State<buildItemsOption> {
+class _BuildItemsOptionState extends State<BuildItemsOption> {
   @override
   Widget build(BuildContext context) {
     return BlocBuilder<TicketDetailCubit, TicketDetailState>(
