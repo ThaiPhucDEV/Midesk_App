@@ -1,13 +1,16 @@
 import 'dart:async';
 import 'dart:developer';
 
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:midesk/bloc/call/cubit.dart';
 import 'package:midesk/bloc/call/state.dart';
 import 'package:midesk/bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
 import 'package:midesk/constants.dart';
+import 'package:midesk/lang/l10n/language_constant.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/export/export_main.dart';
 
 import '../../../bloc/sip/cubit.dart';
@@ -16,6 +19,7 @@ import '../../../main.dart';
 import '../../../model/home/contacts/contacts.dart';
 import '../../../service/libs/dart_sip/src/mifone_helper.dart';
 import '../../../service/socket/socket_service_chat.dart';
+import '../../../utils/date_common.dart';
 import '../../../utils/preference_utils.dart';
 
 class CallingPage extends StatefulWidget {
@@ -73,17 +77,23 @@ class CallingPageState extends State<CallingPage> with TickerProviderStateMixin,
     }
   }
 
+  List<DataContacts> listContact = [];
   void initForDisplayName(String name) async {
-    var value = await TicketsCubit.getContactByPhone(widget.extension);
-    if (value != null) {
+    var value = await TicketsCubit.getContactByPhone(widget.extension); //'0362690451'
+    if (value != null || (value['data']['data'] as List).isNotEmpty) {
       var data = (value['data']['data'] as List).map((e) => DataContacts.fromJson(e)).toList();
-      setState(() => nameContact = data.isEmpty ? widget.displayName : data.first.fullname);
+      setState(() => nameContact = data.isEmpty ? name : data.first.fullname);
+      print('name:: $name .. ext ? ${widget.extension}');
       if (nameContact.trim().contains(widget.extension.trim())) {
         isEqualName = true;
         print('equal name ${widget.extension}');
       }
+      (data.length < 2) ? listContact = [] : listContact = data;
     } else {
-      setState(() => nameContact = widget.displayName);
+      setState(() {
+        nameContact = widget.displayName;
+        listContact = [];
+      });
     }
     MyApp.displayNameDrag = nameContact;
   }
@@ -199,7 +209,7 @@ class CallingPageState extends State<CallingPage> with TickerProviderStateMixin,
                         builder: (context, state) {
                           if (state is BuildWaveState) {
                             return Container(
-                              margin: const EdgeInsets.only(top: (78)),
+                              margin: const EdgeInsets.only(top: (10)),
                               child: SizedBox(
                                 width: maxSizeAni,
                                 height: maxSizeAni,
@@ -304,9 +314,9 @@ class CallingPageState extends State<CallingPage> with TickerProviderStateMixin,
                       Column(
                         mainAxisSize: MainAxisSize.max,
                         children: [
-                          const SizedBox(height: 348),
-                          if (!isEqualName)
-                            Text(nameContact, style: const TextStyle(color: Colors.white, fontSize: (24), fontWeight: FontWeight.bold)),
+                          const SizedBox(height: 258),
+                          Text(isEqualName == false ? nameContact : '',
+                              style: const TextStyle(color: Colors.white, fontSize: (24), fontWeight: FontWeight.bold)),
                           Text(widget.extension, style: const TextStyle(color: Colors.white, fontSize: (18), fontWeight: FontWeight.bold)),
                           const SizedBox(height: 12),
                           BlocBuilder<CallCubit, AppCallState>(
@@ -323,6 +333,27 @@ class CallingPageState extends State<CallingPage> with TickerProviderStateMixin,
                               );
                             },
                           ),
+                          Column(children: [
+                            if (listContact.isNotEmpty)
+                              Padding(
+                                  padding: const EdgeInsets.symmetric(vertical: 10),
+                                  child: Text(translation(context).listContactSamplePhone, style: const TextStyle(color: Colors.white))),
+                            (listContact.isNotEmpty)
+                                ? Container(
+                                    constraints: const BoxConstraints(maxHeight: 110, minHeight: 100, maxWidth: 260, minWidth: 260),
+                                    decoration: BoxDecoration(color: Colors.grey.withOpacity(0.8), borderRadius: BorderRadius.circular(14)),
+                                    padding: const EdgeInsets.all(10),
+                                    alignment: Alignment.topCenter,
+                                    child: ListView(padding: EdgeInsets.zero, children: [
+                                      for (var item in listContact)
+                                        buildItem(
+                                            name: item.fullname,
+                                            email: item.email,
+                                            date: DateCommon.convertTimeToDMY(item.datecreate),
+                                            phone: item.phone)
+                                    ]))
+                                : const SizedBox(height: 110)
+                          ]),
                           BlocBuilder<CallCubit, AppCallState>(
                             buildWhen: (prev, curr) {
                               return curr is AppCallingState;
@@ -334,7 +365,7 @@ class CallingPageState extends State<CallingPage> with TickerProviderStateMixin,
                                     child: buildOptionAction(context, state.callingState));
                               } else {
                                 return Padding(
-                                    padding: const EdgeInsets.symmetric(horizontal: (30), vertical: 24),
+                                    padding: const EdgeInsets.symmetric(horizontal: (30), vertical: 10),
                                     child: buildOptionAction(
                                       context,
                                       (widget.isCallOut) ? AppCallingStateEnum.callOut : AppCallingStateEnum.incoming,
@@ -367,6 +398,23 @@ class CallingPageState extends State<CallingPage> with TickerProviderStateMixin,
         ),
       ),
     );
+  }
+
+  Widget buildItem(
+      {String name = 'Do ngoc hoang han', String email = 'hando009239@gmail.com', String phone = '09093238231', String date = '09-09-2992'}) {
+    return Card(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+        child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 6),
+            child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(name, style: const TextStyle(fontWeight: FontWeight.bold)),
+                Text(email, style: const TextStyle(fontSize: 12.0, color: Colors.grey)),
+                Text(phone, style: const TextStyle(fontSize: 12.0, color: Colors.grey))
+              ])),
+              Text(date, style: const TextStyle(fontSize: 10.0, color: Colors.grey))
+            ])));
   }
 
   Widget buildDuration(BuildContext context, String stringDuration) {
@@ -507,7 +555,7 @@ class CallingPageState extends State<CallingPage> with TickerProviderStateMixin,
             if (stateCalling == AppCallingStateEnum.incoming) {
               callCubit.declineCall();
             } else {
-              CallingPageState.isOpenTicket = false;
+              // CallingPageState.isOpenTicket = false;
               callCubit.cancelCall();
             }
           },

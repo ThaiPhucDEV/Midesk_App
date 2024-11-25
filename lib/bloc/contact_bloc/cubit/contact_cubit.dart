@@ -32,6 +32,57 @@ class ContactsCubit extends Cubit<ContactsState> {
     }
   }
 
+  void getListId(DataContacts id) {
+    var listData = state.listIdMerge.toList();
+    if (listData.contains(id)) {
+      listData.removeWhere((element) => element == id);
+    } else {
+      listData.add(id);
+    }
+    original = listData;
+    emit(state.copyWith(listIdMerge: listData));
+    print('list id contact => ${state.listIdMerge}');
+  }
+
+  List<DataContacts> original = [];
+  void resetMerge() {
+    emit(state.copyWith(listIdMerge: original));
+  }
+
+  searchMerge(String name) {
+    var listData = state.contacts.toList();
+    List<DataContacts> newData = [];
+    for (var item in listData) {
+      print('itemmm $item');
+      if (item.fullname.toLowerCase().startsWith(name.toLowerCase())) {
+        newData.add(item);
+      }
+      emit(state.copyWith(listIdMerge: newData));
+    }
+  }
+
+  bool removeMerge(DataContacts item, DataContacts selected) {
+    var listData = state.listIdMerge.toList();
+    if (listData.any((element) => element == item)) {
+      listData.removeWhere((element) => element == item);
+      original = listData;
+      emit(state.copyWith(listIdMerge: listData));
+      return (selected == item) ? true : false;
+    } else {
+      return false;
+    }
+  }
+
+  void addMerge(DataContacts data) {
+    var listData = original.toList();
+    if (!listData.contains(data)) {
+      print('not contain');
+      listData.add(data);
+      original = listData;
+      emit(state.copyWith(listIdMerge: listData));
+    }
+  }
+
 //on selected type send SMS or ZNS
   void selectTypeSend(TypeSend data) {
     emit(state.copyWith(typeSend: data, status: StateContact.success));

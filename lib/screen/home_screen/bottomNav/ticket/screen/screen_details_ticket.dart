@@ -1516,10 +1516,6 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
   }
 
   Future loadingImage() async {
-    if (getStateCall()) {
-      disableTap();
-      return;
-    }
     SipCubit.instance.isOpenInFile = true;
     List<XFile>? dataImage = await ImagePicker.platform.getMultiImage(
       maxHeight: 800,
@@ -1552,10 +1548,6 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
   // print("this is data of image list" + dataImage.toString());
 
   Future getImageFromCamera() async {
-    if (getStateCall()) {
-      disableTap();
-      return;
-    }
     try {
       SipCubit.instance.isOpenInFile = true;
       var image = await ImagePicker().pickImage(source: ImageSource.camera);
@@ -1567,10 +1559,6 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
   }
 
   Future getFile() async {
-    if (getStateCall()) {
-      disableTap();
-      return;
-    }
     SipCubit.instance.isOpenInFile = true;
     FilePickerResult? rs =
         await FilePicker.platform.pickFiles(allowMultiple: true, type: FileType.custom, allowedExtensions: ['docx', 'pdf', 'xlsx', 'pptx', 'ppt']);
@@ -1590,6 +1578,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
     focusNode.removeListener(() {});
     super.dispose();
     _cubit.closeSocket();
+    _cubit.disposeState();
     controller.clearFocus();
     // CallingPageState.isOpenTicket = false;
     TicketDetailCubit.isClick2Call = false;
@@ -2027,9 +2016,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
               ),
               onPressed: (context) {
                 Navigator.of(context).pop();
-                _cubit.click2Call(phone).then((data) {
-                  validateAndCall(phone, fullname).then((value) {});
-                });
+                _cubit.click2Call(phone).then((data) => validateAndCall(phone, fullname));
               }),
         ],
         cancelAction: CancelAction(

@@ -4,6 +4,7 @@ import 'package:bloc/bloc.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:midesk/bloc/call/state.dart';
 import 'package:midesk/bloc/chat_bloc/page/chat_page_cubit.dart';
 import 'package:midesk/bloc/home/home_cubit.dart';
 import 'package:midesk/bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
@@ -112,6 +113,7 @@ class SipCubit extends Cubit<SipState> implements MiFoneHelperListener {
       });
     }
     if (state.state == CallStateEnum.ENDED) {
+      String dataId = SocketChat.idTicketCall;
       var context = locator<NavigationService>().navigatorKey.currentContext!;
       var cubit = BlocProvider.of<HomeCubit>(context);
       // final seemoreRepo = SeemoreRepository();
@@ -161,7 +163,11 @@ class SipCubit extends Cubit<SipState> implements MiFoneHelperListener {
       //   var context = locator<NavigationService>().navigatorKey.currentContext!;
       //   var cubit = BlocProvider.of<HomeCubit>(context);
       //
-      if (CallingPageState.isOpenTicket && lengthPhone > 4 && !TicketDetailCubit.isClick2Call) {
+
+      if (TicketDetailCubit.isClick2Call) {
+        TicketDetailCubit.isClick2Call = false;
+      }
+      if (CallingPageState.isOpenTicket && lengthPhone > 4 && !TicketDetailCubit.isClick2Call && dataId.isNotEmpty) {
         log('openning ${CallingPageState.isOpenTicket}');
         cubit.showDragCall('hidden');
         CallingPage.isOpening = false;

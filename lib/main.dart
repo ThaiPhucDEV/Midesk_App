@@ -413,15 +413,14 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver implements Ob
   void initState() {
     _firebase.init();
     super.initState();
+    SipCubit.initial();
     CallCubit.observers.add(this);
     PreferenceUtils.setBool('stateInternet', false);
     listenConnect();
     WidgetsBinding.instance.addObserver(this);
     // authenBloc = context.read<AuthenticationBloc>();
     // authenBloc.add(AuthenticationInited());
-    WidgetsBinding.instance.addPostFrameCallback((timeStamp) {
-      SipCubit.instance.helper.addMiFoneHelperListener(this);
-    });
+    SipCubit.instance.helper.addMiFoneHelperListener(this);
   }
 
   void listenConnect() async {
@@ -499,6 +498,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver implements Ob
           BlocProvider<TicketNewCubit>(create: (context) => TicketNewCubit(ticketRepo: ticketRepo, socket: socketChat), child: const HomeScreen()),
           BlocProvider<OrderCubit>(create: (context) => OrderCubit(), child: ScreenOrder(scrollController: scrollController)),
           BlocProvider<CallCubit>(create: (context) => context.read<CallCubit>()..init(), child: const MyApp()),
+          BlocProvider<SipCubit>(create: (context) => SipCubit.instance, child: const MyApp()),
         ],
         child: ScreenUtilInit(
           designSize: const Size(360, 690),
@@ -527,9 +527,9 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver implements Ob
                 (state.message == 'show') ? showGlobalOverlay(context, timerDuration) : _removeOverlay(); // if (state.message == 'hidden')
               },
               builder: (context, state) {
-                print('state builder ${state.status}');
+                // print('state builder ${state.status}');
                 bool keyButton = PreferenceUtils.getBool('addButtonCall') ?? false;
-                log('keyButton main:: $keyButton');
+                // log('keyButton main:: $keyButton');
                 BlocProvider.of<HomeCubit>(context).updateStateButton(keyButton);
                 return BlocBuilder<AuthenticationBloc, AuthenticationState>(builder: (context, state) {
                   switch (state.page) {
@@ -556,8 +556,8 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver implements Ob
       setState(() {
         timerDuration = '00:00';
         countTime = 0;
+        _timer?.cancel();
       });
-      _timer?.cancel();
       print('stop:: $stop $timerDuration countTime:: $countTime');
       return;
     }

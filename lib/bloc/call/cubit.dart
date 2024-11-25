@@ -355,6 +355,7 @@ class CallCubit extends Cubit<AppCallState> implements MiFoneHelperListener {
       String durationString = '${(m < 10) ? '0$m' : m}:${(s < 10) ? '0$s' : s}';
       notifyTimer(durationString);
       if (!_timer!.isActive) return;
+      if (isDisposed) return;
       emit(TimerSate(durationString));
     });
   }

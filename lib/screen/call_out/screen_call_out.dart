@@ -7,6 +7,7 @@ import '../../bloc/sip/cubit.dart';
 import '../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import '../../lang/l10n/language_constant.dart';
 import '../../model/home/contacts/contacts.dart';
+import '../../service/libs/src_action_sheets/bottom_sheet_alert.dart';
 import '../../utils/accessories/style/HexColor.dart';
 import '../../utils/components/snackCustom.dart';
 import '../../utils/show_hide_info.dart';
@@ -141,7 +142,18 @@ class _ScreenCallOutState extends State<ScreenCallOut> {
                     number: '',
                     letters: 'call',
                     icon: Icons.call,
-                    onPressed: (p0) {
+                    onPressed: (p0) async {
+                      // var data = await TicketsCubit.getContactByPhone(_textController.text);
+                      // if (data['data']['data'].isNotEmpty) {
+                      //   showModalBottomSheet(
+                      //     context: context,
+                      //     builder: (context) {
+                      //       return ListTile(
+                      //         title: Text(data['data']['data'][0]['fullname']),
+                      //       );
+                      //     },
+                      //   );
+                      // }
                       //Handle call action
                       if (ShowHideInfo.isValidLengthPhone(_textController.text)) {
                         String name = _textController.text;

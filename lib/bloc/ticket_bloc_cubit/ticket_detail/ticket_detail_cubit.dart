@@ -47,8 +47,16 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
 
   TicketDetailCubit(this.ticketRepo, this.seemoreRepo, this.socketChat) : super(TicketDetailState()) {
     print('init initSocketChat Detail Cubit');
+    if (_isDisposed) return;
     initSocketChat();
   }
+  bool _isDisposed = false;
+
+  //this function will close emit state
+  disposeState() {
+    _isDisposed = false;
+  }
+
 //init service socket
   initSocketChat() {
     socketChat.connect();

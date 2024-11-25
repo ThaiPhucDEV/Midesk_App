@@ -1,4 +1,5 @@
 {
+    "listContactSamplePhone":"The contact list has duplicate phone numbers",
     "endCalltoSwitch":"Please end the call to perform this operation",
     "alertsmallthanfile":"Please choose files smaller than 5MB",
     "addButtonCall":"Add button call",

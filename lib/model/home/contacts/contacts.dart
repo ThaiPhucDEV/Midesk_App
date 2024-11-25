@@ -130,6 +130,6 @@ class DataContacts {
 
   @override
   String toString() {
-    return 'DataContacts{id: $id, groupid: $groupid, contactId: $contactId, honor: $honor, firstname: $firstname, lastname: $lastname, fullname: $fullname, avatar: $avatar, phone: $phone, email: $email, address: $address, datecreate: $datecreate, dateupdate: $dateupdate}';
+    return 'DataContacts fullname: $fullname ';
   }
 }

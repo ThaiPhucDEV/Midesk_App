@@ -21,6 +21,7 @@ class ContactsState extends Equatable {
   String email;
   String message;
   List<DataContacts> contacts;
+  List<DataContacts> listIdMerge;
   Contact contact;
   Contact contactOriginal;
   List<Group> group;
@@ -68,6 +69,7 @@ class ContactsState extends Equatable {
       this.branch = const BranchSMS.empty(),
       this.listFieldOA = const [],
       this.datas = const [],
+      this.listIdMerge = const [],
       this.branchSMS = const [],
       this.dropdownvalue = '',
       this.templateId = '',
@@ -109,6 +111,7 @@ class ContactsState extends Equatable {
       List<BranchSMS>? branchSMS,
       List<GetCustomer>? initCompany,
       List<DataContacts>? contacts,
+      List<DataContacts>? listIdMerge,
       List<FieldData>? fileds,
       bool? canLoadmore,
       bool? isSend,
@@ -131,6 +134,7 @@ class ContactsState extends Equatable {
     return ContactsState(
       contactOriginal: contactOriginal ?? this.contactOriginal,
       status: status ?? this.status,
+      listIdMerge: listIdMerge ?? this.listIdMerge,
       updateTime: updateTime ?? this.updateTime,
       listFieldOA: listFieldOA ?? this.listFieldOA,
       branchSMS: branchSMS ?? this.branchSMS,
@@ -174,6 +178,7 @@ class ContactsState extends Equatable {
   @override
   List<Object?> get props => [
         contactOriginal,
+        listIdMerge,
         status,
         initCompany,
         activities,

@@ -14,6 +14,7 @@ import '../../../../utils/components/widgets/widget_emptydata.dart';
 import '../../../call_out/screen_call_out.dart';
 import '../../../chat/call/callscreen.dart';
 import '../../home_screen.dart';
+import '../contact/Contact_screen.dart';
 import 'export/export_ticket_screen.dart';
 import 'package:midesk/utils/accessories/size/scale_size.dart' as sc;
 import 'package:flutter/material.dart';
@@ -917,9 +918,7 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                                 if (!isAlert) {
                                                   snackBarMerge(context);
                                                 }
-                                                setState(() {
-                                                  isAlert = true;
-                                                });
+                                                setState(() => isAlert = true);
                                               }
                                               setState(() {
                                                 selectedItem[index] = !isSelectedData!;

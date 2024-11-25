@@ -264,10 +264,11 @@ class HomeScreenState extends State<HomeScreen> implements WidgetsBindingObserve
       } else if (state == AppLifecycleState.resumed) {
         if (SipCubit.instance.isOpenInFile) {
           SipCubit.instance.isOpenInFile = false;
+          return;
         }
         if (!SipCubit.instance.helper.registered) CallService.registerSip();
       } else if (state == AppLifecycleState.inactive) {
-        if (SipCubit.instance.helper.registered || SipCubit.instance.helper.connecting) {
+        if ((SipCubit.instance.helper.registered || SipCubit.instance.helper.connecting) && !SipCubit.instance.isOpenInFile) {
           SipCubit.instance.unregister();
         }
       }
@@ -275,11 +276,13 @@ class HomeScreenState extends State<HomeScreen> implements WidgetsBindingObserve
       if (state == AppLifecycleState.resumed) {
         if (SipCubit.instance.isOpenInFile) {
           SipCubit.instance.isOpenInFile = false;
+          return;
         }
         if (!SipCubit.instance.helper.registered) CallService.registerSip();
       } else if (state == AppLifecycleState.inactive) {
         if (SipCubit.instance.helper.registered || SipCubit.instance.helper.connecting) {
           SipCubit.instance.unregister();
+          return;
         }
       } else if (state == AppLifecycleState.hidden && !SipCubit.instance.isOpenInFile) {
         await AppMethodChannel.instance.invokeMethod(MethodKey.closeApp);
@@ -302,11 +305,10 @@ class HomeScreenState extends State<HomeScreen> implements WidgetsBindingObserve
   }
 
   void init() async {
+    SipCubit.instance.initCubit();
     if (Platform.isAndroid && PreferenceUtils.getBool(PrefKey.isAllowLaunchApp) == null) {
       checkOverlayPermission();
     }
-    SipCubit.initial();
-    SipCubit.instance.initCubit();
     bool isIncomingFromPusher = await checkIncomingFlag();
     if (isIncomingFromPusher) {
       bool isLaunchedApp = false;
@@ -491,25 +493,22 @@ class HomeScreenState extends State<HomeScreen> implements WidgetsBindingObserve
               },
             ),
           ),
-          body: BlocProvider(
-            create: (context) => SipCubit.instance,
-            child: BlocListener<SipCubit, SipState>(
-              listener: (context, state) async {
-                if (state is SipIncomingCallState) {
-                  print("SipInCommingCall state in HomeScreen");
-                  var itemCall = state.call;
-                  Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                          builder: (context) => CallingPage(
-                              isCallOut: false,
-                              currCall: itemCall,
-                              extension: itemCall.remote_identity!,
-                              displayName: itemCall.remote_identity!))).whenComplete(() => CallingPageState.callCubit.disposeWave());
-                }
-              },
-              child: _buildBody(),
-            ),
+          body: BlocListener<SipCubit, SipState>(
+            listener: (context, state) async {
+              if (state is SipIncomingCallState) {
+                print("SipInCommingCall state in HomeScreen");
+                var itemCall = state.call;
+                Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                        builder: (context) => CallingPage(
+                            isCallOut: false,
+                            currCall: itemCall,
+                            extension: itemCall.remote_identity!,
+                            displayName: itemCall.remote_identity!))).whenComplete(() => CallingPageState.callCubit.disposeWave());
+              }
+            },
+            child: _buildBody(),
           ),
         ),
       );
