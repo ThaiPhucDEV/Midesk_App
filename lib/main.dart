@@ -505,7 +505,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver implements Ob
           minTextAdapt: true,
           splitScreenMode: true,
           child: MaterialApp(
-            navigatorObservers: [routeObserver, ScreenTrackingObserver()],
+            navigatorObservers: [routeObserver],
             onGenerateRoute: AppRoute().generateRoute,
             debugShowCheckedModeBanner: false,
             navigatorKey: locator<NavigationService>().navigatorKey,

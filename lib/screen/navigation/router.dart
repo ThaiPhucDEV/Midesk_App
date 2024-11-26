@@ -234,32 +234,3 @@ class RoutePaths {
   static const String screen_call_activity = '/callscreen';
   static const String screen_callingPage = '/callingPage';
 }
-
-class ScreenTrackingObserver extends NavigatorObserver {
-  // Lưu trữ danh sách tên màn hình trong stack
-  List<String> routeNames = [];
-//final observer = Navigator.of(context).widget.navigatorObservers[0] as ScreenTrackingObserver;
-  @override
-  void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) {
-    super.didPush(route, previousRoute);
-    // Thêm tên màn hình vào danh sách
-    routeNames.add(route.settings.name ?? 'Unknown');
-    print("Pushed route: ${route.settings.name}");
-    log("routeNames:: $routeNames");
-  }
-
-  @override
-  void didPop(Route<dynamic> route, Route<dynamic>? previousRoute) {
-    super.didPop(route, previousRoute);
-    // Loại bỏ màn hình khỏi danh sách khi pop
-    routeNames.remove(route.settings.name);
-    print("Popped route: ${route.settings.name}");
-    log("routeNames:: $routeNames");
-  }
-
-  // Kiểm tra xem route có trong stack hay không
-  bool isRouteInStack(String routeName) {
-    log("routeNames:: $routeNames");
-    return routeNames.contains(routeName);
-  }
-}

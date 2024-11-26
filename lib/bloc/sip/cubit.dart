@@ -70,6 +70,12 @@ class SipCubit extends Cubit<SipState> implements MiFoneHelperListener {
   }
 
   static CallStateEnum currentCallState = CallStateEnum.NONE;
+  static bool getStateCall() {
+    var dd = currentCallState == CallStateEnum.CONFIRMED || currentCallState == CallStateEnum.STREAM;
+    print('currentCallState for Ticket Detail :: $dd');
+    return dd;
+  }
+
   static int lengthPhone = 0;
   Debouncer timer = Debouncer();
   @override
