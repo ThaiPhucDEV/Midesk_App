@@ -32,11 +32,11 @@ class CallCubit extends Cubit<AppCallState> implements MiFoneHelperListener {
   }
   static List<ObserveTimer> observers = [];
   Call? currCall;
-  String remoteTarget;
-  bool isCallOut;
-  bool isLaunchedApp;
+  late String remoteTarget;
+  late bool isCallOut;
+  late bool isLaunchedApp;
   final assetsAudioPlayer = AudioPlayer();
-  bool isFromPusher;
+  late bool isFromPusher;
   int countTime = 0;
   bool isHold = false;
   bool isMute = false;
@@ -67,6 +67,11 @@ class CallCubit extends Cubit<AppCallState> implements MiFoneHelperListener {
       bool isIncomingFlag = await AppMethodChannel.instance.invokeMethod('check_flag_incoming');
       return isIncomingFlag;
     }
+  }
+
+  // refer call
+  referCall(String target) {
+    currCall?.refer(target);
   }
 
   Future<void> init() async {
@@ -297,10 +302,10 @@ class CallCubit extends Cubit<AppCallState> implements MiFoneHelperListener {
         SipCubit.instance.helper.removeMiFoneHelperListener(this);
       }
     } else if (state.state == CallStateEnum.ACCEPTED) {
+      startTimer();
       emit(TimerSate("Connecting..."));
       emit(AppCallingState(AppCallingStateEnum.answer));
       assetsAudioPlayer.stop();
-      startTimer();
     } else if (state.state == CallStateEnum.STREAM) {
       Future.delayed(const Duration(milliseconds: 500), () async {
         final mediaConstraints = <String, dynamic>{'audio': true};
@@ -355,7 +360,8 @@ class CallCubit extends Cubit<AppCallState> implements MiFoneHelperListener {
       String durationString = '${(m < 10) ? '0$m' : m}:${(s < 10) ? '0$s' : s}';
       notifyTimer(durationString);
       if (!_timer!.isActive) return;
-      if (isDisposed) return;
+      // if (isDisposed) return;
+      print("EMIT TIMER: $durationString");
       emit(TimerSate(durationString));
     });
   }

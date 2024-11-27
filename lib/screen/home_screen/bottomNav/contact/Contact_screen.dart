@@ -310,27 +310,24 @@ class _ContactScreenState extends State<ContactScreen> {
                                 const Text("Gộp liên hệ"),
                                 const SizedBox(height: 15.0),
                                 TextFormField(
-                                  onChanged: (data) {
-                                    setState(() {});
-                                  },
+                                  onChanged: (data) {},
                                   controller: _controllerSearchMerge,
                                   decoration: InputDecoration(
                                       isDense: true,
                                       suffixIcon: _controllerSearchMerge.text.isNotEmpty
                                           ? IconButton(
                                               onPressed: () {
-                                                _controllerSearchMerge.clear();
+                                                setState(() => _controllerSearchMerge.text = '');
                                                 _cubit.resetMerge();
                                               },
-                                              icon: const Icon(Icons.highlight_remove_rounded),
-                                            )
+                                              icon: const Icon(Icons.highlight_remove_rounded))
                                           : null,
                                       prefixIcon: IconButton(
                                           splashRadius: 20,
                                           onPressed: () {
                                             if (_controllerSearchMerge.text.isNotEmpty) {
                                               _cubit.searchMerge(_controllerSearchMerge.text);
-                                            } else {}
+                                            }
                                           },
                                           icon: const Icon(Icons.search)),
                                       hintText: translation(context).search,
@@ -352,7 +349,8 @@ class _ContactScreenState extends State<ContactScreen> {
                                                 selectedItem[item] = selectedItem[item] ?? false;
                                                 return ClipRect(
                                                     child: Slidable(
-                                                        endActionPane: ActionPane(motion: const ScrollMotion(), extentRatio: 0.4, children: [
+                                                        enabled: _controllerSearchMerge.text.isEmpty,
+                                                        endActionPane: ActionPane(motion: const ScrollMotion(), extentRatio: 0.3, children: [
                                                           SlidableAction(
                                                               onPressed: (context) async {
                                                                 var dd = _cubit.removeMerge(index, isSelectContact ?? const DataContacts.empty());
@@ -360,7 +358,7 @@ class _ContactScreenState extends State<ContactScreen> {
                                                                   setState(() => isSelectContact = null);
                                                                 }
                                                                 for (int it = 0; it < state.contacts.length; it++) {
-                                                                  if (state.contacts[it] == index) {
+                                                                  if (state.contacts[it].fullname == index.fullname) {
                                                                     setState(() => selectedItem[it] = false);
                                                                   }
                                                                 }
@@ -375,14 +373,11 @@ class _ContactScreenState extends State<ContactScreen> {
                                                             onTap: _controllerSearchMerge.text.isNotEmpty
                                                                 ? () {
                                                                     for (int it = 0; it < state.contacts.length; it++) {
-                                                                      if (state.contacts[it] == index) {
+                                                                      if (state.contacts[it].fullname == index.fullname) {
                                                                         setState(() => selectedItem[it] = !selectedItem[it]!);
                                                                       }
                                                                     }
-                                                                    _cubit.addMerge(index);
-                                                                    // selectedItem[index] = !selectedItem[item]!;
-                                                                    // _cubit.getListId(index);
-                                                                    // isSelectContact = state.listIdMerge[item];
+                                                                    _cubit.addItemMerge(index);
                                                                   }
                                                                 : () {
                                                                     print("abc");
@@ -407,7 +402,16 @@ class _ContactScreenState extends State<ContactScreen> {
                                                                   ])),
                                                                   Checkbox(
                                                                       value: isSelectContact == index,
-                                                                      onChanged: (data) => setState(() => isSelectContact = index))
+                                                                      onChanged: (data) {
+                                                                        setState(() => isSelectContact = index);
+
+                                                                        for (int it = 0; it < state.contacts.length; it++) {
+                                                                          if (state.contacts[it].fullname == index.fullname) {
+                                                                            setState(() => selectedItem[it] = !selectedItem[it]!);
+                                                                          }
+                                                                        }
+                                                                        _cubit.addItemMerge(index);
+                                                                      })
                                                                 ])))));
                                               })))),
                               AnimatedOpacity(
@@ -437,6 +441,7 @@ class _ContactScreenState extends State<ContactScreen> {
             onRefresh: () async {
               _cubit.fetchContacts(refresh: true);
               setState(() {
+                isSelectItem = false;
                 selectedItem = {};
               });
             },
@@ -453,6 +458,7 @@ class _ContactScreenState extends State<ContactScreen> {
                               selectedItem[index] = selectedItem[index] ?? false;
 
                               bool? isSelected = selectedItem[index];
+                              // selectedItem[index] = !isSelected!;
                               if (index == state.contacts.length) {
                                 if (state.canLoadmore) {
                                   return const Padding(
@@ -468,7 +474,13 @@ class _ContactScreenState extends State<ContactScreen> {
                               }
                               return InkWell(
                                   onLongPress: () {
+                                    //reset list contact
+                                    _cubit.clearContactsMerge();
+
                                     setState(() {
+                                      selectedItem = {};
+                                      isSelectItem = false;
+
                                       selectedItem[index] = !isSelected!;
                                       isSelectItem = selectedItem.containsValue(true);
                                     });

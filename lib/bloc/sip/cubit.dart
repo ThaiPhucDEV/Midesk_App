@@ -4,6 +4,7 @@ import 'package:bloc/bloc.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:midesk/bloc/call/cubit.dart';
 import 'package:midesk/bloc/call/state.dart';
 import 'package:midesk/bloc/chat_bloc/page/chat_page_cubit.dart';
 import 'package:midesk/bloc/home/home_cubit.dart';
@@ -106,7 +107,6 @@ class SipCubit extends Cubit<SipState> implements MiFoneHelperListener {
           Navigator.pop(context);
           Future.delayed(const Duration(seconds: 1), () {
             Navigator.push(context, MaterialPageRoute(builder: (context) {
-              // && !TicketDetailCubit.isClick2Call
               var openScreen = BlocProvider<TicketDetailCubit>(
                   create: (context) => TicketDetailCubit(ticketRepo, seemoreRepo, socketChat), child: DetailTicketScreen(id: int.parse(dataId)));
 
@@ -114,6 +114,7 @@ class SipCubit extends Cubit<SipState> implements MiFoneHelperListener {
             }));
             if (CallingPageState.isOpenTicket && lengthPhone > 4) cubit.showDragCall('show');
           });
+          CallingPageState.callCubit.disposeWave();
           // if (CallingPageState.isOpenTicket && lengthPhone > 4 && !TicketDetailCubit.isClick2Call) cubit.showDragCall('show')
         }
       });
@@ -122,54 +123,6 @@ class SipCubit extends Cubit<SipState> implements MiFoneHelperListener {
       String dataId = SocketChat.idTicketCall;
       var context = locator<NavigationService>().navigatorKey.currentContext!;
       var cubit = BlocProvider.of<HomeCubit>(context);
-      // final seemoreRepo = SeemoreRepository();
-      // final ticketRepo = TicketRepository();
-      // final socketChat = SocketChat();
-      //
-      // String dataId = SocketChat.idTicketCall;
-      // String dataIdAgent = SocketChat.idAgentCall;
-      // String idAgentFromCall = "${locator.get<UserLocator>().getId()}";
-      //
-      // print("print idAgentFromCall $idAgentFromCall ::: $dataIdAgent");
-      //
-      // if (dataId.isNotEmpty && dataIdAgent == idAgentFromCall) {
-      //   print("print idAgentFromCall2 $idAgentFromCall ::: $dataIdAgent");
-      //   Navigator.push(context, MaterialPageRoute(builder: (context) {
-      //     SocketChat.idAgentCall = '';
-      //     SocketChat.idTicketCall = '';
-      //     return BlocProvider<TicketDetailCubit>(
-      //       create: (context) => TicketDetailCubit(ticketRepo, seemoreRepo, socketChat),
-      //       child: DetailTicketScreen(id: int.parse(dataId)),
-      //     );
-      //   })).whenComplete(() {
-      //     Navigator.pop(context);
-      //   });
-      // } else {
-      //   Navigator.pop(context);
-      // }
-      // else
-      // else {
-      // if (TicketDetailCubit.isClick2Call) Navigator.pop(context);
-//      SocketChat.idTicketCall = '';
-
-      // if (CallingPageState.isOpenTicket && SipCubit.lengthPhone >= 4) {
-      //   cubit.showDragCall('hidden');
-      //   CallingPage.isOpening = false;
-      //   return;
-      // }
-
-      // // if (CallingPageState.isOpenTicket) {
-      // //   log('openning ${CallingPageState.isOpenTicket}');
-      // //   CallingPage.isOpening = false;
-      // // }
-      // CallingPageState.callCubit.disposeWave();
-      // isNewScreen = true;
-      //   SocketChat.idTicketCall = '';
-      //   print('id when end call ${SocketChat.idTicketCall}');
-      //   var context = locator<NavigationService>().navigatorKey.currentContext!;
-      //   var cubit = BlocProvider.of<HomeCubit>(context);
-      //
-
       if (TicketDetailCubit.isClick2Call) {
         TicketDetailCubit.isClick2Call = false;
       }

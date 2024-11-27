@@ -26,6 +26,7 @@ class CallService {
     helper.call(phone, voiceonly: voiceOnly, mediaStream: localStream);
   }
 
+  static Future<void> referCall({String? transferTarget, required MiFoneHelper helper}) async {}
   static Future<void> handleAcceptCall({
     required Call call,
     bool isEnableSpeaker = false,

@@ -65,10 +65,11 @@ class CallingPageState extends State<CallingPage> with TickerProviderStateMixin,
   List<AnimationComponent> components = [];
   String nameContact = '';
   bool isEqualName = false;
-
   int indexComp = 0;
   static late Timer timer;
   late double maxSizeAni;
+  List<DataContacts> listContact = [];
+
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     // TODO: implement didChangeAppLifecycleState
@@ -77,25 +78,23 @@ class CallingPageState extends State<CallingPage> with TickerProviderStateMixin,
     }
   }
 
-  List<DataContacts> listContact = [];
   void initForDisplayName(String name) async {
-    var value = await TicketsCubit.getContactByPhone(widget.extension); //'0362690451'
-    if (value != null || (value['data']['data'] as List).isNotEmpty) {
-      var data = (value['data']['data'] as List).map((e) => DataContacts.fromJson(e)).toList();
-      setState(() => nameContact = data.isEmpty ? name : data.first.fullname);
-      print('name:: $name .. ext ? ${widget.extension}');
-      if (nameContact.trim().contains(widget.extension.trim())) {
-        isEqualName = true;
-        print('equal name ${widget.extension}');
+    try {
+      var value = await TicketsCubit.getContactByPhone(widget.extension); //'0362690451'
+      if (value != null || (value['data']['data'] as List).isNotEmpty) {
+        var data = (value['data']['data'] as List).map((e) => DataContacts.fromJson(e)).toList();
+        setState(() => nameContact = data.isEmpty ? name : data.first.fullname);
+        if (nameContact.trim().contains(widget.extension.trim())) {
+          isEqualName = true;
+        }
+        if (data.length >= 2) listContact = data;
+      } else {
+        setState(() => {nameContact = widget.displayName, listContact = []});
       }
-      (data.length < 2) ? listContact = [] : listContact = data;
-    } else {
-      setState(() {
-        nameContact = widget.displayName;
-        listContact = [];
-      });
+      MyApp.displayNameDrag = nameContact;
+    } catch (e) {
+      setState(() => {nameContact = widget.displayName, listContact = []});
     }
-    MyApp.displayNameDrag = nameContact;
   }
 
   @override
@@ -264,7 +263,7 @@ class CallingPageState extends State<CallingPage> with TickerProviderStateMixin,
                               }
                             }
                             return Container(
-                              margin: const EdgeInsets.only(top: (78)),
+                              margin: const EdgeInsets.only(top: (48)),
                               child: SizedBox(
                                 width: maxSizeAni,
                                 height: maxSizeAni,
@@ -287,7 +286,7 @@ class CallingPageState extends State<CallingPage> with TickerProviderStateMixin,
                             );
                           } else {
                             return Container(
-                              margin: const EdgeInsets.only(top: (78)),
+                              margin: const EdgeInsets.only(top: (48)),
                               child: SizedBox(
                                 width: maxSizeAni,
                                 height: maxSizeAni,
@@ -479,7 +478,9 @@ class CallingPageState extends State<CallingPage> with TickerProviderStateMixin,
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       GestureDetector(
-                        onTap: () {},
+                        onTap: () {
+                          callCubit.referCall('8174');
+                        },
                         child: buildButtonAction(context, Icons.phone_forwarded, "Transfer", false),
                       ),
                       const Spacer(),

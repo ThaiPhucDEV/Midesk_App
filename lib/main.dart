@@ -497,7 +497,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver implements Ob
           BlocProvider<ChartCubit>(create: (context) => ChartCubit(SettingRepo())),
           BlocProvider<TicketNewCubit>(create: (context) => TicketNewCubit(ticketRepo: ticketRepo, socket: socketChat), child: const HomeScreen()),
           BlocProvider<OrderCubit>(create: (context) => OrderCubit(), child: ScreenOrder(scrollController: scrollController)),
-          BlocProvider<CallCubit>(create: (context) => context.read<CallCubit>()..init(), child: const MyApp()),
+          // BlocProvider<CallCubit>(create: (context) => context.read<CallCubit>()..init(), child: const MyApp()),
           BlocProvider<SipCubit>(create: (context) => SipCubit.instance, child: const MyApp()),
         ],
         child: ScreenUtilInit(
