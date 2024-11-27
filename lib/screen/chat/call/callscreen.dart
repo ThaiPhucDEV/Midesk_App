@@ -104,14 +104,14 @@ class CallingPageState extends State<CallingPage> with TickerProviderStateMixin,
     initForDisplayName(widget.extension);
     CallingPage.isOpening = true;
     WidgetsBinding.instance.addObserver(this);
-    callCubit = CallCubit(
-      isLaunchedApp: widget.isLaunchedApp,
-      isFromPusher: widget.isFromPusher,
-      remoteTarget: widget.extension,
-      isCallOut: widget.isCallOut,
-      currCall: widget.currCall,
-    );
+    callCubit = context.read<CallCubit>();
     callCubit.disposeWave(data: false);
+    callCubit.init(
+        remoteTarget: widget.extension,
+        isFromPusher: widget.isFromPusher,
+        isCallOut: widget.isCallOut,
+        isLaunchedApp: widget.isLaunchedApp,
+        currCall: widget.currCall);
   }
 
   @override
@@ -150,249 +150,248 @@ class CallingPageState extends State<CallingPage> with TickerProviderStateMixin,
     }
     double screenHeight = MediaQuery.of(context).size.height;
     double screenWidth = MediaQuery.of(context).size.width;
-    return BlocProvider(
-      create: (context) => callCubit..init(),
-      child: BlocListener<CallCubit, AppCallState>(
-        listenWhen: (prev, curr) {
-          return curr is AppCallingState;
-        },
-        listener: (context, state) {
-          if (state is AppCallingState) {
-            print('callscreen state ${state.callingState}  idticketCall :: ${SocketChat.idTicketCall}');
-            if (state.callingState == AppCallingStateEnum.end || state.callingState == AppCallingStateEnum.answer) {
-              try {
-                for (var e in components) {
-                  e.controller.clearListeners();
-                  e.controller.dispose();
-                }
-              } catch (e) {}
-              if (state.callingState == AppCallingStateEnum.end) {
-                // SocketChat.idTicketCall = '';
-                // if (!SipCubit.isNewTicket) {
-                //   return;
-                // }
-                // log('CallingPageState.isOpenTicket ${CallingPageState.isOpenTicket} ==>idticketCall :: ${SocketChat.idTicketCall}');
-                // log('lengthphone2  :: ${SipCubit.lengthPhone}');
-                //
-                // // if (CallingPageState.isOpenTicket && SipCubit.lengthPhone > 4 && !TicketDetailCubit.isClick2Call) return;
-                // Navigator.pop(context);
+    return BlocListener<CallCubit, AppCallState>(
+      listenWhen: (prev, curr) {
+        return curr is AppCallingState;
+      },
+      listener: (context, state) {
+        if (state is AppCallingState) {
+          print('callscreen state ${state.callingState}  idticketCall :: ${SocketChat.idTicketCall}');
+          if (state.callingState == AppCallingStateEnum.end || state.callingState == AppCallingStateEnum.answer) {
+            try {
+              for (var e in components) {
+                e.controller.clearListeners();
+                e.controller.dispose();
               }
-            }
-            if (state.callingState == AppCallingStateEnum.failed) {
-              Navigator.pop(context);
+            } catch (e) {}
+            if (state.callingState == AppCallingStateEnum.end) {
+              // SocketChat.idTicketCall = '';
+              // if (!SipCubit.isNewTicket) {
+              //   return;
+              // }
+              // log('CallingPageState.isOpenTicket ${CallingPageState.isOpenTicket} ==>idticketCall :: ${SocketChat.idTicketCall}');
+              // log('lengthphone2  :: ${SipCubit.lengthPhone}');
+              //
+              // // if (CallingPageState.isOpenTicket && SipCubit.lengthPhone > 4 && !TicketDetailCubit.isClick2Call) return;
+              // Navigator.pop(context);
             }
           }
-        },
-        child: Scaffold(
-          backgroundColor: kPrimaryColor,
-          body: PopScope(
-            canPop: false,
-            child: Stack(
-              children: [
-                Container(
-                  width: screenWidth,
-                  height: screenHeight,
-                  decoration: const BoxDecoration(
-                      gradient: LinearGradient(
-                    begin: Alignment.topRight,
-                    end: Alignment.bottomLeft,
-                    colors: [kThemeColor, kMainColor],
-                  )),
-                ),
-                Padding(
-                  padding: const EdgeInsets.all(12),
-                  child: Stack(
-                    alignment: Alignment.topCenter,
-                    children: [
-                      BlocBuilder<CallCubit, AppCallState>(
-                        builder: (context, state) {
-                          if (state is BuildWaveState) {
-                            return Container(
-                              margin: const EdgeInsets.only(top: (10)),
-                              child: SizedBox(
-                                width: maxSizeAni,
-                                height: maxSizeAni,
-                                child: Stack(
-                                  alignment: Alignment.center,
-                                  children: [
-                                    FadeTransition(
-                                      opacity: components[0].opacity,
-                                      child: Container(
-                                        height: components[0].sizeAnimation.value,
-                                        width: components[0].sizeAnimation.value,
-                                        decoration: BoxDecoration(color: components[0].colorAnimation.value, shape: BoxShape.circle),
-                                      ),
+          if (state.callingState == AppCallingStateEnum.failed) {
+            Navigator.pop(context);
+          }
+        }
+      },
+      child: Scaffold(
+        backgroundColor: kPrimaryColor,
+        body: PopScope(
+          canPop: false,
+          child: Stack(
+            children: [
+              Container(
+                width: screenWidth,
+                height: screenHeight,
+                decoration: const BoxDecoration(
+                    gradient: LinearGradient(
+                  begin: Alignment.topRight,
+                  end: Alignment.bottomLeft,
+                  colors: [kThemeColor, kMainColor],
+                )),
+              ),
+              Padding(
+                padding: const EdgeInsets.all(12),
+                child: Stack(
+                  alignment: Alignment.topCenter,
+                  children: [
+                    BlocBuilder<CallCubit, AppCallState>(
+                      builder: (context, state) {
+                        if (state is BuildWaveState) {
+                          return Container(
+                            margin: const EdgeInsets.only(top: (10)),
+                            child: SizedBox(
+                              width: maxSizeAni,
+                              height: maxSizeAni,
+                              child: Stack(
+                                alignment: Alignment.center,
+                                children: [
+                                  FadeTransition(
+                                    opacity: components[0].opacity,
+                                    child: Container(
+                                      height: components[0].sizeAnimation.value,
+                                      width: components[0].sizeAnimation.value,
+                                      decoration: BoxDecoration(color: components[0].colorAnimation.value, shape: BoxShape.circle),
                                     ),
-                                    FadeTransition(
-                                      opacity: components[1].opacity,
-                                      child: Container(
-                                        height: components[1].sizeAnimation.value,
-                                        width: components[1].sizeAnimation.value,
-                                        decoration: BoxDecoration(color: components[1].colorAnimation.value, shape: BoxShape.circle),
-                                      ),
+                                  ),
+                                  FadeTransition(
+                                    opacity: components[1].opacity,
+                                    child: Container(
+                                      height: components[1].sizeAnimation.value,
+                                      width: components[1].sizeAnimation.value,
+                                      decoration: BoxDecoration(color: components[1].colorAnimation.value, shape: BoxShape.circle),
                                     ),
-                                    FadeTransition(
-                                      opacity: components[2].opacity,
-                                      child: Container(
-                                        height: components[2].sizeAnimation.value,
-                                        width: components[2].sizeAnimation.value,
-                                        decoration: BoxDecoration(color: components[2].colorAnimation.value, shape: BoxShape.circle),
-                                      ),
+                                  ),
+                                  FadeTransition(
+                                    opacity: components[2].opacity,
+                                    child: Container(
+                                      height: components[2].sizeAnimation.value,
+                                      width: components[2].sizeAnimation.value,
+                                      decoration: BoxDecoration(color: components[2].colorAnimation.value, shape: BoxShape.circle),
                                     ),
-                                    Container(
-                                      width: (150),
-                                      height: (150),
-                                      decoration: const BoxDecoration(
-                                        color: Colors.white,
-                                        borderRadius: BorderRadius.all(Radius.circular(300)),
-                                      ),
-                                      child: const Icon(
-                                        Icons.person,
-                                        size: (80),
-                                        color: Color.fromARGB(255, 196, 196, 196),
-                                      ),
+                                  ),
+                                  Container(
+                                    width: (150),
+                                    height: (150),
+                                    decoration: const BoxDecoration(
+                                      color: Colors.white,
+                                      borderRadius: BorderRadius.all(Radius.circular(300)),
                                     ),
-                                  ],
-                                ),
+                                    child: const Icon(
+                                      Icons.person,
+                                      size: (80),
+                                      color: Color.fromARGB(255, 196, 196, 196),
+                                    ),
+                                  ),
+                                ],
                               ),
-                            );
-                          } else if (state is AppCallingState) {
-                            if (state.callingState == AppCallingStateEnum.answer) {
-                              for (var e in components) {
-                                e.controller.clearListeners();
-                              }
+                            ),
+                          );
+                        } else if (state is AppCallingState) {
+                          if (state.callingState == AppCallingStateEnum.answer) {
+                            for (var e in components) {
+                              e.controller.clearListeners();
                             }
-                            return Container(
-                              margin: const EdgeInsets.only(top: (48)),
-                              child: SizedBox(
-                                width: maxSizeAni,
-                                height: maxSizeAni,
-                                child: Stack(
-                                  alignment: Alignment.center,
-                                  children: [
-                                    Container(
-                                      width: (150),
-                                      height: (150),
-                                      decoration: const BoxDecoration(color: Colors.white, borderRadius: BorderRadius.all(Radius.circular(100))),
-                                      child: const Icon(
-                                        Icons.person,
-                                        size: (80),
-                                        color: Color.fromARGB(255, 196, 196, 196),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            );
-                          } else {
-                            return Container(
-                              margin: const EdgeInsets.only(top: (48)),
-                              child: SizedBox(
-                                width: maxSizeAni,
-                                height: maxSizeAni,
-                                child: Stack(
-                                  alignment: Alignment.center,
-                                  children: [
-                                    Container(
-                                      width: (150),
-                                      height: (150),
-                                      decoration: const BoxDecoration(color: Colors.white, borderRadius: BorderRadius.all(Radius.circular(100))),
-                                      child: const Icon(
-                                        Icons.person,
-                                        size: (80),
-                                        color: Color.fromARGB(255, 196, 196, 196),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            );
                           }
-                        },
-                      ),
-                      Column(
-                        mainAxisSize: MainAxisSize.max,
-                        children: [
-                          const SizedBox(height: 258),
-                          Text(isEqualName == false ? nameContact : '',
-                              style: const TextStyle(color: Colors.white, fontSize: (24), fontWeight: FontWeight.bold)),
-                          Text(widget.extension, style: const TextStyle(color: Colors.white, fontSize: (18), fontWeight: FontWeight.bold)),
-                          const SizedBox(height: 12),
-                          BlocBuilder<CallCubit, AppCallState>(
-                            buildWhen: (prev, curr) {
-                              return curr is TimerSate;
-                            },
-                            builder: (context, state) {
-                              if (state is TimerSate) {
-                                return buildDuration(context, state.durationString);
-                              }
-                              return buildDuration(
-                                context,
-                                (widget.isCallOut) ? "Calling" : "Incoming call",
-                              );
-                            },
-                          ),
-                          Column(children: [
-                            if (listContact.isNotEmpty)
-                              Padding(
-                                  padding: const EdgeInsets.symmetric(vertical: 10),
-                                  child: Text(translation(context).listContactSamplePhone, style: const TextStyle(color: Colors.white))),
-                            (listContact.isNotEmpty)
-                                ? Container(
-                                    constraints: const BoxConstraints(maxHeight: 110, minHeight: 100, maxWidth: 260, minWidth: 260),
-                                    decoration: BoxDecoration(color: Colors.grey.withOpacity(0.8), borderRadius: BorderRadius.circular(14)),
-                                    padding: const EdgeInsets.all(10),
-                                    alignment: Alignment.topCenter,
-                                    child: ListView(padding: EdgeInsets.zero, children: [
-                                      for (var item in listContact)
-                                        buildItem(
-                                            name: item.fullname,
-                                            email: item.email,
-                                            date: DateCommon.convertTimeToDMY(item.datecreate),
-                                            phone: item.phone)
-                                    ]))
-                                : const SizedBox(height: 110)
-                          ]),
-                          BlocBuilder<CallCubit, AppCallState>(
-                            buildWhen: (prev, curr) {
-                              return curr is AppCallingState;
-                            },
-                            builder: (context, state) {
-                              if (state is AppCallingState) {
-                                return Padding(
-                                    padding: const EdgeInsets.symmetric(horizontal: (30), vertical: 24),
-                                    child: buildOptionAction(context, state.callingState));
-                              } else {
-                                return Padding(
-                                    padding: const EdgeInsets.symmetric(horizontal: (30), vertical: 10),
-                                    child: buildOptionAction(
-                                      context,
-                                      (widget.isCallOut) ? AppCallingStateEnum.callOut : AppCallingStateEnum.incoming,
-                                    ));
-                              }
-                            },
-                          ),
-                          const Spacer(),
-                          BlocBuilder<CallCubit, AppCallState>(
-                            buildWhen: (prev, curr) {
-                              return curr is AppCallingState || curr is DisableHangupButton;
-                            },
-                            builder: (context, state) {
-                              if (state is AppCallingState) {
-                                return buildAnswerDecline(context, state.callingState);
-                              } else {
-                                return buildAnswerDecline(context, widget.isCallOut ? AppCallingStateEnum.callOut : AppCallingStateEnum.incoming);
-                              }
-                            },
-                          ),
-                          const SizedBox(height: 36),
-                        ],
-                      )
-                    ],
-                  ),
+                          return Container(
+                            margin: const EdgeInsets.only(top: (48)),
+                            child: SizedBox(
+                              width: maxSizeAni,
+                              height: maxSizeAni,
+                              child: Stack(
+                                alignment: Alignment.center,
+                                children: [
+                                  Container(
+                                    width: (150),
+                                    height: (150),
+                                    decoration: const BoxDecoration(color: Colors.white, borderRadius: BorderRadius.all(Radius.circular(100))),
+                                    child: const Icon(
+                                      Icons.person,
+                                      size: (80),
+                                      color: Color.fromARGB(255, 196, 196, 196),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          );
+                        } else {
+                          return Container(
+                            margin: const EdgeInsets.only(top: (48)),
+                            child: SizedBox(
+                              width: maxSizeAni,
+                              height: maxSizeAni,
+                              child: Stack(
+                                alignment: Alignment.center,
+                                children: [
+                                  Container(
+                                    width: (150),
+                                    height: (150),
+                                    decoration: const BoxDecoration(color: Colors.white, borderRadius: BorderRadius.all(Radius.circular(100))),
+                                    child: const Icon(
+                                      Icons.person,
+                                      size: (80),
+                                      color: Color.fromARGB(255, 196, 196, 196),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          );
+                        }
+                      },
+                    ),
+                    Column(
+                      mainAxisSize: MainAxisSize.max,
+                      children: [
+                        const SizedBox(height: 258),
+                        Text(isEqualName == false ? nameContact : '',
+                            style: const TextStyle(color: Colors.white, fontSize: (24), fontWeight: FontWeight.bold)),
+                        Text(widget.extension, style: const TextStyle(color: Colors.white, fontSize: (18), fontWeight: FontWeight.bold)),
+                        const SizedBox(height: 12),
+                        BlocBuilder<CallCubit, AppCallState>(
+                          buildWhen: (prev, curr) {
+                            return curr is TimerSate;
+                          },
+                          builder: (context, state) {
+                            if (state is TimerSate) {
+                              return buildDuration(context, state.durationString);
+                            }
+                            return buildDuration(
+                              context,
+                              (widget.isCallOut) ? "Calling" : "Incoming call",
+                            );
+                          },
+                        ),
+                        Column(children: [
+                          if (listContact.isNotEmpty)
+                            Padding(
+                                padding: const EdgeInsets.symmetric(vertical: 10),
+                                child: Text(translation(context).listContactSamplePhone, style: const TextStyle(color: Colors.white))),
+                          (listContact.isNotEmpty)
+                              ? Container(
+                                  constraints: const BoxConstraints(maxHeight: 110, minHeight: 100, maxWidth: 260, minWidth: 260),
+                                  decoration: BoxDecoration(color: Colors.grey.withOpacity(0.8), borderRadius: BorderRadius.circular(14)),
+                                  padding: const EdgeInsets.all(10),
+                                  alignment: Alignment.topCenter,
+                                  child: ListView(padding: EdgeInsets.zero, children: [
+                                    for (var item in listContact)
+                                      buildItem(
+                                          name: item.fullname,
+                                          email: item.email,
+                                          date: DateCommon.convertTimeToDMY(item.datecreate),
+                                          phone: item.phone)
+                                  ]))
+                              : const SizedBox(height: 110)
+                        ]),
+                        BlocBuilder<CallCubit, AppCallState>(
+                          buildWhen: (prev, curr) {
+                            return curr is AppCallingState;
+                          },
+                          builder: (context, state) {
+                            if (state is AppCallingState) {
+                              return Padding(
+                                  padding: const EdgeInsets.symmetric(horizontal: (30), vertical: 24),
+                                  child: buildOptionAction(context, state.callingState));
+                            } else {
+                              return Padding(
+                                  padding: const EdgeInsets.symmetric(horizontal: (30), vertical: 10),
+                                  child: buildOptionAction(
+                                    context,
+                                    (widget.isCallOut) ? AppCallingStateEnum.callOut : AppCallingStateEnum.incoming,
+                                  ));
+                            }
+                          },
+                        ),
+                        const Spacer(),
+                        BlocBuilder<CallCubit, AppCallState>(
+                          buildWhen: (prev, curr) {
+                            return curr is AppCallingState || curr is DisableHangupButton;
+                          },
+                          builder: (context, state) {
+                            if (state is AppCallingState) {
+                              print("AppCallingState");
+                              return buildAnswerDecline(context, state.callingState);
+                            } else {
+                              print("hong biet");
+                              return buildAnswerDecline(context, widget.isCallOut ? AppCallingStateEnum.callOut : AppCallingStateEnum.incoming);
+                            }
+                          },
+                        ),
+                        const SizedBox(height: 36),
+                      ],
+                    )
+                  ],
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),

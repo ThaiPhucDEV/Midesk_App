@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/widgets.dart';
 import 'package:is_lock_screen/is_lock_screen.dart';
+import 'package:midesk/bloc/call/state.dart';
 import 'package:midesk/bloc/home/home_cubit.dart';
 import 'package:midesk/bloc/home/home_state.dart';
 import 'dart:developer';
@@ -414,7 +415,8 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver implements Ob
     _firebase.init();
     super.initState();
     SipCubit.initial();
-    CallCubit.observers.add(this);
+    callCubit = locator.get<CallCubit>();
+    // CallCubit.observers.add(this);
     PreferenceUtils.setBool('stateInternet', false);
     listenConnect();
     WidgetsBinding.instance.addObserver(this);
@@ -446,6 +448,8 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver implements Ob
     timer?.cancel();
     timer = Timer(Duration(milliseconds: waitForMs), function);
   }
+
+  late CallCubit callCubit;
 
   _showAlertNetwork() async {
     print('có internet main');
@@ -497,7 +501,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver implements Ob
           BlocProvider<ChartCubit>(create: (context) => ChartCubit(SettingRepo())),
           BlocProvider<TicketNewCubit>(create: (context) => TicketNewCubit(ticketRepo: ticketRepo, socket: socketChat), child: const HomeScreen()),
           BlocProvider<OrderCubit>(create: (context) => OrderCubit(), child: ScreenOrder(scrollController: scrollController)),
-          // BlocProvider<CallCubit>(create: (context) => context.read<CallCubit>()..init(), child: const MyApp()),
+          BlocProvider<CallCubit>(create: (context) => callCubit),
           BlocProvider<SipCubit>(create: (context) => SipCubit.instance, child: const MyApp()),
         ],
         child: ScreenUtilInit(

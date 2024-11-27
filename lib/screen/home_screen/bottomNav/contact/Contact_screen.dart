@@ -131,10 +131,13 @@ class _ContactScreenState extends State<ContactScreen> {
                 IconButton(
                     icon: const Icon(Icons.more_vert),
                     onPressed: () {
-                      if (state.listIdMerge.length < 2) {
+                      if (state.contactsMerge.length < 2) {
                         MySnackBar.showSnackBar(context, title: 'Vui lòng chọn ít nhất hai liên hệ.', color: kredAccent);
                       } else {
-                        dialogMergeContact(context).whenComplete(() => setState(() => isSelectContact = null));
+                        dialogMergeContact(context).whenComplete(() => setState(() {
+                              isSelectContact = null;
+                              _controllerSearchMerge.clear();
+                            }));
                       }
                     }).animate().fadeIn(duration: 500.ms).then(),
             ]),
@@ -287,152 +290,156 @@ class _ContactScreenState extends State<ContactScreen> {
   Future<dynamic> dialogMergeContact(BuildContext context) {
     return showDialog(
         context: context,
-        builder: (context) => Center(child: BlocBuilder<ContactsCubit, ContactsState>(
-              builder: (context, state) {
-                return StatefulBuilder(
-                    builder: (context, setState) => AlertDialog(
-                            actions: [
-                              TextButton(
-                                child: Text(translation(context).merge),
-                                onPressed: () {},
-                              ),
-                              TextButton(
-                                child: Text(translation(context).cancel),
-                                onPressed: () {
-                                  MyNavigator.pop(context);
-                                },
-                              ),
-                            ],
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
-                            title: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                const Text("Gộp liên hệ"),
-                                const SizedBox(height: 15.0),
-                                TextFormField(
-                                  onChanged: (data) {},
-                                  controller: _controllerSearchMerge,
-                                  decoration: InputDecoration(
-                                      isDense: true,
-                                      suffixIcon: _controllerSearchMerge.text.isNotEmpty
-                                          ? IconButton(
-                                              onPressed: () {
-                                                setState(() => _controllerSearchMerge.text = '');
-                                                _cubit.resetMerge();
-                                              },
-                                              icon: const Icon(Icons.highlight_remove_rounded))
-                                          : null,
-                                      prefixIcon: IconButton(
-                                          splashRadius: 20,
-                                          onPressed: () {
-                                            if (_controllerSearchMerge.text.isNotEmpty) {
-                                              _cubit.searchMerge(_controllerSearchMerge.text);
-                                            }
-                                          },
-                                          icon: const Icon(Icons.search)),
-                                      hintText: translation(context).search,
-                                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(15), borderSide: const BorderSide(width: 0.5))),
-                                )
+        builder: (context) => BlocProvider.value(
+              value: _cubit,
+              child: Center(child: BlocBuilder<ContactsCubit, ContactsState>(
+                builder: (context, state) {
+                  return StatefulBuilder(
+                      builder: (context, setState) => AlertDialog(
+                              actions: [
+                                TextButton(
+                                  child: Text(translation(context).merge),
+                                  onPressed: () {},
+                                ),
+                                TextButton(
+                                  child: Text(translation(context).cancel),
+                                  onPressed: () {
+                                    MyNavigator.pop(context);
+                                  },
+                                ),
                               ],
-                            ),
-                            content: Column(mainAxisSize: MainAxisSize.min, children: [
-                              Flexible(
-                                  child: SizedBox(
-                                      height: 250,
-                                      width: 300,
-                                      child: Scrollbar(
-                                          thumbVisibility: true,
-                                          child: ListView.builder(
-                                              itemCount: state.listIdMerge.length,
-                                              itemBuilder: (context, item) {
-                                                var index = state.listIdMerge[item];
-                                                selectedItem[item] = selectedItem[item] ?? false;
-                                                return ClipRect(
-                                                    child: Slidable(
-                                                        enabled: _controllerSearchMerge.text.isEmpty,
-                                                        endActionPane: ActionPane(motion: const ScrollMotion(), extentRatio: 0.3, children: [
-                                                          SlidableAction(
-                                                              onPressed: (context) async {
-                                                                var dd = _cubit.removeMerge(index, isSelectContact ?? const DataContacts.empty());
-                                                                if (dd) {
-                                                                  setState(() => isSelectContact = null);
-                                                                }
-                                                                for (int it = 0; it < state.contacts.length; it++) {
-                                                                  if (state.contacts[it].fullname == index.fullname) {
-                                                                    setState(() => selectedItem[it] = false);
-                                                                  }
-                                                                }
-                                                              },
-                                                              backgroundColor: Colors.redAccent,
-                                                              foregroundColor: Colors.white,
-                                                              borderRadius: BorderRadius.circular(14.0),
-                                                              icon: Icons.highlight_remove_rounded,
-                                                              label: translation(context).delete)
-                                                        ]),
-                                                        child: InkWell(
-                                                            onTap: _controllerSearchMerge.text.isNotEmpty
-                                                                ? () {
-                                                                    for (int it = 0; it < state.contacts.length; it++) {
-                                                                      if (state.contacts[it].fullname == index.fullname) {
-                                                                        setState(() => selectedItem[it] = !selectedItem[it]!);
-                                                                      }
-                                                                    }
-                                                                    _cubit.addItemMerge(index);
-                                                                  }
-                                                                : () {
-                                                                    print("abc");
-                                                                  },
-                                                            child: Padding(
-                                                                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 10),
-                                                                child: Row(children: [
-                                                                  CircleAvatar(child: ClipOval(child: Image.asset('assets/images/userunknow.png'))),
-                                                                  const SizedBox(width: 10),
-                                                                  Expanded(
-                                                                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                                                                    if (index.fullname.isNotEmpty)
-                                                                      Text(index.fullname,
-                                                                          style: Theme.of(context)
-                                                                              .textTheme
-                                                                              .titleMedium
-                                                                              ?.copyWith(fontWeight: FontWeight.w500)),
-                                                                    if (index.email.isNotEmpty)
-                                                                      Text(index.email, style: Theme.of(context).textTheme.bodyMedium),
-                                                                    if (index.phone.isNotEmpty)
-                                                                      Text(index.phone, style: Theme.of(context).textTheme.bodyMedium)
-                                                                  ])),
-                                                                  Checkbox(
-                                                                      value: isSelectContact == index,
-                                                                      onChanged: (data) {
-                                                                        setState(() => isSelectContact = index);
-
-                                                                        for (int it = 0; it < state.contacts.length; it++) {
-                                                                          if (state.contacts[it].fullname == index.fullname) {
-                                                                            setState(() => selectedItem[it] = !selectedItem[it]!);
-                                                                          }
-                                                                        }
-                                                                        _cubit.addItemMerge(index);
-                                                                      })
-                                                                ])))));
-                                              })))),
-                              AnimatedOpacity(
-                                duration: const Duration(milliseconds: 400),
-                                opacity: isSelectContact == null ? 1.0 : 0.0,
-                                child: const Align(
-                                    alignment: Alignment.centerLeft,
-                                    child: Text("*Vui lòng chọn liên hệ chính", style: TextStyle(fontSize: 12, color: Colors.red))),
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
+                              title: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  const Text("Gộp liên hệ"),
+                                  const SizedBox(height: 15.0),
+                                  TextFormField(
+                                    onChanged: (data) {},
+                                    controller: _controllerSearchMerge,
+                                    decoration: InputDecoration(
+                                        isDense: true,
+                                        suffixIcon: _controllerSearchMerge.text.isNotEmpty
+                                            ? IconButton(
+                                                onPressed: () {
+                                                  setState(() => _controllerSearchMerge.text = '');
+                                                  _cubit.resetMerge();
+                                                },
+                                                icon: const Icon(Icons.highlight_remove_rounded))
+                                            : null,
+                                        prefixIcon: IconButton(
+                                            splashRadius: 20,
+                                            onPressed: () {
+                                              if (_controllerSearchMerge.text.isNotEmpty) {
+                                                _cubit.searchMerge(_controllerSearchMerge.text);
+                                              }
+                                            },
+                                            icon: const Icon(Icons.search)),
+                                        hintText: translation(context).search,
+                                        border:
+                                            OutlineInputBorder(borderRadius: BorderRadius.circular(15), borderSide: const BorderSide(width: 0.5))),
+                                  )
+                                ],
                               ),
-                              AnimatedOpacity(
+                              content: Column(mainAxisSize: MainAxisSize.min, children: [
+                                Flexible(
+                                    child: SizedBox(
+                                        height: 250,
+                                        width: 300,
+                                        child: Scrollbar(
+                                            thumbVisibility: true,
+                                            child: ListView.builder(
+                                                itemCount: _controllerSearchMerge.text.isNotEmpty
+                                                    ? state.listSearchMerge.length
+                                                    : state.contactsMerge.length,
+                                                itemBuilder: (context, item) {
+                                                  var index = _controllerSearchMerge.text.isNotEmpty
+                                                      ? state.listSearchMerge[item]
+                                                      : state.contactsMerge[item];
+                                                  if (_controllerSearchMerge.text.isEmpty) {
+                                                    selectedItem[state.contactsMerge[item]] = selectedItem[state.contactsMerge[item]] ?? false;
+                                                  }
+                                                  return ClipRect(
+                                                      child: Slidable(
+                                                          enabled: _controllerSearchMerge.text.isEmpty,
+                                                          endActionPane: ActionPane(motion: const ScrollMotion(), extentRatio: 0.3, children: [
+                                                            SlidableAction(
+                                                                onPressed: (context) async {
+                                                                  var dd = _cubit.removeMerge(index, isSelectContact ?? const DataContacts.empty());
+                                                                  if (dd) setState(() => isSelectContact = null);
+                                                                  handleAddItemMerge(state, index, setState);
+                                                                },
+                                                                backgroundColor: Colors.redAccent,
+                                                                foregroundColor: Colors.white,
+                                                                borderRadius: BorderRadius.circular(14.0),
+                                                                icon: Icons.highlight_remove_rounded,
+                                                                label: translation(context).delete)
+                                                          ]),
+                                                          child: InkWell(
+                                                              onTap: _controllerSearchMerge.text.isNotEmpty
+                                                                  ? () {
+                                                                      handleAddItemMerge(state, index, setState);
+                                                                      _cubit.addItemMerge(index);
+                                                                    }
+                                                                  : () {
+                                                                      print("abc");
+                                                                    },
+                                                              child: Padding(
+                                                                  padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 10),
+                                                                  child: Row(children: [
+                                                                    CircleAvatar(child: ClipOval(child: Image.asset('assets/images/userunknow.png'))),
+                                                                    const SizedBox(width: 10),
+                                                                    Expanded(
+                                                                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                                                                      if (index.fullname.isNotEmpty)
+                                                                        Text(index.fullname,
+                                                                            style: Theme.of(context)
+                                                                                .textTheme
+                                                                                .titleMedium
+                                                                                ?.copyWith(fontWeight: FontWeight.w500)),
+                                                                      if (index.email.isNotEmpty)
+                                                                        Text(index.email, style: Theme.of(context).textTheme.bodyMedium),
+                                                                      if (index.phone.isNotEmpty)
+                                                                        Text(index.phone, style: Theme.of(context).textTheme.bodyMedium)
+                                                                    ])),
+                                                                    Checkbox(
+                                                                        value: isSelectContact == index,
+                                                                        onChanged: (data) {
+                                                                          setState(() => isSelectContact = index);
+
+                                                                          handleAddItemMerge(state, index, setState);
+                                                                          _cubit.addItemMerge(index);
+                                                                        })
+                                                                  ])))));
+                                                })))),
+                                AnimatedOpacity(
                                   duration: const Duration(milliseconds: 400),
-                                  opacity: state.listIdMerge.length < 2 ? 1.0 : 0.0,
+                                  opacity: isSelectContact == null ? 1.0 : 0.0,
                                   child: const Align(
                                       alignment: Alignment.centerLeft,
-                                      child: Text("*Vui lòng chọn ít nhất 2 liên hệ", style: TextStyle(fontSize: 12, color: Colors.red))))
-                            ])));
-              },
-            )));
+                                      child: Text("*Vui lòng chọn liên hệ chính", style: TextStyle(fontSize: 12, color: Colors.red))),
+                                ),
+                                AnimatedOpacity(
+                                    duration: const Duration(milliseconds: 400),
+                                    opacity: state.contactsMerge.length < 2 ? 1.0 : 0.0,
+                                    child: const Align(
+                                        alignment: Alignment.centerLeft,
+                                        child: Text("*Vui lòng chọn ít nhất 2 liên hệ", style: TextStyle(fontSize: 12, color: Colors.red))))
+                              ])));
+                },
+              )),
+            ));
   }
 
-  Map<int, bool> selectedItem = {};
+  void handleAddItemMerge(ContactsState state, DataContacts index, StateSetter setState) {
+    for (int it = 0; it < state.contacts.length; it++) {
+      if (state.contacts[it].fullname == index.fullname) {
+        setState(() => selectedItem[state.contacts[it]] = !selectedItem[state.contacts[it]]!);
+      }
+    }
+  }
+
+  Map<DataContacts, bool> selectedItem = {};
   bool isSelectItem = false;
   Widget itemLoaded() {
     return BlocBuilder<ContactsCubit, ContactsState>(builder: (context, state) {
@@ -454,11 +461,8 @@ class _ContactScreenState extends State<ContactScreen> {
                             controller: widget.scrollController,
                             padding: const EdgeInsets.only(top: 10.0),
                             shrinkWrap: true,
+                            itemCount: state.contacts.length + 1,
                             itemBuilder: (context, index) {
-                              selectedItem[index] = selectedItem[index] ?? false;
-
-                              bool? isSelected = selectedItem[index];
-                              // selectedItem[index] = !isSelected!;
                               if (index == state.contacts.length) {
                                 if (state.canLoadmore) {
                                   return const Padding(
@@ -472,6 +476,8 @@ class _ContactScreenState extends State<ContactScreen> {
                                           Text(translation(context).noContactToLoad, style: const TextStyle(fontSize: 14.0, color: Colors.black54)));
                                 }
                               }
+                              selectedItem[state.contacts[index]] = selectedItem[state.contacts[index]] ?? false;
+                              bool? isSelected = selectedItem[state.contacts[index]];
                               return InkWell(
                                   onLongPress: () {
                                     //reset list contact
@@ -481,19 +487,21 @@ class _ContactScreenState extends State<ContactScreen> {
                                       selectedItem = {};
                                       isSelectItem = false;
 
-                                      selectedItem[index] = !isSelected!;
+                                      selectedItem[state.contacts[index]] = !isSelected!;
+
                                       isSelectItem = selectedItem.containsValue(true);
                                     });
                                     _cubit.getListId(state.contacts[index]);
-                                    print("Longpress :: ${selectedItem[index]}");
+                                    print("Longpress :: ${selectedItem.entries.length}");
                                   },
                                   onTap: () async {
                                     if (isSelectItem) {
                                       setState(() {
-                                        selectedItem[index] = !isSelected!;
+                                        selectedItem[state.contacts[index]] = !isSelected!;
                                         isSelectItem = selectedItem.containsValue(true);
                                         _cubit.getListId(state.contacts[index]);
                                       });
+                                      print("Longpress2 :: ${selectedItem.entries.length}");
                                     } else {
                                       await Navigator.pushNamed(context, RoutePaths.screen_inforContact,
                                               arguments: ArgInforContact(id: state.contacts[index].id, tContact: TypeContact.fromMain))
@@ -514,8 +522,7 @@ class _ContactScreenState extends State<ContactScreen> {
                                       phone: state.contacts[index].phone.isEmpty ? "No phone" : state.contacts[index].phone,
                                       email: state.contacts[index].email.toString(),
                                       date: state.contacts[index].datecreate));
-                            },
-                            itemCount: state.contacts.length + 1),
+                            }),
                       )
                     : Expanded(
                         child: ListView(

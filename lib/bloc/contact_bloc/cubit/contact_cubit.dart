@@ -33,39 +33,32 @@ class ContactsCubit extends Cubit<ContactsState> {
   }
 
   void getListId(DataContacts id) {
-    var listData = state.listIdMerge.toList();
+    var listData = state.contactsMerge.toList();
     if (listData.contains(id)) {
       listData.removeWhere((element) => element == id);
     } else {
       listData.add(id);
     }
-    emit(state.copyWith(listIdMerge: listData));
-    print('list id contact => ${state.listIdMerge}');
+    emit(state.copyWith(contactsMerge: listData));
+    print('list id contact => ${state.contactsMerge}');
   }
 
   void resetMerge() async {
-    // var dd = await contactsRepo.fetchContacts(search: '');
-    // List<DataContacts> data = dd['data']['data'] != null ? (dd['data']['data'] as List).map((e) => DataContacts.fromJson(e)).toList() : [];
-    emit(state.copyWith(listIdMerge: listContactMergeTotal, status: StateContact.success));
+    emit(state.copyWith(contactsMerge: state.contactsMerge, status: StateContact.success));
   }
 
-  List<DataContacts> listContactMergeTotal = [];
-
   void searchMerge(String name) async {
-    listContactMergeTotal = state.listIdMerge.toList();
-    List<DataContacts> listSearchMerge = [];
     await contactsRepo.fetchContacts(search: name).then((value) {
-      listSearchMerge = value['data']['data'] != null ? (value['data']['data'] as List).map((e) => DataContacts.fromJson(e)).toList() : [];
-      emit(state.copyWith(listIdMerge: listSearchMerge, status: StateContact.success));
+      List<DataContacts> data = value['data']['data'] != null ? (value['data']['data'] as List).map((e) => DataContacts.fromJson(e)).toList() : [];
+      emit(state.copyWith(listSearchMerge: data, status: StateContact.success));
     });
   }
 
   bool removeMerge(DataContacts item, DataContacts selected) {
-    var listData = state.listIdMerge.toList();
+    var listData = state.contactsMerge.toList();
     if (listData.any((element) => element == item)) {
-      listData.removeWhere((element) => element == item);
-      emit(state.copyWith(listIdMerge: listData));
-      listContactMergeTotal = listData;
+      listData.remove(item);
+      emit(state.copyWith(contactsMerge: listData, status: StateContact.success, updateTime: '${DateTime.now()}'));
       return (selected == item) ? true : false;
     } else {
       return false;
@@ -73,13 +66,18 @@ class ContactsCubit extends Cubit<ContactsState> {
   }
 
   void addItemMerge(DataContacts data) {
-    var listData = listContactMergeTotal.toList();
-    if (!listData.contains(data)) {
+    var listData = state.contactsMerge.toList();
+    if (!listData.any((e) => e.fullname == data.fullname) ||
+        !listData.any((e) => e.phone == data.phone) ||
+        !listData.any((e) => e.email == data.email)) {
       print('not contain');
       listData.add(data);
       print('dd emr :${listData.length}');
-      listContactMergeTotal = listData;
-      emit(state.copyWith(listIdMerge: listContactMergeTotal, status: StateContact.success));
+      emit(state.copyWith(contactsMerge: listData, status: StateContact.success));
+    } else {
+      listData.remove(data);
+      emit(state.copyWith(contactsMerge: listData, status: StateContact.success, updateTime: '${DateTime.now()}'));
+      print('contain');
     }
   }
 
@@ -456,8 +454,7 @@ class ContactsCubit extends Cubit<ContactsState> {
   }
 
   clearContactsMerge() {
-    listContactMergeTotal = [];
-    emit(state.copyWith(listIdMerge: listContactMergeTotal, status: StateContact.success));
+    emit(state.copyWith(contactsMerge: [], status: StateContact.success));
   }
 
 // enable and disable feature EDIT

@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:midesk/bloc/auth_bloc/auth_bloc.dart';
 import 'package:midesk/bloc/auth_bloc/auth_event.dart';
+import 'package:midesk/bloc/call/cubit.dart';
 import 'package:midesk/model/user/user_locator.dart';
 import 'package:midesk/network/rest_api.dart';
 import 'package:midesk/service/socket/socket_service_chat.dart';
@@ -16,6 +17,7 @@ GetIt locator = GetIt.instance;
 class SingletonService {
   Future<void> setupLocator() async {
     locator.registerLazySingleton(() => NavigationService());
+    locator.registerLazySingleton(() => CallCubit());
     locator.registerLazySingleton(() => SocketChat());
     locator.registerSingleton<Authorize>(Authorize());
     locator.registerSingleton<DioHttpProvider>(DioHttpProvider());

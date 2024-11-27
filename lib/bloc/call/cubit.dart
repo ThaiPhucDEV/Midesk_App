@@ -21,13 +21,7 @@ abstract class ObserveTimer {
 }
 
 class CallCubit extends Cubit<AppCallState> implements MiFoneHelperListener {
-  CallCubit({
-    required this.isFromPusher,
-    required this.isCallOut,
-    required this.remoteTarget,
-    required this.isLaunchedApp,
-    this.currCall,
-  }) : super(AppCallState()) {
+  CallCubit() : super(AppCallState()) {
     SipCubit.instance.helper.addMiFoneHelperListener(this);
   }
   static List<ObserveTimer> observers = [];
@@ -74,7 +68,31 @@ class CallCubit extends Cubit<AppCallState> implements MiFoneHelperListener {
     currCall?.refer(target);
   }
 
-  Future<void> init() async {
+  Future<void> init({
+    required bool isFromPusher,
+    required bool isCallOut,
+    required String remoteTarget,
+    required bool isLaunchedApp,
+    Call? currCall,
+  }) async {
+    this.isFromPusher = isFromPusher;
+    this.isCallOut = isCallOut;
+    this.remoteTarget = remoteTarget;
+    this.isLaunchedApp = isLaunchedApp;
+    this.currCall = currCall;
+    if (!isFromPusher) {
+      emit(AppCallingState(isCallOut ? AppCallingStateEnum.callOut : AppCallingStateEnum.incoming));
+    }
+    countTime = 0;
+    isHold = false;
+    isMute = false;
+    isEnableSpeaker = false;
+    isAnswerCall = false;
+    isDeclineCall = false;
+    isEndCallFromSocket = false;
+    isAnsweredCall = false;
+    _timer = null;
+    isTimeOut = false;
     SocketChat.idTicketCall = '';
     print('init data idTicket ${SocketChat.idTicketCall}');
     assetsAudioPlayer.setReleaseMode(ReleaseMode.loop);
@@ -177,6 +195,7 @@ class CallCubit extends Cubit<AppCallState> implements MiFoneHelperListener {
 
   @override
   Future<void> close() {
+    print("DA DONG CIUBUT");
     SipCubit.instance.helper.removeMiFoneHelperListener(this);
     return super.close();
   }
@@ -299,10 +318,10 @@ class CallCubit extends Cubit<AppCallState> implements MiFoneHelperListener {
       } else {
         emit(AppCallingState(AppCallingStateEnum.end));
         print('END CALL in Cubit');
-        SipCubit.instance.helper.removeMiFoneHelperListener(this);
       }
     } else if (state.state == CallStateEnum.ACCEPTED) {
       startTimer();
+      print("startTimer CALLED");
       emit(TimerSate("Connecting..."));
       emit(AppCallingState(AppCallingStateEnum.answer));
       assetsAudioPlayer.stop();
@@ -354,12 +373,13 @@ class CallCubit extends Cubit<AppCallState> implements MiFoneHelperListener {
 
   void startTimer() {
     _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      print("TIMER TRIGGERED");
       countTime++;
       int m = countTime ~/ 60;
       int s = countTime % 60;
       String durationString = '${(m < 10) ? '0$m' : m}:${(s < 10) ? '0$s' : s}';
       notifyTimer(durationString);
-      if (!_timer!.isActive) return;
+      // if (!_timer!.isActive) return;
       // if (isDisposed) return;
       print("EMIT TIMER: $durationString");
       emit(TimerSate(durationString));
