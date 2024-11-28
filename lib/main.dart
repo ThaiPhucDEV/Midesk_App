@@ -292,7 +292,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver implements Ob
         left: _offset.dx,
         top: _offset.dy,
         child: Draggable(
-          feedback: _buildMovableWidget(),
+          feedback: _buildMovableWidget(context),
           childWhenDragging: Container(),
           onDragEnd: (details) {
             final screenSize = MediaQuery.of(context).size;
@@ -308,7 +308,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver implements Ob
               overlayEntry?.markNeedsBuild();
             });
           },
-          child: _buildMovableWidget(),
+          child: _buildMovableWidget(context),
         ),
       ),
     );
@@ -320,61 +320,89 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver implements Ob
     overlayEntry = null;
   }
 
-  Widget _buildMovableWidget() {
+  Widget _buildMovableWidget(BuildContext context) {
     bool isEnableSpeaker = CallingPageState.callCubit.isEnableSpeaker;
-    return GestureDetector(
-      onTap: () => {},
-      child: DefaultTextStyle(
-        style: const TextStyle(),
-        child: Container(
-          padding: const EdgeInsets.all(12.0),
-          decoration: BoxDecoration(color: Colors.black87, borderRadius: BorderRadius.circular(16.0)),
-          // height: 60.0,
-          child: Row(
-            children: [
-              Container(
-                constraints: const BoxConstraints(maxWidth: 160.0, minWidth: 80.0),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(MyApp.displayNameDrag, style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w600), maxLines: 2),
-                    const SizedBox(height: 5.0),
-                    Text(timerDuration, style: const TextStyle(color: Colors.white, fontSize: 12.0)),
-                  ],
+    return DefaultTextStyle(
+      style: const TextStyle(),
+      child: Container(
+        padding: const EdgeInsets.all(12.0),
+        decoration: BoxDecoration(color: Colors.black87, borderRadius: BorderRadius.circular(16.0)),
+        // height: 60.0,
+        child: Row(
+          children: [
+            Column(
+              mainAxisAlignment: MainAxisAlignment.start,
+              children: [
+                Material(
+                  color: Colors.black12,
+                  child: IconButton(
+                    onPressed: () {
+                      BlocProvider.of<HomeCubit>(context).showDragCall('hidden');
+                      // Navigator.push(
+                      // context,
+                      // MaterialPageRoute(
+                      //     builder: (context) => CallingPage(
+                      //           durationString: timerDuration,
+                      //           backScreen: true,
+                      //           isCallOut: callCubit.isCallOut,
+                      //           extension: callCubit.remoteTarget,
+                      //           displayName: callCubit.remoteTarget,
+                      //           isFromPusher: false,
+                      //           currCall: null,
+                      //         ))).whenComplete(() => BlocProvider.of<HomeCubit>(context).showDragCall('show'));
+                    },
+                    icon: const Icon(
+                      Icons.zoom_out_map,
+                      color: Colors.white,
+                    ),
+                  ),
                 ),
-              ),
-              const SizedBox(width: 5.0),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                const Icon(null),
+              ],
+            ),
+            const SizedBox(width: 4.0),
+            Container(
+              constraints: const BoxConstraints(maxWidth: 160.0, minWidth: 80.0),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Container(
-                      margin: const EdgeInsets.only(right: 8.0),
-                      height: 45,
-                      width: 45,
-                      child: Card(
-                          color: Colors.redAccent,
-                          shape: const CircleBorder(),
-                          child: IconButton(
-                              splashRadius: 20,
-                              iconSize: 16.0,
-                              onPressed: () => CallingPageState.callCubit.cancelCall(),
-                              icon: const Icon(Icons.call, color: Colors.white)))),
-                  SizedBox(
-                      height: 45,
-                      width: 45,
-                      child: Card(
-                          color: isEnableSpeaker ? Colors.green : Colors.grey,
-                          shape: const CircleBorder(),
-                          child: IconButton(
-                              splashRadius: 20,
-                              iconSize: 16.0,
-                              onPressed: () => CallingPageState.callCubit.toggleSpeaker(),
-                              icon: Icon(isEnableSpeaker ? Icons.volume_up : Icons.volume_down, color: Colors.white)))),
+                  Text(MyApp.displayNameDrag, style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w600), maxLines: 2),
+                  const SizedBox(height: 5.0),
+                  Text(timerDuration, style: const TextStyle(color: Colors.white, fontSize: 12.0)),
                 ],
-              )
-            ],
-          ),
+              ),
+            ),
+            const SizedBox(width: 5.0),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              children: [
+                Container(
+                    margin: const EdgeInsets.only(right: 8.0),
+                    height: 45,
+                    width: 45,
+                    child: Card(
+                        color: Colors.redAccent,
+                        shape: const CircleBorder(),
+                        child: IconButton(
+                            splashRadius: 20,
+                            iconSize: 16.0,
+                            onPressed: () => CallingPageState.callCubit.cancelCall(),
+                            icon: const Icon(Icons.call, color: Colors.white)))),
+                SizedBox(
+                    height: 45,
+                    width: 45,
+                    child: Card(
+                        color: isEnableSpeaker ? Colors.green : Colors.grey,
+                        shape: const CircleBorder(),
+                        child: IconButton(
+                            splashRadius: 20,
+                            iconSize: 16.0,
+                            onPressed: () => CallingPageState.callCubit.toggleSpeaker(),
+                            icon: Icon(isEnableSpeaker ? Icons.volume_up : Icons.volume_down, color: Colors.white)))),
+              ],
+            )
+          ],
         ),
       ),
     );

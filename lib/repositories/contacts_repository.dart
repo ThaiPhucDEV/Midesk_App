@@ -437,4 +437,12 @@ class ContactsRepo {
       return Future.error(e);
     }
   }
+
+  Future handleMergeContact({String mainID = '', List<String> subID = const []}) async {
+    try {
+      return await api.handleMergeContact(mainID: mainID, subID: subID);
+    } on AppException catch (e) {
+      return Future.error(e);
+    }
+  }
 }

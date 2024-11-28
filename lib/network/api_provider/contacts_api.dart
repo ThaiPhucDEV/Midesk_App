@@ -375,4 +375,17 @@ class ContactAPI {
       return Future.error(e);
     }
   }
+
+  Future handleMergeContact({String mainID = '', List<String> subID = const []}) async {
+    try {
+      subID.remove(mainID);
+      String result = subID.join(",");
+      var rs = await _apiDioHttpProvider.dioPostRequest('v2/contact/megerContact', params: {'mainID': mainID, 'subID': result});
+      print('Ket qua sau khi merge :${rs}');
+      return rs;
+    } catch (e) {
+      print("handleMergeContact RESPONSE $e");
+      return Future.error(e);
+    }
+  }
 }

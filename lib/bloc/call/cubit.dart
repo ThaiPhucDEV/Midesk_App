@@ -31,6 +31,7 @@ class CallCubit extends Cubit<AppCallState> implements MiFoneHelperListener {
   late bool isLaunchedApp;
   final assetsAudioPlayer = AudioPlayer();
   late bool isFromPusher;
+  static bool isReferCall = false;
   int countTime = 0;
   bool isHold = false;
   bool isMute = false;
@@ -64,7 +65,8 @@ class CallCubit extends Cubit<AppCallState> implements MiFoneHelperListener {
   }
 
   // refer call
-  referCall(String target) {
+  void referCall(String target) {
+    isReferCall = true;
     currCall?.refer(target);
   }
 
@@ -72,7 +74,9 @@ class CallCubit extends Cubit<AppCallState> implements MiFoneHelperListener {
     required bool isFromPusher,
     required bool isCallOut,
     required String remoteTarget,
+    String durationString = '',
     required bool isLaunchedApp,
+    bool backScreen = false,
     Call? currCall,
   }) async {
     this.isFromPusher = isFromPusher;
@@ -80,6 +84,11 @@ class CallCubit extends Cubit<AppCallState> implements MiFoneHelperListener {
     this.remoteTarget = remoteTarget;
     this.isLaunchedApp = isLaunchedApp;
     this.currCall = currCall;
+    if (backScreen) {
+      // emit(TimerSate(durationString));
+      emit(AppCallingState(AppCallingStateEnum.answer));
+      return;
+    }
     if (!isFromPusher) {
       emit(AppCallingState(isCallOut ? AppCallingStateEnum.callOut : AppCallingStateEnum.incoming));
     }
@@ -94,6 +103,7 @@ class CallCubit extends Cubit<AppCallState> implements MiFoneHelperListener {
     _timer = null;
     isTimeOut = false;
     SocketChat.idTicketCall = '';
+    isReferCall = false;
     print('init data idTicket ${SocketChat.idTicketCall}');
     assetsAudioPlayer.setReleaseMode(ReleaseMode.loop);
     if (isCallOut && !isFromPusher) {
@@ -312,6 +322,7 @@ class CallCubit extends Cubit<AppCallState> implements MiFoneHelperListener {
           await AppMethodChannel.instance.invokeMethod(MethodKey.missedCall);
         }
         SipCubit.instance.helper.unregister(true);
+        print("START UNREG");
       }
       if (state.state == CallStateEnum.FAILED) {
         emit(AppCallingState(AppCallingStateEnum.failed));
@@ -353,7 +364,7 @@ class CallCubit extends Cubit<AppCallState> implements MiFoneHelperListener {
     // TODO: implement registrationStateChanged
     if (state.state == RegistrationStateEnum.UNREGISTERED) {
       await disableFlagIncoming();
-      CallService.closeApp();
+      if (isFromPusher) CallService.closeApp();
     }
   }
 
@@ -373,7 +384,6 @@ class CallCubit extends Cubit<AppCallState> implements MiFoneHelperListener {
 
   void startTimer() {
     _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
-      print("TIMER TRIGGERED");
       countTime++;
       int m = countTime ~/ 60;
       int s = countTime % 60;

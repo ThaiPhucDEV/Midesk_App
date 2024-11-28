@@ -66,7 +66,7 @@ class AppRoute {
             ArgDetailTicket arg = settings.arguments as ArgDetailTicket;
             return BlocProvider(
               create: (context) => TicketDetailCubit(ticketRepo, seemoreRepo, socketChat),
-              child: DetailTicketScreen(id: arg.id
+              child: ScreenTicketDetail(id: arg.id
                   //  indexx: arg.index,
                   ),
             );

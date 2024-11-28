@@ -96,9 +96,9 @@ class SipCubit extends Cubit<SipState> implements MiFoneHelperListener {
       CallingPageState.isOpenTicket = true;
 
       Future.delayed(const Duration(milliseconds: 800), () {
-        // String dataId = '11292';
-        String dataId = SocketChat.idTicketCall;
-        log('idTicketcall in cubit $dataId ${TicketDetailCubit.isClick2Call}');
+        String dataId = '11292';
+        // String dataId = SocketChat.idTicketCall;
+        // log('idTicketcall in cubit $dataId ${TicketDetailCubit.isClick2Call}');
         if (dataId.isNotEmpty) {
           log('idTicketcall isNotEmpty $dataId');
           final seemoreRepo = SeemoreRepository();
@@ -108,11 +108,11 @@ class SipCubit extends Cubit<SipState> implements MiFoneHelperListener {
           Future.delayed(const Duration(seconds: 1), () {
             Navigator.push(context, MaterialPageRoute(builder: (context) {
               var openScreen = BlocProvider<TicketDetailCubit>(
-                  create: (context) => TicketDetailCubit(ticketRepo, seemoreRepo, socketChat), child: DetailTicketScreen(id: int.parse(dataId)));
+                  create: (context) => TicketDetailCubit(ticketRepo, seemoreRepo, socketChat), child: ScreenTicketDetail(id: int.parse(dataId)));
 
               return openScreen;
             }));
-            if (CallingPageState.isOpenTicket && lengthPhone > 4) cubit.showDragCall('show');
+            if (CallingPageState.isOpenTicket && lengthPhone >= 4) cubit.showDragCall('show');
           });
           CallingPageState.callCubit.disposeWave();
           // if (CallingPageState.isOpenTicket && lengthPhone > 4 && !TicketDetailCubit.isClick2Call) cubit.showDragCall('show')
@@ -126,7 +126,7 @@ class SipCubit extends Cubit<SipState> implements MiFoneHelperListener {
       if (TicketDetailCubit.isClick2Call) {
         TicketDetailCubit.isClick2Call = false;
       }
-      if (CallingPageState.isOpenTicket && lengthPhone > 4 && !TicketDetailCubit.isClick2Call && dataId.isNotEmpty) {
+      if (CallingPageState.isOpenTicket && lengthPhone >= 4 && !TicketDetailCubit.isClick2Call && dataId.isNotEmpty && !CallCubit.isReferCall) {
         log('openning ${CallingPageState.isOpenTicket}');
         cubit.showDragCall('hidden');
         CallingPage.isOpening = false;

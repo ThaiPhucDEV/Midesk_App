@@ -290,6 +290,7 @@ class _ContactScreenState extends State<ContactScreen> {
   Future<dynamic> dialogMergeContact(BuildContext context) {
     return showDialog(
         context: context,
+        useRootNavigator: false, //Dialog
         builder: (context) => BlocProvider.value(
               value: _cubit,
               child: Center(child: BlocBuilder<ContactsCubit, ContactsState>(
@@ -299,7 +300,40 @@ class _ContactScreenState extends State<ContactScreen> {
                               actions: [
                                 TextButton(
                                   child: Text(translation(context).merge),
-                                  onPressed: () {},
+                                  onPressed: () {
+                                    if (state.contactsMerge.length < 2 || isSelectContact == null) return;
+                                    showDialog(
+                                      context: context,
+                                      builder: (context) => Container(
+                                        margin: const EdgeInsets.all(14.0),
+                                        child: AlertDialog(
+                                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                                            title: const Text('Gộp liên hệ'),
+                                            content: const Text('Bạn có muốn gộp liên hệ đã chọn không?'),
+                                            actions: [
+                                              TextButton(
+                                                  onPressed: () {
+                                                    if (isSelectContact != null) {
+                                                      List<String> idList = [];
+                                                      for (var item in state.contactsMerge) {
+                                                        idList.add("${item.id}");
+                                                      }
+                                                      _cubit.mergeContact(mainID: "${isSelectContact!.id}", subID: idList).then((value) {
+                                                        _cubit.fetchContacts();
+                                                        Navigator.pop(context);
+                                                      });
+                                                    }
+                                                  },
+                                                  child: const Text("OK")),
+                                              TextButton(
+                                                  onPressed: () {
+                                                    Navigator.pop(context);
+                                                  },
+                                                  child: const Text("CANCEL")),
+                                            ]),
+                                      ),
+                                    );
+                                  },
                                 ),
                                 TextButton(
                                   child: Text(translation(context).cancel),
@@ -406,9 +440,6 @@ class _ContactScreenState extends State<ContactScreen> {
                                                                         value: isSelectContact == index,
                                                                         onChanged: (data) {
                                                                           setState(() => isSelectContact = index);
-
-                                                                          handleAddItemMerge(state, index, setState);
-                                                                          _cubit.addItemMerge(index);
                                                                         })
                                                                   ])))));
                                                 })))),

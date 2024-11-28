@@ -81,6 +81,13 @@ class ContactsCubit extends Cubit<ContactsState> {
     }
   }
 
+  ///handle merge contact
+  Future mergeContact({String mainID = '', List<String> subID = const []}) async {
+    await contactsRepo.handleMergeContact(mainID: mainID, subID: subID).then((value) {
+      return true;
+    }).onError((error, stackTrace) => false);
+  }
+
 //on selected type send SMS or ZNS
   void selectTypeSend(TypeSend data) {
     emit(state.copyWith(typeSend: data, status: StateContact.success));

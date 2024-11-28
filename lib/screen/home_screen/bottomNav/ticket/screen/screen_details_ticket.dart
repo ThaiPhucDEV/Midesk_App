@@ -30,15 +30,15 @@ import '../../../../../utils/components/widgets/nested_category_dialog.dart';
 import '../export/export_ticket_detail.dart';
 import '../item_ticket/item_imagemore.dart';
 
-class DetailTicketScreen extends StatefulWidget {
-  DetailTicketScreen({Key? key, required this.id, this.title = ''}) : super(key: key);
+class ScreenTicketDetail extends StatefulWidget {
+  ScreenTicketDetail({Key? key, required this.id, this.title = ''}) : super(key: key);
   int id;
   String title;
   @override
-  State<DetailTicketScreen> createState() => _DetailTicketScreenState();
+  State<ScreenTicketDetail> createState() => _ScreenTicketDetailState();
 }
 
-class _DetailTicketScreenState extends State<DetailTicketScreen> {
+class _ScreenTicketDetailState extends State<ScreenTicketDetail> {
   late TicketDetailCubit _cubit;
   var editRequesterController = TextEditingController();
   final txtWriteReplyController = TextEditingController();

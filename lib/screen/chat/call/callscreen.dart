@@ -12,6 +12,7 @@ import 'package:midesk/bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.
 import 'package:midesk/constants.dart';
 import 'package:midesk/lang/l10n/language_constant.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/export/export_main.dart';
+import 'package:midesk/utils/my_navigator.dart';
 
 import '../../../bloc/sip/cubit.dart';
 import '../../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
@@ -21,6 +22,7 @@ import '../../../service/libs/dart_sip/src/mifone_helper.dart';
 import '../../../service/socket/socket_service_chat.dart';
 import '../../../utils/date_common.dart';
 import '../../../utils/preference_utils.dart';
+import '../../call_out/dialer_phone.dart';
 
 class CallingPage extends StatefulWidget {
   CallingPage(
@@ -30,6 +32,8 @@ class CallingPage extends StatefulWidget {
       this.currCall,
       this.isLaunchedApp = false,
       this.isFromPusher = false,
+      this.backScreen = false,
+      this.durationString = '',
       required this.displayName})
       : super(key: key);
 
@@ -38,6 +42,8 @@ class CallingPage extends StatefulWidget {
   final bool isCallOut;
   final bool isLaunchedApp;
   Call? currCall;
+  String durationString;
+  bool backScreen;
   final String extension;
   static bool isOpening = false;
 
@@ -78,7 +84,7 @@ class CallingPageState extends State<CallingPage> with TickerProviderStateMixin,
     }
   }
 
-  void initForDisplayName(String name) async {
+  void initDisplayName(String name) async {
     try {
       var value = await TicketsCubit.getContactByPhone(widget.extension); //'0362690451'
       if (value != null || (value['data']['data'] as List).isNotEmpty) {
@@ -101,12 +107,14 @@ class CallingPageState extends State<CallingPage> with TickerProviderStateMixin,
   void initState() {
     // TODO: implement initState
     super.initState();
-    initForDisplayName(widget.extension);
+    initDisplayName(widget.extension);
     CallingPage.isOpening = true;
     WidgetsBinding.instance.addObserver(this);
     callCubit = context.read<CallCubit>();
     callCubit.disposeWave(data: false);
     callCubit.init(
+        backScreen: widget.backScreen,
+        durationString: widget.durationString,
         remoteTarget: widget.extension,
         isFromPusher: widget.isFromPusher,
         isCallOut: widget.isCallOut,
@@ -182,9 +190,14 @@ class CallingPageState extends State<CallingPage> with TickerProviderStateMixin,
         }
       },
       child: Scaffold(
+        // appBar: AppBar(
+        //   backgroundColor: widget.backScreen == true ? "64BA95".HexToColor() : null,
+        //   title: widget.backScreen == true ? Text("Trở về phiếu #23232") : null,
+        // ),
+        // resizeToAvoidBottomInset: false,
         backgroundColor: kPrimaryColor,
         body: PopScope(
-          canPop: false,
+          // canPop: false,
           child: Stack(
             children: [
               Container(
@@ -358,7 +371,7 @@ class CallingPageState extends State<CallingPage> with TickerProviderStateMixin,
                           builder: (context, state) {
                             if (state is AppCallingState) {
                               return Padding(
-                                  padding: const EdgeInsets.symmetric(horizontal: (30), vertical: 24),
+                                  padding: const EdgeInsets.symmetric(horizontal: (30), vertical: 14),
                                   child: buildOptionAction(context, state.callingState));
                             } else {
                               return Padding(
@@ -439,11 +452,13 @@ class CallingPageState extends State<CallingPage> with TickerProviderStateMixin,
                     mainAxisAlignment: MainAxisAlignment.start,
                     children: [
                       GestureDetector(
-                        onTap: () {},
+                        onTap: () {
+                          MyNavigator.pushScreen(context, DialerPhone(keyboard: StateKeyboard.Keyboard));
+                        },
                         child: buildButtonAction(
                           context,
                           Icons.dialpad,
-                          "Dialer",
+                          "Keyboard",
                           false,
                         ),
                       ),
@@ -478,7 +493,8 @@ class CallingPageState extends State<CallingPage> with TickerProviderStateMixin,
                     children: [
                       GestureDetector(
                         onTap: () {
-                          callCubit.referCall('8174');
+                          showDialog(context: context, builder: (context) => _buildDialogTransfer(context));
+                          // callCubit.referCall('8008');
                         },
                         child: buildButtonAction(context, Icons.phone_forwarded, "Transfer", false),
                       ),
@@ -506,6 +522,101 @@ class CallingPageState extends State<CallingPage> with TickerProviderStateMixin,
             },
           )
         : Container();
+  }
+
+  AlertDialog _buildDialogTransfer(BuildContext context) {
+    return AlertDialog(
+        actionsAlignment: MainAxisAlignment.spaceAround,
+        actions: [
+          OutlinedButton(
+              style: OutlinedButton.styleFrom(shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
+              onPressed: () {
+                Navigator.pop(context);
+              },
+              child: const Text("Cancel")),
+          OutlinedButton(
+              onPressed: () {
+                MyNavigator.pushScreen(context, DialerPhone(keyboard: StateKeyboard.Transfer));
+              },
+              style: OutlinedButton.styleFrom(backgroundColor: Colors.green, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
+              child: const Icon(
+                Icons.dialpad,
+                color: Colors.white,
+              )),
+        ],
+        shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(20))),
+        title: const Center(child: Text("Transfer")),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              height: 40,
+              child: TextFormField(
+                decoration: InputDecoration(
+                  prefixIcon: IconButton(
+                    splashRadius: 24,
+                    icon: const Icon(Icons.search, size: 18),
+                    onPressed: () {},
+                  ),
+                  hintText: "Search",
+                  // isDense: true,
+                  contentPadding: EdgeInsets.only(left: 10),
+                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(15), borderSide: const BorderSide(width: 0.5)),
+                ),
+              ),
+            ),
+            const SizedBox(height: 10),
+            SizedBox(
+              height: 200,
+              width: 250,
+              child: ListView(
+                  children: List.generate(
+                      10,
+                      (index) => GestureDetector(
+                            onTap: () {
+                              callCubit.referCall('800$index');
+                              Navigator.pop(context);
+                            },
+                            child: Container(
+                              padding: EdgeInsets.symmetric(horizontal: 8),
+                              margin: EdgeInsets.symmetric(vertical: 4),
+                              alignment: Alignment.center,
+                              decoration: BoxDecoration(borderRadius: BorderRadius.circular(12), border: Border.all(width: 0.2)),
+                              height: 40.0,
+                              child: Row(
+                                children: [
+                                  Flexible(
+                                      child: Text(
+                                    "Admin demo $index",
+                                    overflow: TextOverflow.ellipsis,
+                                    maxLines: 2,
+                                  )),
+                                  Expanded(
+                                    child: Row(
+                                      mainAxisAlignment: MainAxisAlignment.end,
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Expanded(
+                                            child: Text(
+                                          '800$index',
+                                          textAlign: TextAlign.end,
+                                          overflow: TextOverflow.ellipsis,
+                                        )),
+                                        const SizedBox(width: 6),
+                                        const Icon(
+                                          Icons.call,
+                                          color: Colors.green,
+                                        )
+                                      ],
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ))),
+            )
+          ],
+        ));
   }
 
   Widget buildButtonAction(BuildContext context, IconData iconData, String actionName, bool isTapped) {

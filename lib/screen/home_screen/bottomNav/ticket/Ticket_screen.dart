@@ -10,11 +10,13 @@ import 'package:simple_ripple_animation/simple_ripple_animation.dart';
 import '../../../../bloc/home/home_state.dart';
 import '../../../../bloc/sip/cubit.dart';
 import '../../../../service/libs/auths/authorize.dart';
+import '../../../../service/libs/dart_sip/src/mifone_helper.dart';
 import '../../../../utils/components/widgets/widget_emptydata.dart';
 import '../../../call_out/screen_call_out.dart';
 import '../../../chat/call/callscreen.dart';
 import '../../home_screen.dart';
 import '../contact/Contact_screen.dart';
+import '../setting/screen/Setting_screen.dart';
 import 'export/export_ticket_screen.dart';
 import 'package:midesk/utils/accessories/size/scale_size.dart' as sc;
 import 'package:flutter/material.dart';
@@ -215,27 +217,36 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                               heroTag: "btn2",
                               backgroundColor: Colors.green,
                               onPressed: () {
+                                MyNavigator.pushScreen(
+                                    context,
+                                    CallingPage(
+                                      backScreen: true,
+                                      isCallOut: false,
+                                      displayName: '',
+                                      extension: '',
+                                      currCall: null,
+                                    ));
                                 // PreferenceUtils.remove('ticketsOff');
-                                ArgNewTicket data = ArgNewTicket();
-                                Navigator.pushNamed<String>(context, RoutePaths.screen_createTicket, arguments: data).whenComplete(() {
-                                  if (MyApp.network == NetworkStatus.connect) {
-                                    clearFilterTime();
-                                    _cubit.changeTicketFilter(
-                                        filters: TicketsCubit.valueFilterSelected,
-                                        id: id,
-                                        userMap: locator.get<UserLocator>().getUser(),
-                                        time: _valueTime,
-                                        status: _valueStatus,
-                                        assigneeId: idAssigneeSelected,
-                                        departmentId: (_valueDepartmentSelected != null) ? _valueDepartmentSelected['team_id'].toString() : null,
-                                        priority: _valuepriority,
-                                        requesterId: idRequesterSelected);
-                                  } else {
-                                    // PreferenceUtils.remove('ticketsOff') ?? "";
-                                    // PreferenceUtils.remove('ticketOff') ?? "";
-                                    _cubit.initialPinTicketLocal();
-                                  }
-                                });
+                                // ArgNewTicket data = ArgNewTicket();
+                                // Navigator.pushNamed<String>(context, RoutePaths.screen_createTicket, arguments: data).whenComplete(() {
+                                //   if (MyApp.network == NetworkStatus.connect) {
+                                //     clearFilterTime();
+                                //     _cubit.changeTicketFilter(
+                                //         filters: TicketsCubit.valueFilterSelected,
+                                //         id: id,
+                                //         userMap: locator.get<UserLocator>().getUser(),
+                                //         time: _valueTime,
+                                //         status: _valueStatus,
+                                //         assigneeId: idAssigneeSelected,
+                                //         departmentId: (_valueDepartmentSelected != null) ? _valueDepartmentSelected['team_id'].toString() : null,
+                                //         priority: _valuepriority,
+                                //         requesterId: idRequesterSelected);
+                                //   } else {
+                                //     // PreferenceUtils.remove('ticketsOff') ?? "";
+                                //     // PreferenceUtils.remove('ticketOff') ?? "";
+                                //     _cubit.initialPinTicketLocal();
+                                //   }
+                                // });
                               },
                               child: const Icon(Icons.add, color: Colors.white)),
                         ],

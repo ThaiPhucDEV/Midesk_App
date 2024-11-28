@@ -122,73 +122,44 @@ class _ScreenCallOutState extends State<ScreenCallOut> {
   }
 
   Widget _buildDialRow(String n1, String l1, String n2, String l2, String n3, String l3, {bool enableButton = false}) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        DialButton(
-          number: n1,
-          letters: l1,
-          onPressed: _onDialButtonPressed,
-        ),
-        Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            DialButton(number: n2, letters: l2, onPressed: _onDialButtonPressed),
-            if (enableButton)
-              Padding(
-                padding: const EdgeInsets.only(top: 12.0),
-                child: DialButton(
-                    number: '',
-                    letters: 'call',
-                    icon: Icons.call,
-                    onPressed: (p0) async {
-                      // var data = await TicketsCubit.getContactByPhone(_textController.text);
-                      // if (data['data']['data'].isNotEmpty) {
-                      //   showModalBottomSheet(
-                      //     context: context,
-                      //     builder: (context) {
-                      //       return ListTile(
-                      //         title: Text(data['data']['data'][0]['fullname']),
-                      //       );
-                      //     },
-                      //   );
-                      // }
-                      //Handle call action
-                      if (ShowHideInfo.isValidLengthPhone(_textController.text)) {
-                        String name = _textController.text;
-                        print('Calling: ${_textController.text}');
-                        validateAndCall(_textController.text, name);
-                      } else {
-                        MySnackBar.showSnackBar(context, title: translation(context).incorrectNumber, color: kredAccent);
-                      }
-                    }),
-              )
-          ],
-        ),
-        Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            DialButton(number: n3, letters: l3, onPressed: _onDialButtonPressed),
-            if (enableButton)
-              if (_textController.text.isNotEmpty)
-                Padding(
-                  padding: const EdgeInsets.only(top: 30.0),
-                  child: IconButton(
-                    icon: const Icon(
-                      Icons.backspace,
-                      color: Colors.grey,
-                    ),
+    return Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, crossAxisAlignment: CrossAxisAlignment.start, children: [
+      DialButton(
+        number: n1,
+        letters: l1,
+        onPressed: _onDialButtonPressed,
+      ),
+      Column(mainAxisSize: MainAxisSize.min, children: [
+        DialButton(number: n2, letters: l2, onPressed: _onDialButtonPressed),
+        if (enableButton)
+          Padding(
+              padding: const EdgeInsets.only(top: 12.0),
+              child: DialButton(
+                  number: '',
+                  letters: 'call',
+                  icon: Icons.call,
+                  onPressed: (p0) async {
+                    if (ShowHideInfo.isValidLengthPhone(_textController.text)) {
+                      String name = _textController.text;
+                      print('Calling: ${_textController.text}');
+                      validateAndCall(_textController.text, name);
+                    } else {
+                      MySnackBar.showSnackBar(context, title: translation(context).incorrectNumber, color: kredAccent);
+                    }
+                  }))
+      ]),
+      Column(mainAxisSize: MainAxisSize.min, children: [
+        DialButton(number: n3, letters: l3, onPressed: _onDialButtonPressed),
+        if (enableButton)
+          if (_textController.text.isNotEmpty)
+            Padding(
+                padding: const EdgeInsets.only(top: 30.0),
+                child: IconButton(
+                    icon: const Icon(Icons.backspace, color: Colors.grey),
                     onPressed: () {
                       _clearSelectedText();
-                      // _onDeletePressed();
-                    },
-                  ),
-                ),
-          ],
-        ),
-      ],
-    );
+                    }))
+      ])
+    ]);
   }
 
   void _clearSelectedText() {
