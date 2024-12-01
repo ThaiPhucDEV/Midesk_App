@@ -185,7 +185,7 @@ class _ScreenCallOutState extends State<ScreenCallOut> {
 
       Navigator.pushNamed(context, RoutePaths.screen_callingPage, arguments: arg).whenComplete(() {
         CallingPageState.callCubit.disposeWave();
-        Navigator.of(context).pop();
+        // Navigator.of(context).pop();
       });
     } else {
       Navigator.pop(context);
@@ -219,11 +219,11 @@ class DialButton extends StatelessWidget {
       child: ElevatedButton(
         onPressed: () => onPressed(number),
         style: ElevatedButton.styleFrom(
-            backgroundColor: icon == Icons.call ? Colors.green : 'E0E0E0'.HexToColor(),
+            backgroundColor: icon == Icons.call || icon == Icons.phone_forwarded_rounded ? Colors.green : 'E0E0E0'.HexToColor(),
             shape: const CircleBorder(),
             padding: const EdgeInsets.all(15)),
         child: icon != null
-            ? Icon(icon, size: 25.0, color: icon == Icons.call ? Colors.white : Colors.grey)
+            ? Icon(icon, size: 25.0, color: icon == Icons.call || icon == Icons.phone_forwarded_rounded ? Colors.white : Colors.grey)
             : Column(mainAxisSize: MainAxisSize.min, children: [
                 Text(number, style: const TextStyle(fontSize: 24, color: Colors.black)),
                 if (letters.isNotEmpty) Text(letters, style: const TextStyle(fontSize: 12, color: Colors.black54))

@@ -2,8 +2,10 @@ import 'package:clipboard/clipboard.dart';
 import 'package:flutter/material.dart';
 import 'package:get/route_manager.dart';
 import 'package:midesk/bloc/home/home_cubit.dart';
+import 'package:midesk/bloc/sip/cubit.dart';
 import 'package:midesk/screen/call_out/screen_call_out.dart';
 
+import '../../bloc/call/cubit.dart';
 import '../../lang/l10n/language_constant.dart';
 import '../../utils/validator/custom_validator.dart';
 import '../home_screen/bottomNav/ticket/export/export_main.dart';
@@ -24,7 +26,7 @@ class _DialerPhoneState extends State<DialerPhone> {
   @override
   void initState() {
     var dd = BlocProvider.of<HomeCubit>(context);
-    dd.showDragCall('show');
+    // dd.showDragCall('show');
     // TODO: implement initState
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) => FocusScope.of(context).requestFocus(focusNode));
@@ -32,42 +34,61 @@ class _DialerPhoneState extends State<DialerPhone> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        elevation: 0,
-        title: Text(widget.keyboard.name.toString()),
-      ),
-      body: Column(mainAxisSize: MainAxisSize.min, children: [
-        Padding(
-          padding: const EdgeInsets.only(top: 40.0, bottom: 20.0),
-          child: Row(
-            children: [
-              Expanded(
-                  child: TextFormField(
-                      onTap: () => FlutterClipboard.paste().then((value) {
-                            bool notContainsLetters = MyValidator.isCharacter(value);
-                            if (notContainsLetters) _showMenuUnderTextField(context);
-                          }),
-                      focusNode: focusNode,
-                      readOnly: true,
-                      decoration: InputDecoration(
-                          border: InputBorder.none, hintText: translation(context).enterPhoneToCall, hintStyle: const TextStyle(fontSize: 20)),
-                      textAlign: TextAlign.center,
-                      textDirection: TextDirection.rtl,
-                      controller: _textController,
-                      style: const TextStyle(fontSize: 30, fontWeight: FontWeight.normal))),
-            ],
+    print("open screen ${SipCubit.listContextTransfer}");
+    return PopScope(
+      canPop: false,
+      child: Scaffold(
+        appBar: AppBar(
+          leading: IconButton(
+            icon: const Icon(Icons.arrow_back),
+            onPressed: () {
+              if (widget.keyboard == StateKeyboard.Keyboard) {
+                var dd = SipCubit.listContextKeyboard;
+                dd.remove(2);
+                print("Log dd1 $dd");
+              } else {
+                var dd = SipCubit.listContextTransfer;
+                dd.remove(3);
+                print("Log dd $dd");
+              }
+              Navigator.of(context).pop();
+            },
           ),
+          title: Text(widget.keyboard.name.toString()),
+          centerTitle: true,
         ),
-        Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 35.0),
-            child: Column(mainAxisSize: MainAxisSize.max, children: [
-              _buildDialRow('1', '', '2', 'ABC', '3', 'DEF'),
-              _buildDialRow('4', 'GHI', '5', 'JKL', '6', 'MNO'),
-              _buildDialRow('7', 'PQRS', '8', 'TUV', '9', 'WXYZ'),
-              _buildDialRow('*', '', '0', '+', '#', '', enableButton: true),
-            ])),
-      ]),
+        body: Column(mainAxisSize: MainAxisSize.min, children: [
+          Padding(
+            padding: const EdgeInsets.only(top: 40.0, bottom: 20.0),
+            child: Row(
+              children: [
+                Expanded(
+                    child: TextFormField(
+                        onTap: () => FlutterClipboard.paste().then((value) {
+                              bool notContainsLetters = MyValidator.isCharacter(value);
+                              if (notContainsLetters) _showMenuUnderTextField(context);
+                            }),
+                        focusNode: focusNode,
+                        readOnly: true,
+                        decoration: InputDecoration(
+                            border: InputBorder.none, hintText: translation(context).enterPhoneToCall, hintStyle: const TextStyle(fontSize: 20)),
+                        textAlign: TextAlign.center,
+                        textDirection: TextDirection.rtl,
+                        controller: _textController,
+                        style: const TextStyle(fontSize: 30, fontWeight: FontWeight.normal))),
+              ],
+            ),
+          ),
+          Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 35.0),
+              child: Column(mainAxisSize: MainAxisSize.max, children: [
+                _buildDialRow('1', '', '2', 'ABC', '3', 'DEF'),
+                _buildDialRow('4', 'GHI', '5', 'JKL', '6', 'MNO'),
+                _buildDialRow('7', 'PQRS', '8', 'TUV', '9', 'WXYZ'),
+                _buildDialRow('*', '', '0', '+', '#', '', enableButton: widget.keyboard != StateKeyboard.Keyboard ? true : false),
+              ])),
+        ]),
+      ),
     );
   }
 
@@ -122,9 +143,11 @@ class _DialerPhoneState extends State<DialerPhone> {
               child: DialButton(
                   number: '',
                   letters: 'call',
-                  icon: Icons.call,
+                  icon: widget.keyboard == StateKeyboard.Transfer ? Icons.phone_forwarded_rounded : Icons.add,
                   onPressed: (p0) async {
                     if (widget.keyboard == StateKeyboard.Transfer) {
+                      // BlocProvider.of<CallCubit>(context).referCall(_textController.text);
+                      Navigator.pop(context);
                     } else {}
                     // if (ShowHideInfo.isValidLengthPhone(_textController.text)) {
                     //   String name = _textController.text;

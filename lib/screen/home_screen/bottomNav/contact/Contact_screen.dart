@@ -299,48 +299,42 @@ class _ContactScreenState extends State<ContactScreen> {
                       builder: (context, setState) => AlertDialog(
                               actions: [
                                 TextButton(
-                                  child: Text(translation(context).merge),
-                                  onPressed: () {
-                                    if (state.contactsMerge.length < 2 || isSelectContact == null) return;
-                                    showDialog(
-                                      context: context,
-                                      builder: (context) => Container(
-                                        margin: const EdgeInsets.all(14.0),
-                                        child: AlertDialog(
-                                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                                            title: const Text('Gộp liên hệ'),
-                                            content: const Text('Bạn có muốn gộp liên hệ đã chọn không?'),
-                                            actions: [
-                                              TextButton(
-                                                  onPressed: () {
-                                                    if (isSelectContact != null) {
-                                                      List<String> idList = [];
-                                                      for (var item in state.contactsMerge) {
-                                                        idList.add("${item.id}");
-                                                      }
-                                                      _cubit.mergeContact(mainID: "${isSelectContact!.id}", subID: idList).then((value) {
-                                                        _cubit.fetchContacts();
-                                                        Navigator.pop(context);
-                                                      });
-                                                    }
-                                                  },
-                                                  child: const Text("OK")),
-                                              TextButton(
-                                                  onPressed: () {
-                                                    Navigator.pop(context);
-                                                  },
-                                                  child: const Text("CANCEL")),
-                                            ]),
-                                      ),
-                                    );
-                                  },
-                                ),
-                                TextButton(
-                                  child: Text(translation(context).cancel),
-                                  onPressed: () {
-                                    MyNavigator.pop(context);
-                                  },
-                                ),
+                                    child: Text(translation(context).merge),
+                                    onPressed: () {
+                                      if (state.contactsMerge.length < 2 || isSelectContact == null) return;
+                                      showDialog(
+                                          context: context,
+                                          builder: (context) => Container(
+                                              margin: const EdgeInsets.all(14.0),
+                                              child: AlertDialog(
+                                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                                                  title: const Text('Gộp liên hệ'),
+                                                  content: const Text('Bạn có muốn gộp liên hệ đã chọn không?'),
+                                                  actions: [
+                                                    TextButton(
+                                                        onPressed: () {
+                                                          if (isSelectContact != null) {
+                                                            List<String> idList = [];
+                                                            for (var item in state.contactsMerge) {
+                                                              idList.add("${item.id}");
+                                                            }
+                                                            _cubit.mergeContact(mainID: "${isSelectContact!.id}", subID: idList).then((value) {
+                                                              _cubit.fetchContacts();
+                                                              setState(() {
+                                                                isSelectItem = false;
+                                                                selectedItem = {};
+                                                              });
+                                                              Navigator.pop(context);
+                                                              Navigator.pop(context);
+                                                            });
+                                                          }
+                                                          MySnackBar.showSnackBar(context, title: "Gộp liên hệ thành công !", color: kThemeApp);
+                                                        },
+                                                        child: const Text("OK")),
+                                                    TextButton(onPressed: () => Navigator.pop(context), child: const Text("CANCEL"))
+                                                  ])));
+                                    }),
+                                TextButton(child: Text(translation(context).cancel), onPressed: () => MyNavigator.pop(context))
                               ],
                               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
                               title: Column(
@@ -414,6 +408,8 @@ class _ContactScreenState extends State<ContactScreen> {
                                                                   ? () {
                                                                       handleAddItemMerge(state, index, setState);
                                                                       _cubit.addItemMerge(index);
+                                                                      setState(() => _controllerSearchMerge.clear());
+                                                                      _cubit.resetMerge();
                                                                     }
                                                                   : () {
                                                                       print("abc");
@@ -439,7 +435,13 @@ class _ContactScreenState extends State<ContactScreen> {
                                                                     Checkbox(
                                                                         value: isSelectContact == index,
                                                                         onChanged: (data) {
-                                                                          setState(() => isSelectContact = index);
+                                                                          setState(() {
+                                                                            isSelectContact = index;
+                                                                            _controllerSearchMerge.clear();
+                                                                          });
+                                                                          handleAddItemMerge(state, index, setState);
+                                                                          _cubit.addItemMerge(index);
+                                                                          _cubit.resetMerge();
                                                                         })
                                                                   ])))));
                                                 })))),

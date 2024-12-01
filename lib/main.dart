@@ -337,19 +337,19 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver implements Ob
                   color: Colors.black12,
                   child: IconButton(
                     onPressed: () {
+                      SipCubit.listContextTransfer.add(1);
                       BlocProvider.of<HomeCubit>(context).showDragCall('hidden');
-                      // Navigator.push(
-                      // context,
-                      // MaterialPageRoute(
-                      //     builder: (context) => CallingPage(
-                      //           durationString: timerDuration,
-                      //           backScreen: true,
-                      //           isCallOut: callCubit.isCallOut,
-                      //           extension: callCubit.remoteTarget,
-                      //           displayName: callCubit.remoteTarget,
-                      //           isFromPusher: false,
-                      //           currCall: null,
-                      //         ))).whenComplete(() => BlocProvider.of<HomeCubit>(context).showDragCall('show'));
+                      Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                              builder: (context) => CallingPage(
+                                  durationString: timerDuration,
+                                  backScreen: true,
+                                  isCallOut: callCubit.isCallOut,
+                                  extension: callCubit.remoteTarget,
+                                  displayName: callCubit.remoteTarget,
+                                  isFromPusher: false,
+                                  currCall: callCubit.currCall)));
                     },
                     icon: const Icon(
                       Icons.zoom_out_map,
@@ -357,17 +357,17 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver implements Ob
                     ),
                   ),
                 ),
-                const Icon(null),
+                // const Icon(null),
               ],
             ),
             const SizedBox(width: 4.0),
             Container(
-              constraints: const BoxConstraints(maxWidth: 160.0, minWidth: 80.0),
+              constraints: const BoxConstraints(maxWidth: 100.0, minWidth: 80.0),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(MyApp.displayNameDrag, style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w600), maxLines: 2),
+                  Text(MyApp.displayNameDrag, style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w600), maxLines: 1),
                   const SizedBox(height: 5.0),
                   Text(timerDuration, style: const TextStyle(color: Colors.white, fontSize: 12.0)),
                 ],
@@ -582,7 +582,6 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver implements Ob
   ///draggle
   int countTime = 0;
   Timer? _timer;
-
   void startTimer({bool stop = false}) {
     if (stop) {
       setState(() {

@@ -66,6 +66,7 @@ class CallCubit extends Cubit<AppCallState> implements MiFoneHelperListener {
 
   // refer call
   void referCall(String target) {
+    print('click to refer $target ');
     isReferCall = true;
     currCall?.refer(target);
   }
@@ -227,6 +228,12 @@ class CallCubit extends Cubit<AppCallState> implements MiFoneHelperListener {
   disposeWave({bool data = true}) {
     isDisposed = data;
     print('disposeWave $isDisposed');
+  }
+
+  ///handle DTMF
+  void sendDTMF(String target) {
+    print("SendDTMF $target");
+    currCall!.sendDTMF(target);
   }
 
   void toggleHold() {
