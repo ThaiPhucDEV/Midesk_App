@@ -416,7 +416,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
                       child: Row(children: [
                         if (state.isEdit) const SizedBox(width: 30),
                         Expanded(
-                            child: Text(ShowHideInfo.maskPhoneNumber(state.contact.fullname),
+                            child: SelectableText(ShowHideInfo.maskPhoneNumber(state.contact.fullname),
                                 style: TextStyle(fontSize: textLarge, fontWeight: FontWeight.w500), textAlign: TextAlign.center)),
                         if (state.isEdit)
                           dialogEdit(context, title: translation(context).namest, controller: nameController, submit: () {

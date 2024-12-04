@@ -47,10 +47,20 @@ class ContactsCubit extends Cubit<ContactsState> {
     emit(state.copyWith(contactsMerge: state.contactsMerge, status: StateContact.success));
   }
 
-  void searchMerge(String name) async {
-    await contactsRepo.fetchContacts(search: name).then((value) {
+  int page = 1;
+  void searchMerge(String name, {bool isLoadMore = false}) async {
+    if (isLoadMore) {
+      page++;
+    } else {
+      page = 1;
+    }
+    await contactsRepo.fetchContacts(search: name, page: page).then((value) {
       List<DataContacts> data = value['data']['data'] != null ? (value['data']['data'] as List).map((e) => DataContacts.fromJson(e)).toList() : [];
-      emit(state.copyWith(listSearchMerge: data, status: StateContact.success));
+      if (isLoadMore) {
+        emit(state.copyWith(listSearchMerge: [...state.listSearchMerge, ...data], status: StateContact.success));
+      } else {
+        emit(state.copyWith(listSearchMerge: data, status: StateContact.success));
+      }
     });
   }
 
@@ -75,17 +85,21 @@ class ContactsCubit extends Cubit<ContactsState> {
       print('dd emr :${listData.length}');
       emit(state.copyWith(contactsMerge: listData, status: StateContact.success));
     } else {
-      listData.remove(data);
+      listData.removeWhere((element) => element.id == data.id);
       emit(state.copyWith(contactsMerge: listData, status: StateContact.success, updateTime: '${DateTime.now()}'));
-      print('contain');
+      print('contain ${listData.length}');
     }
   }
 
   ///handle merge contact
   Future mergeContact({String mainID = '', List<String> subID = const []}) async {
-    await contactsRepo.handleMergeContact(mainID: mainID, subID: subID).then((value) {
+    try {
+      await contactsRepo.handleMergeContact(mainID: mainID, subID: subID);
       return true;
-    }).onError((error, stackTrace) => false);
+    } on AppException catch (e) {
+      tryCatchError(e);
+      return false;
+    }
   }
 
 //on selected type send SMS or ZNS
@@ -529,6 +543,8 @@ class ContactsCubit extends Cubit<ContactsState> {
       // emit(state.copyWith(status: StateContact.handleStatusCode, message: 'TimeOutException', isVisib: true, updateTime: now));
     } else if (e is PageNotFoundException) {
       emit(state.copyWith(status: StateContact.handleStatusCode, message: 'PageNotFoundException', updateTime: now));
+    } else if (e is NoPermissionException) {
+      emit(state.copyWith(status: StateContact.handleStatusCode, message: 'NoPermission', updateTime: now));
     } else if (e is ManyRequestException) {
       emit(state.copyWith(status: StateContact.handleStatusCode, message: 'ManyRequestException', isVisib: true, updateTime: now));
     } else if (e is UnauthorisedException) {

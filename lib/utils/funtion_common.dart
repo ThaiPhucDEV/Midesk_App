@@ -179,6 +179,8 @@ class FunctionCommon {
         return navigator.fail;
       case "DataExists":
         return navigator.fail;
+      case "NoPermission":
+        return navigator.notification;
       case "PageNotFoundException":
         return navigator.pageNotFound;
       case "ExpiredTokenPage":

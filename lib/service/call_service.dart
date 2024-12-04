@@ -72,6 +72,8 @@ class CallService {
   }
 
   static Future<void> closeApp() async {
+    print('close app CallService::');
+
     if (Platform.isAndroid) {
       await SystemNavigator.pop(animated: true);
       exit(0);

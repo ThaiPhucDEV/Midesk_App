@@ -268,9 +268,9 @@ class HomeScreenState extends State<HomeScreen> implements WidgetsBindingObserve
         }
         if (!SipCubit.instance.helper.registered) CallService.registerSip();
       } else if (state == AppLifecycleState.inactive) {
-        if ((SipCubit.instance.helper.registered || SipCubit.instance.helper.connecting) && !SipCubit.instance.isOpenInFile) {
-          SipCubit.instance.unregister();
-        }
+        // if ((SipCubit.instance.helper.registered || SipCubit.instance.helper.connecting) && !SipCubit.instance.isOpenInFile) {
+        //   SipCubit.instance.unregister();
+        // }
       }
     } else {
       if (state == AppLifecycleState.resumed) {

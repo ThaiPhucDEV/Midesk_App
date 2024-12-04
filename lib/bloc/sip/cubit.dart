@@ -91,31 +91,35 @@ class SipCubit extends Cubit<SipState> implements MiFoneHelperListener {
     }
     if (state.state == CallStateEnum.ACCEPTED) {
       CallingPageState.isOpenTicket = true;
-
       Future.delayed(const Duration(milliseconds: 800), () {
-        String dataId = '11292';
-        //   String dataId = SocketChat.idTicketCall;
+        var dd = SipCubit.listContextKeyboard;
+        if (dd.isNotEmpty) {
+          for (var item in dd) {
+            Navigator.pop(context);
+            print('close context');
+          }
+          listContextKeyboard = [];
+        }
+        if (CallingPageState.isOpenTicket && TicketDetailCubit.isClick2Call && lengthPhone > 4) {
+          Navigator.pop(context);
+          cubit.showDragCall('show');
+          return;
+        }
+        //  String dataId = '11292';
+        String dataId = SocketChat.idTicketCall;
         // log('idTicketcall in cubit $dataId ${TicketDetailCubit.isClick2Call}');
         if (dataId.isNotEmpty) {
           log('idTicketcall isNotEmpty $dataId');
           final seemoreRepo = SeemoreRepository();
           final ticketRepo = TicketRepository();
           final socketChat = SocketChat();
-          var dd = SipCubit.listContextKeyboard;
-          if (dd.isNotEmpty) {
-            for (var item in dd) {
-              Navigator.pop(context);
-              print('closee');
-            }
-            listContextKeyboard = [];
-          }
           Navigator.pop(context);
           Future.delayed(const Duration(seconds: 1), () {
             Navigator.push(context, MaterialPageRoute(builder: (context) {
               return BlocProvider<TicketDetailCubit>(
                   create: (context) => TicketDetailCubit(ticketRepo, seemoreRepo, socketChat), child: ScreenTicketDetail(id: int.parse(dataId)));
             }));
-            if (CallingPageState.isOpenTicket && lengthPhone >= 4) cubit.showDragCall('show');
+            if (CallingPageState.isOpenTicket && lengthPhone > 4) cubit.showDragCall('show');
           });
           CallingPageState.callCubit.disposeWave();
           // if (CallingPageState.isOpenTicket && lengthPhone > 4 && !TicketDetailCubit.isClick2Call) cubit.showDragCall('show')
@@ -123,12 +127,13 @@ class SipCubit extends Cubit<SipState> implements MiFoneHelperListener {
       });
     }
     if (state.state == CallStateEnum.ENDED) {
-      String dataId = '323';
-      // String dataId = SocketChat.idTicketCall;
+      //  String dataId = '323';
+      String dataId = SocketChat.idTicketCall;
       if (listContextTransfer.isNotEmpty || listContextKeyboard.isNotEmpty) {
         List<int> newContext = listContextTransfer.toList();
         newContext.addAll(listContextKeyboard);
         for (var i in newContext) {
+          print("close extension");
           Navigator.pop(context);
         }
         cubit.showDragCall('hidden');
@@ -137,10 +142,12 @@ class SipCubit extends Cubit<SipState> implements MiFoneHelperListener {
         listContextKeyboard = [];
         return;
       }
-      if (TicketDetailCubit.isClick2Call) {
+      if (CallingPageState.isOpenTicket && TicketDetailCubit.isClick2Call) {
+        cubit.showDragCall('hidden');
         TicketDetailCubit.isClick2Call = false;
+        return;
       }
-      if (CallingPageState.isOpenTicket && lengthPhone >= 4 && !TicketDetailCubit.isClick2Call && dataId.isNotEmpty && !CallCubit.isReferCall) {
+      if (CallingPageState.isOpenTicket && lengthPhone > 4 && dataId.isNotEmpty && !CallCubit.isReferCall) {
         log('openning ${CallingPageState.isOpenTicket}');
         cubit.showDragCall('hidden');
         CallingPage.isOpening = false;
@@ -178,7 +185,7 @@ class SipCubit extends Cubit<SipState> implements MiFoneHelperListener {
   @override
   void registrationStateChanged(RegistrationState state) async {
     // TODO: implement registrationStateChanged
-    print("Sip Cubit: registrationStateChanged: ${state.state}");
+    print("Sip Cubit: registrationStateChanged: ${state.state} isFromMinimizeState :$isFromMinimizeState");
     observingRegistrationState(state.state ?? RegistrationStateEnum.NONE);
     if (state.state == RegistrationStateEnum.UNREGISTERED && isFromMinimizeState) {
       CallService.closeApp();

@@ -73,7 +73,7 @@ class SocketChat {
     }
   }
 
-  connect() async {
+  void connect() async {
     // socketChat != '' ? openSocket(socketChat) : openSocket(url); //setup key //old
     String newUrl = PreferenceUtils.getString('socketChat') ?? "";
     await openSocket(newUrl); //setup key //new , use product key to know 3 env

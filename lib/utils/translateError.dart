@@ -44,6 +44,8 @@ class TranslateError {
         return translation(context).textSearchFailNameContact;
       case "Contact don't exists":
         return translation(context).contactDontExists;
+      case "NoPermission":
+        return translation(context).noPermission;
       default:
         return input;
     }

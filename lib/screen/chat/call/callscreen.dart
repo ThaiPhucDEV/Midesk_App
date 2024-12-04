@@ -13,6 +13,7 @@ import 'package:midesk/constants.dart';
 import 'package:midesk/lang/l10n/language_constant.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/export/export_main.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/export/export_new_ticket.dart';
+import 'package:midesk/screen/home_screen/bottomNav/ticket/export/export_ticket_screen.dart';
 import 'package:midesk/utils/my_navigator.dart';
 
 import '../../../bloc/home/home_cubit.dart';
@@ -20,6 +21,8 @@ import '../../../bloc/sip/cubit.dart';
 import '../../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import '../../../main.dart';
 import '../../../model/home/contacts/contacts.dart';
+import '../../../network/app_exception.dart';
+import '../../../repositories/firebase_push_token.dart';
 import '../../../service/libs/dart_sip/src/mifone_helper.dart';
 import '../../../service/socket/socket_service_chat.dart';
 import '../../../utils/date_common.dart';
@@ -99,17 +102,24 @@ class CallingPageState extends State<CallingPage> with TickerProviderStateMixin,
         }
         if (data.length >= 2) listContact = data;
       } else {
-        setState(() => {nameContact = widget.displayName, listContact = []});
+        setState(() {
+          nameContact = widget.displayName;
+          listContact = [];
+        });
       }
       MyApp.displayNameDrag = nameContact;
     } catch (e) {
-      setState(() => {nameContact = widget.displayName, listContact = []});
+      setState(() {
+        nameContact = widget.displayName;
+        listContact = [];
+      });
     }
   }
 
   @override
   void initState() {
     // TODO: implement initState
+
     super.initState();
     initDisplayName(widget.extension);
     CallingPage.isOpening = true;
@@ -434,6 +444,9 @@ class CallingPageState extends State<CallingPage> with TickerProviderStateMixin,
                 children: [
                   GestureDetector(
                     onTap: () {
+                      if (SipCubit.currentCallState == CallStateEnum.STREAM || SipCubit.lengthPhone <= 4) {
+                        return;
+                      }
                       SipCubit.listContextKeyboard.add(2);
                       MyNavigator.pushScreen(context, DialerPhone(keyboard: StateKeyboard.Keyboard));
                     },
@@ -473,10 +486,11 @@ class CallingPageState extends State<CallingPage> with TickerProviderStateMixin,
               Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                 GestureDetector(
                   onTap: () {
-                    if (SipCubit.currentCallState != CallStateEnum.PROGRESS) {
+                    if (SipCubit.currentCallState == CallStateEnum.CONFIRMED ||
+                        (SipCubit.lengthPhone > 4 && SipCubit.currentCallState != CallStateEnum.STREAM)) {
                       SipCubit.listContextTransfer.add(2);
                       print('open of show dialog ${SipCubit.listContextTransfer}');
-                      showDialog(context: context, builder: (context) => _buildDialogTransfer(context)).then((value) {
+                      showDialog(context: context, builder: (context) => DialogTransfer(callCubit: callCubit)).then((value) {
                         var dd = SipCubit.listContextTransfer;
                         dd.remove(2);
                         print('pop of show dialog $dd');
@@ -496,102 +510,6 @@ class CallingPageState extends State<CallingPage> with TickerProviderStateMixin,
             ]);
           })
         : Container();
-  }
-
-  AlertDialog _buildDialogTransfer(BuildContext context) {
-    return AlertDialog(
-        actionsAlignment: MainAxisAlignment.spaceAround,
-        actions: [
-          OutlinedButton(
-              style: OutlinedButton.styleFrom(shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
-              onPressed: () {
-                Navigator.pop(context);
-              },
-              child: const Text("Cancel")),
-          OutlinedButton(
-              onPressed: () {
-                SipCubit.listContextTransfer.add(3);
-                MyNavigator.pushScreen(context, DialerPhone(keyboard: StateKeyboard.Transfer));
-              },
-              style: OutlinedButton.styleFrom(backgroundColor: Colors.green, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
-              child: const Icon(
-                Icons.dialpad,
-                color: Colors.white,
-              )),
-        ],
-        shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(20))),
-        title: const Center(child: Text("Transfer")),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              height: 40,
-              child: TextFormField(
-                decoration: InputDecoration(
-                  prefixIcon: IconButton(
-                    splashRadius: 24,
-                    icon: const Icon(Icons.search, size: 18),
-                    onPressed: () {},
-                  ),
-                  hintText: "Search",
-                  // isDense: true,
-                  contentPadding: const EdgeInsets.only(left: 10),
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(15), borderSide: const BorderSide(width: 0.5)),
-                ),
-              ),
-            ),
-            const SizedBox(height: 10),
-            SizedBox(
-              height: 200,
-              width: 250,
-              child: ListView(
-                  children: List.generate(
-                      10,
-                      (index) => GestureDetector(
-                            onTap: () {
-                              callCubit.referCall('8008');
-                              Navigator.pop(context);
-                            },
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 8),
-                              margin: const EdgeInsets.symmetric(vertical: 4),
-                              alignment: Alignment.center,
-                              decoration: BoxDecoration(borderRadius: BorderRadius.circular(12), border: Border.all(width: 0.2)),
-                              height: 40.0,
-                              child: Row(
-                                children: [
-                                  Flexible(
-                                      child: Text(
-                                    "Admin demo $index",
-                                    overflow: TextOverflow.ellipsis,
-                                    maxLines: 2,
-                                  )),
-                                  Expanded(
-                                    child: Row(
-                                      mainAxisAlignment: MainAxisAlignment.end,
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        Expanded(
-                                            child: Text(
-                                          '800$index',
-                                          textAlign: TextAlign.end,
-                                          overflow: TextOverflow.ellipsis,
-                                        )),
-                                        const SizedBox(width: 6),
-                                        const Icon(
-                                          Icons.call,
-                                          color: Colors.green,
-                                        )
-                                      ],
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ))),
-            )
-          ],
-        ));
   }
 
   Widget buildButtonAction(BuildContext context, IconData iconData, String actionName, bool isTapped) {
@@ -678,5 +596,107 @@ class CallingPageState extends State<CallingPage> with TickerProviderStateMixin,
           )
       ],
     );
+  }
+}
+
+class DialogTransfer extends StatefulWidget {
+  const DialogTransfer({Key? key, required this.callCubit}) : super(key: key);
+  final CallCubit callCubit;
+  @override
+  State<DialogTransfer> createState() => _DialogTransferState();
+}
+
+class _DialogTransferState extends State<DialogTransfer> {
+  TextEditingController searchTransfer = TextEditingController();
+  List<dynamic> listExtension = [];
+  @override
+  void initState() {
+    // TODO: implement initState
+    super.initState();
+    searchTransfer.clear();
+    getListExtension();
+  }
+
+  void getListExtension({String search = ''}) {
+    FirebaseTokenRepository().fetchListExtension(search: search).then((value) {
+      setState(() => listExtension = value['data']['data']);
+      print("Extentionss $listExtension");
+    }).onError((error, stackTrace) {
+      print("getListExtension onError:: $error");
+      setState(() => listExtension = []);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+        actionsAlignment: MainAxisAlignment.spaceAround,
+        actions: [
+          OutlinedButton(
+              style: OutlinedButton.styleFrom(shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
+              onPressed: () => Navigator.pop(context),
+              child: const Text("Cancel")),
+          OutlinedButton(
+              onPressed: () {
+                SipCubit.listContextTransfer.add(3);
+                MyNavigator.pushScreen(context, DialerPhone(keyboard: StateKeyboard.Transfer));
+              },
+              style: OutlinedButton.styleFrom(backgroundColor: Colors.green, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
+              child: const Icon(
+                Icons.dialpad,
+                color: Colors.white,
+              )),
+        ],
+        shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(20))),
+        title: const Center(child: Text("Transfer")),
+        content: StatefulBuilder(
+          builder: (context, setState) => Column(mainAxisSize: MainAxisSize.min, children: [
+            SizedBox(
+                height: 40,
+                child: TextFormField(
+                    controller: searchTransfer,
+                    onFieldSubmitted: (value) => getListExtension(search: value),
+                    decoration: InputDecoration(
+                        prefixIcon: IconButton(
+                          splashRadius: 24,
+                          icon: const Icon(Icons.search, size: 18),
+                          onPressed: () => getListExtension(search: searchTransfer.text),
+                        ),
+                        hintText: translation(context).search,
+                        // isDense: true,
+                        contentPadding: const EdgeInsets.only(left: 10),
+                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(15), borderSide: const BorderSide(width: 0.5))))),
+            const SizedBox(height: 10),
+            SizedBox(
+                height: 200,
+                width: 250,
+                child: listExtension.isEmpty
+                    ? Center(child: Text(translation(context).emptyData, style: const TextStyle(color: kGreyText, fontSize: 14)))
+                    : ListView(children: [
+                        for (var index in listExtension)
+                          GestureDetector(
+                              onTap: () {
+                                print("extension:: ");
+                                widget.callCubit.referCall('${index['extension']}');
+                                Navigator.pop(context);
+                              },
+                              child: Container(
+                                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                                  margin: const EdgeInsets.symmetric(vertical: 4),
+                                  alignment: Alignment.center,
+                                  decoration: BoxDecoration(borderRadius: BorderRadius.circular(12), border: Border.all(width: 0.2)),
+                                  height: 40.0,
+                                  child: Row(children: [
+                                    Expanded(flex: 2, child: Text("\t${index['username']}", overflow: TextOverflow.ellipsis, maxLines: 2)),
+                                    Expanded(
+                                        child: Row(mainAxisAlignment: MainAxisAlignment.end, mainAxisSize: MainAxisSize.min, children: [
+                                      Expanded(child: Text(index['extension'], textAlign: TextAlign.end, overflow: TextOverflow.ellipsis)),
+                                      const SizedBox(width: 6),
+                                      const Icon(Icons.call, color: Colors.green)
+                                    ]))
+                                  ])))
+                      ]))
+          ]),
+        ));
   }
 }

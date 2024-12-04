@@ -366,7 +366,7 @@ class ContactAPI {
     }
   }
 
-  getListZaloAPI() async {
+  Future getListZaloAPI() async {
     try {
       var rs = await _apiDioHttpProvider.dioGetRequest('v2/zalo/getZaloCallConfig');
       return rs;
@@ -381,9 +381,9 @@ class ContactAPI {
       subID.remove(mainID);
       String result = subID.join(",");
       var rs = await _apiDioHttpProvider.dioPostRequest('v2/contact/megerContact', params: {'mainID': mainID, 'subID': result});
-      print('Ket qua sau khi merge :${rs}');
+      print('Ket qua sau khi merge :$rs');
       return rs;
-    } catch (e) {
+    } on AppException catch (e) {
       print("handleMergeContact RESPONSE $e");
       return Future.error(e);
     }

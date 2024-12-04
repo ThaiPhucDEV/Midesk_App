@@ -386,7 +386,7 @@ class _SettingScreenState extends State<SettingScreen> with SipListener {
     } else {
       name = userData.level;
     }
-    var extensionNumber = getInfoExtension() ?? translation(context).unknow;
+    var extension = getInfoExtension() ?? translation(context).unknow;
 
     var _pageSize = MediaQuery.of(context).size.height;
     String firstName = userData.firstname;
@@ -637,11 +637,8 @@ class _SettingScreenState extends State<SettingScreen> with SipListener {
                           // width: SizeExtension.screenWidth! * 0.50,
                           child: Row(mainAxisAlignment: MainAxisAlignment.start, children: [
                         Text(translation(context).extensionst, style: const TextStyle(fontWeight: FontWeight.w500)),
-                        const SizedBox(width: 40),
-                        Container(
-                          padding: const EdgeInsets.symmetric(vertical: 2.0),
-                          child: Text(extensionNumber, style: const TextStyle(fontSize: 15)),
-                        ),
+                        const SizedBox(width: 48.0),
+                        Container(padding: const EdgeInsets.symmetric(vertical: 2.0), child: Text(extension, style: const TextStyle(fontSize: 15)))
                       ])),
                       const SizedBox(height: 5.0),
                       Row(

@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:midesk/network/app_exception.dart';
 import 'package:midesk/network/constants_base.dart';
 
 import '../network/rest_api.dart';
@@ -41,6 +42,25 @@ class FirebaseTokenRepository {
       return response;
     } catch (e) {
       print("[DEBUG SIP CONFIG] ${e.toString()}");
+    }
+  }
+
+  // get user config
+  Future fetchListExtension({int page = 1, int limit = 10, String search = ''}) async {
+    try {
+      var params = {
+        'page': page,
+        'limit': limit,
+        if (search.isNotEmpty) "search": "extension<=>$search",
+      };
+      final response = await apiDioHttpProvider.dioGetRequest(ConstantBase.getExtensions, params: params);
+      print("[DEBUG SIP getExtensions] ${response.toString()}");
+      return response;
+    } on AppException catch (e) {
+      if (e is PageNotFoundException) {
+        print("[DEBUG SIP CONFIG] ${e.toString()}");
+        return e;
+      }
     }
   }
 }

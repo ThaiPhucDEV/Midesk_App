@@ -122,10 +122,11 @@ Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
     await CallKeep.instance.showMissCallNotification(config);
     return;
   }
-  if (type == "incoming") {
+  if (type == "alert") {
     bool isLocked = (await isLockScreen()) ?? true;
     if (isLocked == false) {
       if (PreferenceUtils.getBool(PrefKey.isAllowLaunchApp) == true && await Permission.systemAlertWindow.isGranted) {
+        print('lock screen');
         return;
       }
     }

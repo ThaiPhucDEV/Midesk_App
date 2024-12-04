@@ -30,7 +30,7 @@ class CallCubit extends Cubit<AppCallState> implements MiFoneHelperListener {
   late bool isCallOut;
   late bool isLaunchedApp;
   final assetsAudioPlayer = AudioPlayer();
-  late bool isFromPusher;
+  bool isFromPusher = false;
   static bool isReferCall = false;
   int countTime = 0;
   bool isHold = false;

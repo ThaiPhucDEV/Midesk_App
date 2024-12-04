@@ -17,8 +17,6 @@ import '../utils/app_string.dart';
 
 class ContactsRepo {
   ContactAPI api = ContactAPI();
-  final DioHttpProvider _apiDioHttpProvider = locator<DioHttpProvider>();
-
 // list contacts
   Future fetchContacts({int page = 1, String search = ''}) async {
     try {
