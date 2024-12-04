@@ -146,7 +146,7 @@ class _DialerPhoneState extends State<DialerPhone> {
                   icon: widget.keyboard == StateKeyboard.Transfer ? Icons.phone_forwarded_rounded : Icons.add,
                   onPressed: (p0) async {
                     if (widget.keyboard == StateKeyboard.Transfer) {
-                      // BlocProvider.of<CallCubit>(context).referCall(_textController.text);
+                      BlocProvider.of<CallCubit>(context).referCall(_textController.text);
                       Navigator.pop(context);
                     } else {}
                     // if (ShowHideInfo.isValidLengthPhone(_textController.text)) {

@@ -438,67 +438,52 @@ class CallingPageState extends State<CallingPage> with TickerProviderStateMixin,
             return curr is BuildOptionCallState;
           }, builder: (context, state) {
             return Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.center, children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                mainAxisAlignment: MainAxisAlignment.start,
-                children: [
-                  GestureDetector(
-                    onTap: () {
-                      if (SipCubit.currentCallState == CallStateEnum.STREAM || SipCubit.lengthPhone <= 4) {
-                        return;
-                      }
-                      SipCubit.listContextKeyboard.add(2);
-                      MyNavigator.pushScreen(context, DialerPhone(keyboard: StateKeyboard.Keyboard));
-                    },
-                    child: buildButtonAction(
-                      context,
-                      Icons.dialpad,
-                      "Keyboard",
-                      false,
-                    ),
+              Row(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.start, children: [
+                GestureDetector(
+                  onTap: () {
+                    if (SipCubit.currentCallState == CallStateEnum.STREAM || SipCubit.lengthPhone <= 4) {
+                      return;
+                    }
+                    SipCubit.listContextKeyboard.add(2);
+                    MyNavigator.pushScreen(context, DialerPhone(keyboard: StateKeyboard.Keyboard));
+                  },
+                  child: buildButtonAction(
+                    context,
+                    Icons.dialpad,
+                    "Keyboard",
+                    false,
                   ),
-                  const Spacer(),
-                  GestureDetector(
-                      onTap: () {
-                        if (SipCubit.currentCallState != CallStateEnum.PROGRESS) callCubit.toggleHold();
-                      },
-                      child: buildButtonAction(
-                        context,
-                        Icons.pause,
-                        "Hold",
-                        callCubit.isHold,
-                      )),
-                  const Spacer(),
-                  GestureDetector(
+                ),
+                const Spacer(),
+                GestureDetector(
+                    onTap: () {
+                      if (SipCubit.currentCallState != CallStateEnum.PROGRESS) callCubit.toggleHold();
+                    },
+                    child: buildButtonAction(context, Icons.pause, "Hold", callCubit.isHold)),
+                const Spacer(),
+                GestureDetector(
                     onTap: () {
                       callCubit.toggleMute();
                     },
-                    child: buildButtonAction(
-                      context,
-                      Icons.keyboard_voice_outlined,
-                      "Mute",
-                      callCubit.isMute,
-                    ),
-                  ),
-                ],
-              ),
+                    child: buildButtonAction(context, Icons.keyboard_voice_outlined, "Mute", callCubit.isMute))
+              ]),
               const SizedBox(height: 24),
               Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                 GestureDetector(
-                  onTap: () {
-                    if (SipCubit.currentCallState == CallStateEnum.CONFIRMED ||
-                        (SipCubit.lengthPhone > 4 && SipCubit.currentCallState != CallStateEnum.STREAM)) {
-                      SipCubit.listContextTransfer.add(2);
-                      print('open of show dialog ${SipCubit.listContextTransfer}');
-                      showDialog(context: context, builder: (context) => DialogTransfer(callCubit: callCubit)).then((value) {
-                        var dd = SipCubit.listContextTransfer;
-                        dd.remove(2);
-                        print('pop of show dialog $dd');
-                      });
-                    }
-                  },
-                  child: buildButtonAction(context, Icons.phone_forwarded, "Transfer", false),
-                ),
+                    onTap: () {
+                      //handle case extension call extension
+                      if (SipCubit.lengthPhone > 4 && SipCubit.currentCallState == CallStateEnum.CONFIRMED ||
+                          (SipCubit.lengthPhone > 4 && SipCubit.currentCallState != CallStateEnum.STREAM)) {
+                        SipCubit.listContextTransfer.add(2);
+                        print('open of show dialog ${SipCubit.listContextTransfer}');
+                        showDialog(context: context, builder: (context) => DialogTransfer(callCubit: callCubit)).then((value) {
+                          var dd = SipCubit.listContextTransfer;
+                          dd.remove(2);
+                          print('pop of show dialog $dd');
+                        });
+                      }
+                    },
+                    child: buildButtonAction(context, Icons.phone_forwarded, "Transfer", false)),
                 const Spacer(),
                 GestureDetector(
                   onTap: () => callCubit.toggleSpeaker(),
@@ -639,7 +624,11 @@ class _DialogTransferState extends State<DialogTransfer> {
           OutlinedButton(
               onPressed: () {
                 SipCubit.listContextTransfer.add(3);
-                MyNavigator.pushScreen(context, DialerPhone(keyboard: StateKeyboard.Transfer));
+                // MyNavigator.pushScreen(context, DialerPhone(keyboard: StateKeyboard.Transfer));
+                Navigator.push(context, MaterialPageRoute(builder: (context) => DialerPhone(keyboard: StateKeyboard.Transfer))).then((value) {
+                  var dd = SipCubit.listContextTransfer;
+                  dd.remove(3);
+                });
               },
               style: OutlinedButton.styleFrom(backgroundColor: Colors.green, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
               child: const Icon(
