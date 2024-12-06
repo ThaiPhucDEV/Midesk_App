@@ -1,18 +1,11 @@
 import 'dart:developer';
 
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter/widgets.dart';
-import 'package:is_lock_screen/is_lock_screen.dart';
-import 'package:midesk/bloc/call/state.dart';
 import 'package:midesk/bloc/home/home_cubit.dart';
 import 'package:midesk/bloc/home/home_state.dart';
 import 'package:midesk/bloc/order/order_cubit.dart';
-import 'package:midesk/bloc/sip/state.dart';
 import 'package:midesk/constants.dart';
-import 'package:midesk/model/call/sip_info.dart';
+import 'package:midesk/repositories/call_repository.dart';
 import 'package:midesk/repositories/order_repository.dart';
-import 'package:midesk/screen/home_screen/bottomNav/setting/screen/Setting_screen.dart';
 import 'package:midesk/screen/home_screen/bottomNav/setting/screen/module_order/screen_order.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/export/export_main.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/export/export_new_ticket.dart';
@@ -22,19 +15,14 @@ import 'package:midesk/screen/home_screen/bottomNav/ticket/screen/screen_newTick
 import 'package:midesk/service/call_service.dart';
 import 'package:midesk/service/libs/dart_sip/src/constants.dart';
 import 'package:midesk/service/libs/dart_sip/src/mifone_helper.dart';
-import 'package:midesk/utils/aes_cruypto.dart';
 import 'package:midesk/utils/app_method_channel.dart';
 import 'package:mitek_callkeep/mitek_callkeep.dart';
-import 'package:permission_handler/permission_handler.dart';
 import 'package:uuid/uuid.dart';
 
 import 'bloc/call/cubit.dart';
 import 'bloc/close_chat/close_chat_cubit.dart';
 import 'bloc/contact_bloc/cubit/contact_cubit.dart';
 import 'bloc/sip/cubit.dart';
-import 'bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
-import 'lang/l10n/language_constant.dart';
-import 'model/home/contacts/contact.dart';
 import 'network/api_provider/ticket_api.dart';
 import 'screen/chat/chat_screen.dart';
 
@@ -70,19 +58,13 @@ class ListenRejectCallSip implements MiFoneHelperListener {
   void registrationStateChanged(RegistrationState state) {}
 
   @override
-  void onNewMessage(MiFoneMessageRequest msg) {
-    // TODO: implement onNewMessage
-  }
+  void onNewMessage(MiFoneMessageRequest msg) {}
 
   @override
-  void onNewNotify(Notify ntf) {
-    // TODO: implement onNewNotify
-  }
+  void onNewNotify(Notify ntf) {}
 
   @override
-  void transportStateChanged(TransportState state) {
-    // TODO: implement transportStateChanged
-  }
+  void transportStateChanged(TransportState state) {}
 }
 
 @pragma('vm:entry-point')
@@ -100,7 +82,6 @@ Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
     return;
   }
   if (type == "endcall") {
-    await PreferenceUtils.setBool(PrefKey.isLaunchedApp, false);
     await CallKeep.instance.endAllCalls();
     final callKeepBaseConfig = CallKeepBaseConfig(
       appName: 'MiDesk',
@@ -130,14 +111,10 @@ Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
     return;
   }
   if (type == "alert") {
-    bool isLocked = (await isLockScreen()) ?? true;
-    if (isLocked == false) {
-      if (PreferenceUtils.getBool(PrefKey.isAllowLaunchApp) == true &&
-          await Permission.systemAlertWindow.isGranted) {
-        print('lock screen');
-        return;
-      }
-    }
+    String callId = data['call-id'];
+    CallRepository.init();
+    bool isActiveCall = await CallRepository.instance.checkActiveCall(callId);
+    if (!isActiveCall) return;
     String callNum = data['call-num'];
     String displayName = callNum;
     await PreferenceUtils.setString(PrefKey.prevCallNum, callNum);
@@ -174,11 +151,13 @@ Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
       if (event == null) return;
       switch (event.type) {
         case CallKeepEventType.callAccept:
+          await PreferenceUtils.setString(PrefKey.callId, callId);
           await PreferenceUtils.setBool(PrefKey.isAnswerCall, true);
           break;
         case CallKeepEventType.callDecline:
           await PreferenceUtils.setBool(PrefKey.isIncomingFromFCM, false);
-          print("DECLINED =========================================");
+          bool isOk = await CallRepository.instance.pushEndCallRemain(callId);
+          if (!isOk) return;
           MiFoneHelper helper = MiFoneHelper();
           helper.addMiFoneHelperListener(ListenRejectCallSip(helper));
           CallService.registerSip(helper: helper);
@@ -205,6 +184,7 @@ Future main() async {
   await SingletonService().setupLocator();
   await PreferenceUtils.init();
   await dotenv.load(fileName: ".env");
+  CallRepository.init();
   Bloc.observer = MyBlocObserver();
   await Firebase.initializeApp();
   await FirebaseMessaging.instance.requestPermission(

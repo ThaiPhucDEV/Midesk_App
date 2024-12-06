@@ -3,7 +3,6 @@ import 'dart:ui';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:midesk/utils/action/app_dialog.dart';
 
 import '../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import '../../screen/home_screen/export_home.dart';
@@ -293,7 +292,8 @@ class HomeScreenState extends State<HomeScreen>
           SipCubit.instance.isOpenInFile = false;
           return;
         }
-        if (!SipCubit.instance.helper.registered) CallService.registerSip(helper: SipCubit.instance.helper);
+        if (!SipCubit.instance.helper.registered)
+          CallService.registerSip(helper: SipCubit.instance.helper);
       } else if (state == AppLifecycleState.inactive) {
         if (SipCubit.instance.helper.registered ||
             SipCubit.instance.helper.connecting) {
@@ -312,40 +312,24 @@ class HomeScreenState extends State<HomeScreen>
     }
   }
 
-  Future<void> checkOverlayPermission() async {
-    final isGranted = await Permission.systemAlertWindow.isGranted;
-    if (!isGranted) {
-      AppDialog.requestOverlay(context: context);
-    } else {
-      PreferenceUtils.setBool(PrefKey.isAllowLaunchApp, true);
-    }
-  }
-
   void init() async {
-    SipCubit.instance.initCubit();
-    if (Platform.isAndroid &&
-        PreferenceUtils.getBool(PrefKey.isAllowLaunchApp) == null) {
-      checkOverlayPermission();
-    }
     bool isIncomingFromPusher = await checkIncomingFlag();
     if (isIncomingFromPusher) {
-      bool isLaunchedApp = false;
-      if (Platform.isAndroid) {
-        isLaunchedApp = PreferenceUtils.getBool(PrefKey.isLaunchedApp) ?? false;
-      }
       var phoneContact = PreferenceUtils.getString(PrefKey.prevCallNum);
       Navigator.push(
         context,
         MaterialPageRoute(
           builder: (context) => CallingPage(
-              isCallOut: !isLaunchedApp,
-              isFromPusher: isIncomingFromPusher,
-              isLaunchedApp: isLaunchedApp,
-              extension: PreferenceUtils.getString(PrefKey.prevCallNum) ??
-                  "Incoming call",
-              displayName: phoneContact ?? "Incoming call"),
+            isCallOut: true,
+            isFromPusher: isIncomingFromPusher,
+            extension: PreferenceUtils.getString(PrefKey.prevCallNum) ??
+                "Incoming call",
+            displayName: phoneContact ?? "Incoming call",
+          ),
         ),
       ).whenComplete(() => CallingPageState.callCubit.disposeWave());
+    } else {
+      SipCubit.instance.initCubit();
     }
     //call api for chat save to isar
     initialChat();

@@ -27,11 +27,9 @@ import 'package:midesk/screen/home_screen/bottomNav/ticket/component/avatar_widg
 import 'package:midesk/screen/home_screen/bottomNav/ticket/export/export_ticket_detail.dart';
 import 'package:midesk/service/call_service.dart';
 import 'package:midesk/utils/accessories/size/scale_size.dart';
-import 'package:midesk/utils/action/app_dialog.dart';
 import 'package:midesk/utils/preference_utils.dart';
 import 'package:midesk/utils/validator/custom_validator.dart';
 import 'package:package_info_plus/package_info_plus.dart';
-import 'package:permission_handler/permission_handler.dart';
 
 import '../../../../../bloc/chat_bloc/chat_cubit.dart';
 import '../../../../../bloc/home/home_state.dart';
@@ -55,7 +53,6 @@ class _SettingScreenState extends State<SettingScreen> with SipListener {
   String? valueSip = '';
   String? userExtension = '';
   bool checkRegister = false;
-  bool canAutoLaunch = false;
   Timer? _timer;
   late SettingCubit cubit;
   late NotificationCubit cubit2;
@@ -73,25 +70,8 @@ class _SettingScreenState extends State<SettingScreen> with SipListener {
     }
   }
 
-  Future<bool> checkLaunchApp({bool isFromSettingApp = false}) async {
-    bool isGranted = await Permission.systemAlertWindow.isGranted;
-    if (isGranted) {
-      canAutoLaunch =
-          PreferenceUtils.getBool(PrefKey.isAllowLaunchApp) ?? false;
-      if (isFromSettingApp) {
-        setState(() {});
-      }
-    } else {
-      setState(() {
-        canAutoLaunch = false;
-      });
-    }
-    return canAutoLaunch;
-  }
-
   @override
   void initState() {
-    if (Platform.isAndroid) checkLaunchApp();
     SipCubit.addSipObserve(this);
     checkRegister = SipCubit.instance.helper.registered;
     getLocale().then((value) {
@@ -983,36 +963,6 @@ class _SettingScreenState extends State<SettingScreen> with SipListener {
                             //     });
                           },
                         ),
-                      if (Platform.isAndroid)
-                        GestureDetector(
-                          onTap: () => handleLaunchApp(!canAutoLaunch),
-                          child: Container(
-                            margin: const EdgeInsets.only(top: 8.0),
-                            height: 35.0,
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                buildButton(
-                                    icon: Icons.launch,
-                                    data: "\t" +
-                                        translation(context).autoLaunchApp),
-                                Switch(
-                                  value: canAutoLaunch,
-                                  onChanged: handleLaunchApp,
-                                  inactiveTrackColor: canAutoLaunch
-                                      ? Colors.green
-                                      : Colors.grey,
-                                  activeTrackColor: canAutoLaunch
-                                      ? Colors.green
-                                      : Colors.grey,
-                                  activeColor: canAutoLaunch
-                                      ? Colors.white
-                                      : Colors.white,
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
                       if (kDebugMode)
                         Column(
                           mainAxisSize: MainAxisSize.min,
@@ -1219,31 +1169,6 @@ class _SettingScreenState extends State<SettingScreen> with SipListener {
         ],
       ),
     );
-  }
-
-  void handleLaunchApp(bool canLaunch) async {
-    if (canLaunch) {
-      canAutoLaunch = await Permission.systemAlertWindow.isGranted;
-      if (!canAutoLaunch) {
-        SipCubit.instance.isBlockLife = true;
-        canAutoLaunch =
-            (await Permission.systemAlertWindow.request()).isGranted;
-        SipCubit.instance.isBlockLife = false;
-      } else {
-        PreferenceUtils.setBool(PrefKey.isAllowLaunchApp, true);
-      }
-      setState(() {});
-    } else {
-      AppDialog.warningLaunchApp(
-        context: context,
-        onOk: () {
-          setState(() {
-            canAutoLaunch = false;
-          });
-        },
-        onCancel: () {},
-      );
-    }
   }
 
   String? getInfoExtension() {

@@ -8,6 +8,7 @@ import 'package:midesk/bloc/sip/cubit.dart';
 import 'package:midesk/model/call/sip_info.dart';
 import 'package:midesk/utils/aes_cruypto.dart';
 import 'package:midesk/utils/app_method_channel.dart';
+import 'package:midesk/utils/preference_utils.dart';
 
 import 'libs/dart_sip/src/mifone_helper.dart';
 
@@ -48,6 +49,15 @@ class CallService {
     return DecryptionUtil.getSipInfo();
   }
 
+  static Future<void> disableFlagIncoming() async {
+    if (Platform.isAndroid) {
+      await PreferenceUtils.setBool(PrefKey.isIncomingFromFCM, false);
+    } else {
+      await AppMethodChannel.instance
+          .invokeMethod(MethodKey.disableFlagIncoming);
+    }
+  }
+
   static Future<void> registerSip({
     Function? onSipNone,
     required MiFoneHelper helper,
@@ -82,8 +92,7 @@ class CallService {
   }
 
   static Future<void> closeApp() async {
-    print('close app CallService::');
-
+    await disableFlagIncoming();
     if (Platform.isAndroid) {
       await SystemNavigator.pop(animated: true);
       exit(0);
