@@ -31,7 +31,7 @@ class ScreenInformation extends StatefulWidget {
 
   int id;
   String contactType = 'contact';
-  TypeScreen? type;
+  TypeScreen type;
   String idKey;
   TypeContact tContact;
   late ContactsRepo contactsRepo;
@@ -142,7 +142,7 @@ class _ScreenInformationState extends State<ScreenInformation> {
                           idKey: widget.idKey,
                           tContact: widget.tContact,
                           // contact: state.contact,
-                          type: widget.type!),
+                          type: widget.type),
                       ScreenTicketsContact(
                           id: widget.id,
                           contact: state.contact,

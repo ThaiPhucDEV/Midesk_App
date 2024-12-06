@@ -31,7 +31,7 @@ enum StatusDetail {
   loadingDataCategory,
   exitsTagLabel,
   updateTagLabelFail,
-  timeOutRequest,
+  handleByStatus,
   noInternet,
   failure,
   failureSearch,
@@ -111,10 +111,11 @@ class TicketDetailState extends Equatable {
   bool isSelect;
   int selectId;
   bool alertSelectMerge;
-  List<Macros> macros = [];
+  List<ParentMacro> macros = [];
   Macros dataMic;
   String currentTime;
   String titleFirst;
+  String? isSelected;
   bool sizeTicketMerge;
   bool isSelectMacro;
   //parent child
@@ -137,6 +138,7 @@ class TicketDetailState extends Equatable {
   TicketDetailState(
       {this.ticketStatus = StatusDetail.init,
       this.idTicketCalled = '',
+      this.isSelected = '',
       this.roomCalled = '',
       this.mess = ' ',
       this.selectedEvent = const EventTicket.empty(),
@@ -255,9 +257,10 @@ class TicketDetailState extends Equatable {
       String? mess,
       String? titleFirst,
       String? roomCalled,
+      String? isSelected,
       String? idTicketCalled,
       Macros? dataMic,
-      List<Macros>? macros,
+      List<ParentMacro>? macros,
       bool? isVisible,
       bool? sizeTicketMerge,
       bool? alertSelectMerge,
@@ -303,6 +306,7 @@ class TicketDetailState extends Equatable {
       String? category,
       String? label}) {
     return TicketDetailState(
+        isSelected: isSelected ?? this.isSelected,
         changeFiles: changeFiles ?? this.changeFiles,
         isModeAddEvent: isModeAddEvent ?? this.isModeAddEvent,
         currentTime: currentTime ?? this.currentTime,
@@ -394,6 +398,7 @@ class TicketDetailState extends Equatable {
   @override
   // TODO: implement props
   List<Object?> get props => [
+        isSelected,
         isModeAddEvent,
         changeFiles,
         currentTime,

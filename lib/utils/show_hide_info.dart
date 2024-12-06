@@ -10,6 +10,13 @@ class ShowHideInfo {
     return regex.hasMatch(phoneNumber);
   }
 
+  static bool isValidLengthPhone(String phoneNumber) {
+    // Biểu thức chính quy kiểm tra đầu số và độ dài của số điện thoại
+    // RegExp regex = RegExp(r'^(84|0)([3|5|7|8|9])\d{9,11}$');
+    RegExp regex = RegExp(r'^\d{1,15}$');
+    return regex.hasMatch(phoneNumber);
+  }
+
   static String maskPhoneNumber(String input) {
     // Biểu thức chính quy để tìm số điện thoại trong chuỗi
     RegExp regex = RegExp(r'\d{7,11}');
@@ -19,12 +26,13 @@ class ShowHideInfo {
       return input;
     } else {
       return input.replaceAllMapped(regex, (match) {
-        String phoneNumber = match.group(0)!;
+        String? phoneNumber = match.group(0);
+        print("phone numberr $phoneNumber");
         // Kiểm tra số điện thoại có hợp lệ không
-        if (isValidPhoneNumber(phoneNumber)) {
-          return phoneNumber = phoneNumber.replaceRange(data.email.start, phoneNumber.length - 2, '*' * (phoneNumber.length - 4));
+        if (isValidPhoneNumber(phoneNumber ?? "")) {
+          return phoneNumber = phoneNumber?.replaceRange(data.email.start, phoneNumber.length - 2, '*' * (phoneNumber.length - 4)) ?? "";
         }
-        return phoneNumber;
+        return phoneNumber ?? "";
       });
     }
   }

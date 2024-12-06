@@ -50,6 +50,14 @@ class TicketsCubit extends Cubit<TicketsState> {
     });
   }
 
+//Search contact //Call this function when there are incoming and outgoing calls
+  static Future getContactByPhone(String phone) async => await TicketRepository().getContactByPhone(phone);
+
+  //add float button call
+  updateButtonCall(bool data) {
+    emit(state.copyWith(addButtonCall: data, status: StateStatus.success));
+  }
+
 //delete multiple tickets
   Future removeMultipleTicket() async {
     try {
@@ -118,7 +126,7 @@ class TicketsCubit extends Cubit<TicketsState> {
     emit(state.copyWith(status: StateStatus.searchLoading));
     var data = await repository.fetchRequester(name: name);
     agents = data.data;
-    emit(TicketsState(searchedAgents: data.data, status: StateStatus.success, channels: state.channels));
+    emit(TicketsState(searchedAgents: data.data, channels: state.channels)); //status: StateStatus.success,
   }
 
 //search agent by name
@@ -128,10 +136,8 @@ class TicketsCubit extends Cubit<TicketsState> {
       agents = await repository.fetchAgentByNameRepo(name);
       print('DATA AGENT SEARCHED: $agents');
       state.searchedAgents = agents;
-      // emit(TicketsState(status: StateStatus.success, searchedAgents: agents, channels: state.channels));
       emit(state.copyWith(status: StateStatus.success, searchedAgents: agents, channels: state.channels));
     } catch (e) {
-      print(e);
       state.searchedAgents = [];
       emit(state.copyWith(status: StateStatus.success, searchedAgents: state.searchedAgents, channels: state.channels));
     }
@@ -148,6 +154,10 @@ class TicketsCubit extends Cubit<TicketsState> {
   //initial socket
   void initSocket() {
     socket.connect();
+    socket.openTicket((p0) {
+      //handle update when call
+      print("open ticket TicketsCubit $p0");
+    });
     socket.insertTicket(
       (data) async {
         int id = locator.get<UserLocator>().getId();
@@ -833,7 +843,7 @@ class TicketsCubit extends Cubit<TicketsState> {
 //try catch error
   void tryCatchError(AppException e, {bool alert = false}) {
     if (e is TimeOutException) {
-      emit(state.copyWith(status: StateStatus.handleByStatusCode, message: 'TimeOutException'));
+      // emit(state.copyWith(status: StateStatus.handleByStatusCode, message: 'TimeOutException'));
     } else if (e is NoInternet) {
       if (alert) {
         emit(state.copyWith(status: StateStatus.noInternet, message: 'noInternet'));
@@ -914,7 +924,8 @@ class TicketsCubit extends Cubit<TicketsState> {
         } else {
           emit(state.copyWith(canLoadmore: true));
         }
-        emit(state.copyWith(contacts: value, status: StateStatus.success, filterTimeTicketContact: filter, filterTicketStatus: filterTicketStatus));
+        emit(state.copyWith(
+            contacts: value, page: 1, status: StateStatus.success, filterTimeTicketContact: filter, filterTicketStatus: filterTicketStatus));
       }).onError((String error, stackTrace) {
         emit(state.copyWith(status: StateStatus.failure, message: error));
       });
@@ -926,9 +937,7 @@ class TicketsCubit extends Cubit<TicketsState> {
 //load more data ticket for contact
   Future<void> loadMoreTicketsContact({bool refresh = true, int? id}) async {
     emit(state.copyWith(canLoadmore: true));
-    if (state.canLoadmore == false) {
-      return;
-    }
+    if (state.canLoadmore == false) return;
     emit(state.copyWith(page: state.page + 1));
     await repository
         .fetchTicketContacts(page: state.page, id: id!, filter: state.filterTimeTicketContact, filterTicketStatus: state.filterTicketStatus)

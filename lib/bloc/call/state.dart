@@ -2,18 +2,26 @@ import 'dart:ui';
 
 class AppCallState {}
 
-enum AppCallingStateEnum { end, answer, disableButton, incoming, callOut }
+enum AppCallingStateEnum {
+  end,
+  answer,
+  disableButton,
+  incoming,
+  callOut,
+  failed
+}
 
 class AppCallingState extends AppCallState {
   AppCallingStateEnum callingState;
-  bool isOpeningTicketPage = false;
-
-  AppCallingState(
-    this.callingState,
-  );
+  AppCallingState(this.callingState);
 }
 
 class BuildWaveState extends AppCallState {}
+
+class BuildDisplayName extends AppCallState {
+  String name;
+  BuildDisplayName(this.name);
+}
 
 class SipCallState extends AppCallState {
   Color color;

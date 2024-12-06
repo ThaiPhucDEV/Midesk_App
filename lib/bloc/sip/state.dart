@@ -1,5 +1,3 @@
-
-
 import '../../service/libs/dart_sip/src/mifone_helper.dart';
 
 class SipState {}

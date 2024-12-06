@@ -17,6 +17,11 @@ class OrderCubit extends Cubit<OrderState> {
     });
   }
 
+//update state enableFilter
+  changeStateFilter(bool data) {
+    emit(state.copyWith(enableFilter: data, status: OrderStatus.loaded));
+  }
+
 // get list order
   void fetchListOrder({String? search, bool loadMore = false, int? page}) async {
     try {
@@ -42,7 +47,7 @@ class OrderCubit extends Cubit<OrderState> {
 //try catch error
   void tryCatchError(AppException e) {
     if (e is TimeOutException) {
-      emit(state.copyWith(status: OrderStatus.failure));
+      // emit(state.copyWith(status: OrderStatus.failure));
     } else if (e is PageNotFoundException) {
       emit(state.copyWith(status: OrderStatus.empty, message: 'not found', orders: [], loadMore: null));
     } else if (e is ManyRequestException) {

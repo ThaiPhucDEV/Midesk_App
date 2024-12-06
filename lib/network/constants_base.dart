@@ -20,6 +20,7 @@ class ConstantBase {
 
   // User Config SIP
   static String getUserConfigSIP = "v3/call/infor";
+  static String getExtensions = "v3/call/extension";
 
   //Chat
   static String getAllChat = "v3/chat"; // Future fetchChat

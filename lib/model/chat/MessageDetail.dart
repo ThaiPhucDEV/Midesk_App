@@ -185,7 +185,7 @@ class BaseMessenger extends Equatable {
 
   @override
   String toString() {
-    return 'BaseMessenger(img&link $image ,isLike $isLike,channel: $channel, message: $message, groupid: $groupid, pageId: $pageId, keyId: $keyId, idKey: $idKey, userId: $userId, createdBy: $createdBy, id: $id, reply: $reply, replyby: $replyby, name: $name, item: $item, datecreate: $datecreate, avatar: $avatar, sender: $sender)';
+    return 'BaseMessenger(img&link $image ,photo:: $photo ,isLike $isLike,channel: $channel, message: $message, groupid: $groupid, pageId: $pageId, keyId: $keyId, idKey: $idKey, userId: $userId, createdBy: $createdBy, id: $id, reply: $reply, replyby: $replyby, name: $name, item: $item, datecreate: $datecreate, avatar: $avatar, sender: $sender)';
   }
 
   BaseMessenger copyWith({

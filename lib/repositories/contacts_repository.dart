@@ -17,8 +17,6 @@ import '../utils/app_string.dart';
 
 class ContactsRepo {
   ContactAPI api = ContactAPI();
-  final DioHttpProvider _apiDioHttpProvider = locator<DioHttpProvider>();
-
 // list contacts
   Future fetchContacts({int page = 1, String search = ''}) async {
     try {
@@ -433,6 +431,14 @@ class ContactsRepo {
       var data = await api.getListZaloAPI();
       var result = (data['data'] as List).map((e) => ZaloId.fromJson(e)).toList();
       return result;
+    } on AppException catch (e) {
+      return Future.error(e);
+    }
+  }
+
+  Future handleMergeContact({String mainID = '', List<String> subID = const []}) async {
+    try {
+      return await api.handleMergeContact(mainID: mainID, subID: subID);
     } on AppException catch (e) {
       return Future.error(e);
     }

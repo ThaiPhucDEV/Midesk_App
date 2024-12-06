@@ -39,7 +39,7 @@ class _ScreenCommentState extends State<ScreenComment> {
   Widget buildSuccess(ChatState state, {int? index = -1}) {
     return RefreshIndicator(
         onRefresh: () async {
-          _cubit.fetchChats(index: 1, isBackChat: true, loadingShadow: true);
+          _cubit.fetchChats(index: 1, isBackChat: true, loadingShadow: true, pageChat: state.pageChat);
         },
         child: Column(
           children: [
@@ -105,7 +105,7 @@ class _ScreenCommentState extends State<ScreenComment> {
     ).then((value) {
       if (!ChatCubit.enableFilterChat) {
         // _cubit.fetchChats(index: 1, isBackChat: true);
-        _cubit.fetchChats(index: 1);
+        _cubit.fetchChats(index: 1, pageChat: state.pageChat);
       }
       ChatCubit.isContextDetail = false;
     });

@@ -65,25 +65,17 @@ class LoginFormState extends State<LoginForm> {
   VersionKey? valueSelected;
   String? valueVersion;
   bool firstClickLogin = false;
-  List<VersionKey> keyDatas = [
-    VersionKey('Midesk Portal'),
-    VersionKey('Midesk Omni'),
-    VersionKey('Midesk Omni v3'),
-    if (kDebugMode) VersionKey('Midesk Uat'),
-  ];
   @override
   void initState() {
     super.initState();
     _initPackageInfo();
     String keyDomain = PreferenceUtils.getString('keyDomain') ?? "";
-
     valueVersion = keyDomain;
     customDomainController.text = keyDomain;
     if (customDomainController.text != '') {
       isCustomDomain = true;
     }
     //import
-    getKeyForVersion();
     _loadUserEmailPassword();
     //language
     getLocale().then((value) {
@@ -105,38 +97,16 @@ class LoginFormState extends State<LoginForm> {
     });
   }
 
-  void getKeyForVersion() {
-    switch (valueVersion) {
-      case "midesk-portal":
-        setState(() {
-          valueSelected = keyDatas[0];
-        });
-      case "midesk-omni":
-        setState(() {
-          valueSelected = keyDatas[1];
-        });
-      case "midesk-omni-v3":
-        setState(() {
-          valueSelected = keyDatas[2];
-        });
-
-      case "midesk-uat":
-        setState(() {
-          valueSelected = keyDatas[3];
-        });
-    }
-  }
-
   void scrollBottom() {
     scrollController.animateTo(50.0, curve: Curves.easeOut, duration: const Duration(milliseconds: 100));
   }
 
   Future<void> _initPackageInfo() async {
     PackageInfo.fromPlatform().then((packageInfo) {
-      print('[DEVICE INFO] appName: ' + packageInfo.appName);
-      print('[DEVICE INFO] packageName: ' + packageInfo.packageName);
-      print('[DEVICE INFO] version: ' + packageInfo.version);
-      print('[DEVICE INFO] buildNumber: ' + packageInfo.buildNumber);
+      print('[DEVICE INFO] appName: ${packageInfo.appName}');
+      print('[DEVICE INFO] packageName: ${packageInfo.packageName}');
+      print('[DEVICE INFO] version: ${packageInfo.version}');
+      print('[DEVICE INFO] buildNumber: ${packageInfo.buildNumber}');
       setState(() {
         version = packageInfo.version;
       });
@@ -166,7 +136,7 @@ class LoginFormState extends State<LoginForm> {
         backgroundColor: color,
         // padding: EdgeInsets.all(4.0),
         behavior: SnackBarBehavior.floating,
-        padding: color == kThemeApp ? EdgeInsets.all(4.0) : EdgeInsets.all(12.0),
+        padding: color == kThemeApp ? const EdgeInsets.all(4.0) : const EdgeInsets.all(12.0),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10.0)),
         content: color == kThemeApp
             ? Row(children: [
@@ -266,9 +236,7 @@ class LoginFormState extends State<LoginForm> {
         _isPassError = false;
       }
       if (!_isUserError! && !_isPassError!) {
-        BlocProvider.of<LoginBloc>(context).add(
-          LoginButtonPressed(username: Urtext.text, password: Passkeys.text, key: valueVersion),
-        );
+        BlocProvider.of<LoginBloc>(context).add(LoginButtonPressed(username: Urtext.text, password: Passkeys.text, key: valueVersion));
       }
       setState(() {
         firstClickLogin = true;
@@ -309,13 +277,13 @@ class LoginFormState extends State<LoginForm> {
       }
     }, child: BlocBuilder<LoginBloc, LoginState>(builder: (context, state) {
       return Scaffold(
-        resizeToAvoidBottomInset: false,
-        body: Center(
-          child: Form(
-              key: _formKey,
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(8.0, 0, 8.0, 0),
-                child: SingleChildScrollView(
+        body: ListView(
+          children: [
+            const SizedBox(height: 50),
+            Form(
+                key: _formKey,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(8.0, 0, 8.0, 0),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisAlignment: MainAxisAlignment.center,
@@ -439,7 +407,8 @@ class LoginFormState extends State<LoginForm> {
                             print('key valueVersion:: $valueVersion');
                           },
                           decoration: InputDecoration(
-                            labelText: translation(context).version,
+                            labelText: 'Domain',
+                            // labelText: translation(context).customDomain,
                             hintText: translation(context).pleaseEnterKey,
                             // suffixIcon: Icon(Icons.key)
                           ),
@@ -622,7 +591,7 @@ class LoginFormState extends State<LoginForm> {
                                         style: ButtonStyle(
                                             backgroundColor: MaterialStateProperty.all<Color>(const Color.fromARGB(255, 11, 147, 115)),
                                             shape: MaterialStateProperty.all<RoundedRectangleBorder>(RoundedRectangleBorder(
-                                                borderRadius: BorderRadius.circular(16.0), side: BorderSide(color: kThemeApp)))),
+                                                borderRadius: BorderRadius.circular(16.0), side: const BorderSide(color: kThemeApp)))),
                                         onPressed: _onLoginButtonPressed,
                                         child: Text(translation(context).login.toUpperCase(),
                                             style: const TextStyle(fontSize: 12.0, fontWeight: FontWeight.bold, color: Colors.white)))),
@@ -646,16 +615,16 @@ class LoginFormState extends State<LoginForm> {
                               Text(translation(context).remember)
                             ],
                           ),
-                          // if (kDebugMode)
-                          TextButton(
-                              onPressed: () {
-                                Navigator.push(context, MaterialPageRoute(
-                                  builder: (context) {
-                                    return ScreenSendOTP();
-                                  },
-                                ));
-                              },
-                              child: const Text("Forgot password", style: TextStyle(color: Colors.blue)))
+                          if (kDebugMode)
+                            TextButton(
+                                onPressed: () {
+                                  Navigator.push(context, MaterialPageRoute(
+                                    builder: (context) {
+                                      return ScreenSendOTP();
+                                    },
+                                  ));
+                                },
+                                child: const Text("Forgot password", style: TextStyle(color: Colors.blue)))
                         ],
                       ),
 
@@ -709,8 +678,8 @@ class LoginFormState extends State<LoginForm> {
                       //     )),
                     ],
                   ),
-                ),
-              )),
+                )),
+          ],
         ),
         bottomNavigationBar: SizedBox(
             height: 60.0,

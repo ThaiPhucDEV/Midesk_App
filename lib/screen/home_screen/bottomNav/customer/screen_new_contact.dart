@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:midesk/screen/home_screen/bottomNav/ticket/export/export_ticket_screen.dart';
 import 'package:midesk/utils/accessories/style/HexColor.dart';
 import 'package:midesk/bloc/contact_bloc/contact_new/contact_new_cubit.dart';
 import 'package:midesk/bloc/contact_bloc/contact_new/contact_new_state.dart';
@@ -18,14 +19,7 @@ import '../../../../utils/accessories/size/size.dart';
 import '../../../../utils/translateError.dart';
 import '../../../../utils/validator/custom_validator.dart';
 
-class ScreenNewContact extends StatefulWidget {
-  const ScreenNewContact({Key? key}) : super(key: key);
-
-  @override
-  State<ScreenNewContact> createState() => _ScreenNewContactState();
-}
-
-class _ScreenNewContactState extends State<ScreenNewContact> {
+class EditContact {
   TextEditingController editName = TextEditingController();
   TextEditingController editCompany = TextEditingController();
   TextEditingController editPosition = TextEditingController();
@@ -38,7 +32,38 @@ class _ScreenNewContactState extends State<ScreenNewContact> {
   TextEditingController editGroup = TextEditingController();
   TextEditingController editTag = TextEditingController();
   TextEditingController editOwner = TextEditingController();
+
+  void dispose() {
+    List<TextEditingController> list = [
+      editName,
+      editCompany,
+      editPosition,
+      editEmail,
+      editPhone,
+      editFacebook,
+      editZalo,
+      editAddress,
+      editRelationship,
+      editGroup,
+      editTag,
+      editOwner
+    ];
+    for (var e in list) {
+      e.dispose();
+    }
+  }
+}
+
+class ScreenNewContact extends StatefulWidget {
+  const ScreenNewContact({Key? key}) : super(key: key);
+
+  @override
+  State<ScreenNewContact> createState() => _ScreenNewContactState();
+}
+
+class _ScreenNewContactState extends State<ScreenNewContact> {
   late ContactNewCubit cubit;
+  EditContact controller = EditContact();
 
   final _formkey = GlobalKey<FormState>();
   @override
@@ -46,6 +71,13 @@ class _ScreenNewContactState extends State<ScreenNewContact> {
     // TODO: implement initState
     super.initState();
     cubit = BlocProvider.of<ContactNewCubit>(context);
+  }
+
+  @override
+  void dispose() {
+    // TODO: implement dispose
+    super.dispose();
+    controller.dispose();
   }
 
   @override
@@ -65,8 +97,11 @@ class _ScreenNewContactState extends State<ScreenNewContact> {
                   onPressed: () {
                     if (App.MyApp.network == NetworkStatus.connect) {
                       if (_formkey.currentState!.validate()) {
-                        DataContacts2 data =
-                            DataContacts2(fullname: editName.text, phone: editPhone.text, email: editEmail.text, address: editAddress.text);
+                        DataContacts2 data = DataContacts2(
+                            fullname: controller.editName.text,
+                            phone: controller.editPhone.text,
+                            email: controller.editEmail.text,
+                            address: controller.editAddress.text);
                         cubit.createContactCubit(contact: data);
                       }
                     } else {
@@ -137,7 +172,7 @@ class _ScreenNewContactState extends State<ScreenNewContact> {
       } else if (state.status == StateNewContact.submited) {
         Navigator.popUntil(context, (route) => route.isFirst);
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-            padding: EdgeInsets.all(12.0),
+            padding: const EdgeInsets.all(12.0),
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10.0)),
             content: Text(translation(context).success),
             behavior: SnackBarBehavior.floating,
@@ -154,6 +189,9 @@ class _ScreenNewContactState extends State<ScreenNewContact> {
           Navigator.pop(context);
         });
       }
+      if (state.message == 'TimeOutException') {
+        Navigator.pop(context);
+      }
     }, builder: (context, state) {
       if (state.status == StateNewContact.success) {
         return Padding(
@@ -165,16 +203,16 @@ class _ScreenNewContactState extends State<ScreenNewContact> {
                       Row(children: [_buildStyleTitle(translation(context).fullname), const Text('*', style: TextStyle(color: kRedColor))]),
                       _buildTextFormField(
                         type: TextInputType.name,
-                        controller: editName,
+                        controller: controller.editName,
                       ),
                       Row(children: [_buildStyleTitle(translation(context).phone), const Text('*', style: TextStyle(color: kRedColor))]),
-                      _buildTextFormFieldPhone(controller: editPhone, type: TextInputType.phone),
+                      _buildTextFormFieldPhone(controller: controller.editPhone, type: TextInputType.phone),
                       // _buildTextFormField(
                       //     controller: editPhone, type: TextInputType.phone),
                       _buildStyleTitle(AppString.textEmail),
-                      _buildTextFormField(type: TextInputType.text, controller: editEmail),
+                      _buildTextFormField(type: TextInputType.text, controller: controller.editEmail),
                       _buildStyleTitle(translation(context).address),
-                      _buildTextFormNoCondition(controller: editAddress)
+                      _buildTextFormNoCondition(controller: controller.editAddress)
                     ]))));
       }
       return Padding(
@@ -186,16 +224,16 @@ class _ScreenNewContactState extends State<ScreenNewContact> {
                     Row(children: [_buildStyleTitle(translation(context).fullname), const Text('*', style: TextStyle(color: kRedColor))]),
                     _buildTextFormField(
                       type: TextInputType.name,
-                      controller: editName,
+                      controller: controller.editName,
                     ),
                     Row(children: [_buildStyleTitle(translation(context).phone), const Text('*', style: TextStyle(color: kRedColor))]),
-                    _buildTextFormFieldPhone(controller: editPhone, type: TextInputType.phone),
+                    _buildTextFormFieldPhone(controller: controller.editPhone, type: TextInputType.phone),
                     // _buildTextFormField(
                     //     controller: editPhone, type: TextInputType.phone),
                     _buildStyleTitle(AppString.textEmail),
-                    _buildTextFormField(type: TextInputType.text, controller: editEmail),
+                    _buildTextFormField(type: TextInputType.text, controller: controller.editEmail),
                     _buildStyleTitle(translation(context).address),
-                    _buildTextFormNoCondition(controller: editAddress)
+                    _buildTextFormNoCondition(controller: controller.editAddress)
                   ]))));
     });
   }

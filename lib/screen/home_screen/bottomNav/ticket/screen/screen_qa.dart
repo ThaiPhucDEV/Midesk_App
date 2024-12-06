@@ -123,16 +123,16 @@ class _ScreenQAState extends State<ScreenQA> {
   Point? select;
   void handleButtonNext() {
     log('select $select');
-    if (currentIndex >= dataMockup.length) return;
+    setState(() => currentIndex = currentIndex + 1);
+    if (currentIndex >= dataMockup.length) {
+      setState(() => select = null);
+      return;
+    }
     if (select == null) {
       MySnackBar.showSnackBar(context, title: 'Vui lòng chọn câu trả lời!', color: kredAccent);
       return;
     }
-    setState(() {
-      currentIndex = currentIndex + 1;
-      select = null;
-    });
-    pageController.nextPage(duration: Duration(milliseconds: 500), curve: Curves.easeOut);
+    pageController.nextPage(duration: const Duration(milliseconds: 500), curve: Curves.easeOut);
   }
 
   @override
@@ -167,8 +167,8 @@ class _ScreenQAState extends State<ScreenQA> {
                             style: TextStyleCustom.dynamicBoldTextStyle(fontSize: 14, fontWeight: FontWeight.w500),
                           ),
                           Container(
-                            margin: EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-                            padding: EdgeInsets.symmetric(vertical: 12),
+                            margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                            padding: const EdgeInsets.symmetric(vertical: 12),
                             decoration: BoxDecoration(borderRadius: BorderRadius.circular(10), border: Border.all(width: 0.5, color: Colors.grey)),
                             child: SizedBox(
                               width: double.infinity,
@@ -198,9 +198,9 @@ class _ScreenQAState extends State<ScreenQA> {
                           ]),
                         ),
                         Container(
-                          constraints: BoxConstraints(maxHeight: 320, minHeight: 200, minWidth: double.infinity, maxWidth: double.infinity),
+                          constraints: const BoxConstraints(maxHeight: 320, minHeight: 200, minWidth: double.infinity, maxWidth: double.infinity),
                           child: PageView(
-                            physics: NeverScrollableScrollPhysics(),
+                            physics: const NeverScrollableScrollPhysics(),
                             controller: pageController,
                             scrollDirection: Axis.horizontal,
                             children: [
@@ -227,7 +227,7 @@ class _ScreenQAState extends State<ScreenQA> {
                           )
                       ],
                     ),
-              Divider(),
+              const Divider(),
               if (currentIndex == dataMockup.length || widget.scored)
                 Column(
                   children: [
@@ -240,7 +240,7 @@ class _ScreenQAState extends State<ScreenQA> {
                         child: Row(
                           children: [
                             Padding(
-                              padding: EdgeInsets.only(left: 20.0),
+                              padding: const EdgeInsets.only(left: 20.0),
                               child: Column(
                                 mainAxisSize: MainAxisSize.min,
                                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -248,9 +248,9 @@ class _ScreenQAState extends State<ScreenQA> {
                                   Text("Kết quả QA:", style: TextStyleCustom.dynamicBoldTextStyle(fontWeight: FontWeight.w500, fontSize: 15)),
                                   Padding(
                                     padding: const EdgeInsets.symmetric(vertical: 10),
-                                    child: Row(children: [Container(width: 100, child: Text("- Xếp loại:")), Text("Tốt")]),
+                                    child: Row(children: [Container(width: 100, child: const Text("- Xếp loại:")), const Text("Tốt")]),
                                   ),
-                                  Row(children: [Container(width: 100, child: Text("- Tổng điểm:")), Text("10")]),
+                                  Row(children: [Container(width: 100, child: const Text("- Tổng điểm:")), const Text("10")]),
                                 ],
                               ),
                             ),
@@ -285,17 +285,14 @@ class _ScreenQAState extends State<ScreenQA> {
             },
             child: Text(
               title.toUpperCase(),
-              style: TextStyle(color: kWhiteColor),
+              style: const TextStyle(color: kWhiteColor),
             )));
   }
 
   buildQuiz(QuestionEntity item, String title, int index) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(title, style: TextStyleCustom.dynamicBoldTextStyle(fontSize: 16, fontWeight: FontWeight.w500)),
           const SizedBox(height: 10),
           Container(
@@ -304,43 +301,29 @@ class _ScreenQAState extends State<ScreenQA> {
               decoration:
                   BoxDecoration(borderRadius: BorderRadius.circular(12), border: Border.all(width: 0.5, color: Colors.grey), color: Colors.white),
               child: Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 8.0, vertical: 10),
-                  child: Text(
-                    item.titleQuestion,
-                    style: TextStyle(fontWeight: FontWeight.w500),
-                  ))),
+                  padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 10),
+                  child: Text(item.titleQuestion, style: const TextStyle(fontWeight: FontWeight.w500)))),
           Padding(
-              padding: EdgeInsets.symmetric(vertical: 16),
-              child: Text(
-                "Trả lời:",
-                style: TextStyleCustom.dynamicBoldTextStyle(fontSize: 14, fontWeight: FontWeight.w500),
-              )),
+              padding: const EdgeInsets.symmetric(vertical: 16),
+              child: Text("Trả lời:", style: TextStyleCustom.dynamicBoldTextStyle(fontSize: 14, fontWeight: FontWeight.w500))),
           for (var e in item.answers)
             Card(
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-              // margin: const EdgeInsets.only(bottom: 10),
-              child: RadioListTile<Point>(
-                  dense: true,
-                  activeColor: Colors.green,
-                  visualDensity: VisualDensity.comfortable,
-                  value: e,
-                  title: Text(e.result),
-                  groupValue: select,
-                  onChanged: (data) {
-                    setState(() {
-                      select = data!;
-                      // Cập nhật đáp án
-                    });
-                  }),
-            )
-        ],
-      ),
-    );
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                // margin: const EdgeInsets.only(bottom: 10),
+                child: RadioListTile<Point>(
+                    dense: true,
+                    activeColor: Colors.green,
+                    visualDensity: VisualDensity.comfortable,
+                    value: e,
+                    title: Text(e.result),
+                    groupValue: select,
+                    onChanged: (data) => setState(() => select = data!)))
+        ]));
   }
 
   buildTextField({String title = ''}) {
     return Container(
-      margin: EdgeInsets.symmetric(horizontal: 10),
+      margin: const EdgeInsets.symmetric(horizontal: 10),
       padding: const EdgeInsets.all(8.0),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -357,7 +340,7 @@ class _ScreenQAState extends State<ScreenQA> {
             decoration: InputDecoration(
                 isDense: true,
                 hintText: "Nhập ${title.toLowerCase()}",
-                hintStyle: TextStyle(fontSize: 13),
+                hintStyle: const TextStyle(fontSize: 13),
                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(12))),
           )
         ],

@@ -21,7 +21,7 @@ public class FCMService extends FirebaseMessagingService {
         if(type != null){
             SharedPreferences sharedPreferences = getSharedPreferences("FlutterSharedPreferences",MODE_PRIVATE);
             SharedPreferences.Editor editor = sharedPreferences.edit();
-            if(type.equals("incoming")) {
+            if(type.equals("alert")) {
                 boolean isTurnOffScreen = isDeviceLocked(getApplicationContext());
                 editor.putBoolean("flutter.isIncomingFromFCM",true);
                 editor.putString("flutter.prevCallNum",remoteMessage.getData().get("call-num"));

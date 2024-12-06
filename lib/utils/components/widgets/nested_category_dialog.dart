@@ -85,9 +85,7 @@ class _NestedCategoryPageState extends State<NestedCategoryPage> {
                                 if (widget.state is TicketNewState || widget.state is CloseChatState) {
                                   listCategorySelected.add(item.name);
                                   bloc.onTapCategoryCubit(item.name, item.id.toString());
-                                  bloc
-                                      .changeCategory(dataMockup: item.name, idcate: item.id.toString())
-                                      .whenComplete(() => Navigator.of(context).pop());
+                                  bloc.changeCategory(data: item.name, idcate: item.id.toString()).whenComplete(() => Navigator.of(context).pop());
                                   bloc.onTapCategoryCubit(item.name, item.id.toString());
                                 } else {
                                   bloc.isSend();
@@ -144,14 +142,14 @@ class _NestedCategoryPageState extends State<NestedCategoryPage> {
   Widget build(BuildContext context) {
     resultSearch = [];
     // currentMenuItems = widget.menuItems;
-    SizeExtension().init(context);
+    SizeScreen().init(context);
     return Center(
       child: Dialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         child: Container(
           // margin: const EdgeInsets.symmetric(horizontal: 18.0),
-          width: SizeExtension.sizeBox(400.0),
-          height: SizeExtension.sizeBox(340.0),
+          width: SizeScreen.sizeBox(400.0),
+          height: SizeScreen.sizeBox(340.0),
           decoration: BoxDecoration(color: kF4F4F4, borderRadius: BorderRadius.circular(10)),
           child: Column(
             children: [

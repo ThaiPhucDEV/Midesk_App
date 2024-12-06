@@ -374,7 +374,7 @@ class TicketAPI {
       var params = {'sub_field': 'field:contact,field:creator,field:assign'};
       var res = await _apiDioHttpProvider.dioGetRequest('v2/relationList/ticket/$id', params: params);
       if (res != null) {
-        print('result api contacts');
+        print('fetchParentChild');
         print(res.toString());
         return res;
       }
@@ -1121,7 +1121,6 @@ class TicketAPI {
     try {
       Map<String, dynamic> body = {"page": "1", "order_by": "datecreate:desc,id:asc"};
       var rs = await _apiDioHttpProvider.dioGetRequest('v3/marco', params: body);
-      log('list data Macros $rs');
       return rs;
     } catch (e) {
       print('bug getMacros ' + e.toString());
@@ -1201,9 +1200,17 @@ class TicketAPI {
     }
   }
 
-  getTemplateMessage(String? data) async {
+  getTemplateMessage(String? data, {int? page = 1, bool searchShortCut = false}) async {
     try {
-      var param = {"page": 1, 'limit': 10, 'filter': data}; //{{url}}api/v3/sample-message?page=1&limit=10
+      var param = {
+        "page": page,
+        'limit': searchShortCut ? 100 : 10,
+        'search': searchShortCut
+            ? 'key_word<like>$data'
+            : data != null && data.contains('/')
+                ? 'key_word<like>${data.replaceAll('/', '')}'
+                : "title<like>${data ?? ""}"
+      }; //{{url}}api/v3/sample-message?page=1&limit=10
       var res = await _apiDioHttpProvider.dioGetRequest('v3/sample-message', params: param);
       if (res != null) {
         print("RESULT getTemplateMessage $res");
@@ -1314,6 +1321,32 @@ class TicketAPI {
     try {
       var res = await _apiDioHttpProvider.dioPutRequest('v3/event/${data.ticketId}', params: params);
       print('updateEvent event $res');
+      return res;
+    } on AppException catch (e) {
+      return Future.error(e);
+    }
+  }
+
+  Future getContactByPhone(String phone) async {
+    try {
+      var params = {'search': 'phone<=>$phone'};
+      var res = await _apiDioHttpProvider.dioGetRequest('v2/contact', params: params);
+      print('Result getContactByPhone :::: $params :: DATA: $res');
+      return res;
+    } on AppException catch (e) {
+      return Future.error(e);
+    }
+  }
+
+  Future click2Call(String ticketId, String extension, String phone) async {
+    try {
+      var params = {
+        'ticket_id': ticketId,
+        'extension': extension,
+        'phone': phone,
+      };
+      var res = await _apiDioHttpProvider.dioPostRequest('v2/ticket/click2call', params: params);
+      print('Result click2Call :::: $params :: DATA: $res');
       return res;
     } on AppException catch (e) {
       return Future.error(e);

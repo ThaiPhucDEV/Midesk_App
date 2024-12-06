@@ -41,7 +41,7 @@ class _ScreenSolvedState extends State<ScreenSolved> {
   buildSuccess(ChatState state, {int? index = -1}) {
     return RefreshIndicator(
         onRefresh: () async {
-          _cubit.fetchChats(index: 3, isBackChat: true, loadingShadow: true);
+          _cubit.fetchChats(index: 3, isBackChat: true, loadingShadow: true, pageChat: state.pageChat);
         },
         child: Column(children: [
           Expanded(
@@ -92,7 +92,7 @@ class _ScreenSolvedState extends State<ScreenSolved> {
       // _cubit.fetchChats(index: 3, isBackChat: true);
       if (!ChatCubit.enableFilterChat) {
         log('call api for solved');
-        _cubit.fetchChats(index: 3);
+        _cubit.fetchChats(index: 3, pageChat: state.pageChat);
       }
     });
     print('idkey ${state.chats[index].id_key}');

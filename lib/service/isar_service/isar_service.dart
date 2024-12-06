@@ -307,6 +307,20 @@ class IsarService<T> {
     });
   }
 
+  //change state of variable seen
+
+  Future updateSeenChat(String idChats) async {
+    openDB().then((value) async {
+      var data = await value.chatMessages.where().filter().id_keyContains(idChats).findFirst();
+      if (data != null) {
+        if (data.seen) return;
+        data.seen = true;
+        value.writeTxnSync(() => value.chatMessages.putSync(data));
+        print('updateSeenChat ==> ${data.seen}');
+      }
+    });
+  }
+
   Future plushNew(String id, List<ChatMessage> data) async {
     await openDB().then((value) async {});
   }
@@ -699,10 +713,12 @@ class IsarService<T> {
     return await data.where().sortByDatecreateDesc().findAll();
   }
 
-  Future<List<ChatMessage>> getAllChatFromComment(String condition) async {
+  Future<List<ChatMessage>> getListInboxFromFacebook() async {
     return await openDB().then((isar) {
       var data = isar.chatMessages;
-      var result = data.where().filter().flagEqualTo(0).typeContains('comment').sortByDatecreateDesc().findAll();
+      // var result = data.where().filter().flagEqualTo(0).typeContains('comment').sortByDatecreateDesc().findAll(); //get comment
+      var result =
+          data.where().filter().channelContains('facebook').and().typeContains('inbox').flagEqualTo(0).sortByDatecreateDesc().findAll(); //get inbox
       result.then((value) {
         log('data getAllChatFromComment ===> $value');
       });
@@ -710,17 +726,40 @@ class IsarService<T> {
     });
   }
 
-  Future<List<ChatMessage>> getAllChatType(String condition) async {
+  Future<List<ChatMessage>> getListCommentFromFacebook() async {
+    return await openDB().then((isar) {
+      var data = isar.chatMessages;
+      var result = data.where().filter().flagEqualTo(0).typeContains('comment').sortByDatecreateDesc().findAll(); //get comment
+      result.then((value) {
+        log('data getAllChatFromComment ===> $value');
+      });
+      return result;
+    });
+  }
+
+  Future<List<ChatMessage>> getAllChatZalo() async {
+    return await openDB().then((isar) {
+      var data = isar.chatMessages;
+      // var result = data.where().filter().flagEqualTo(0).typeContains('comment').sortByDatecreateDesc().findAll(); //get comment
+      var result = data.where().filter().channelStartsWith('zalo').flagEqualTo(0).sortByDatecreateDesc().findAll(); //get inbox
+      result.then((value) {
+        log('data getAllChatZalo ===> $value');
+      });
+      return result;
+    });
+  }
+
+  Future<List<ChatMessage>> getAllChatType(String condition, {bool isComment = false}) async {
     int idGroup = locator.get<UserLocator>().getGroupId();
     log('getalltype:::: $condition');
     return await openDB().then((isar) {
       var data = isar.chatMessages;
       return data
           .filter()
-          .typeContains(condition)
+          // .typeContains(condition)
           // .or()
           // .channelContains('chat')
-          .and()
+          // .and()
           .flagEqualTo(0)
           .and()
           .groupidEqualTo(idGroup)

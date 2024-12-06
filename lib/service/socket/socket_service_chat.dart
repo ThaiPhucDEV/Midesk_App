@@ -4,6 +4,7 @@ import 'dart:developer';
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:archive/archive.dart';
 import 'package:dio/dio.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:midesk/bloc/chat_bloc/chat_cubit.dart';
@@ -14,12 +15,9 @@ import 'package:midesk/service/service_singleton.dart';
 import 'package:midesk/utils/preference_utils.dart';
 import 'package:mime/mime.dart';
 import 'package:socket_io_client/socket_io_client.dart' as io;
-
-import '../../bloc/chat_bloc/chat_state.dart';
 import '../../model/user/user_locator.dart';
 import '../../network/rest_api.dart';
-import '../../utils/app_env.dart';
-import '../../utils/app_string.dart';
+import '../../utils/MyBuffer.dart';
 
 class SocketChat {
   // static final SocketChat _socket = SocketChat._internal();
@@ -35,16 +33,12 @@ class SocketChat {
   late io.Socket _socket;
   String? userName;
   static String idTicketCall = '';
-
-  void setTicketCall(String data) {
-    idTicketCall = data;
-    log('idticketcall SocketChat $idTicketCall');
-  }
-
-  String get getTicketCall {
-    print("get method idCALL => ${idTicketCall}");
-    return idTicketCall;
-  }
+  static String idAgentCall = '';
+  //
+  // void setTicketCall(String data) {
+  //   idTicketCall = data;
+  //   log('idticketcall SocketChat $idTicketCall');
+  // }
 
   // SocketChat() {
   //   _socket = openSocket('$url');
@@ -79,7 +73,7 @@ class SocketChat {
     }
   }
 
-  connect() async {
+  void connect() async {
     // socketChat != '' ? openSocket(socketChat) : openSocket(url); //setup key //old
     String newUrl = PreferenceUtils.getString('socketChat') ?? "";
     await openSocket(newUrl); //setup key //new , use product key to know 3 env
@@ -128,6 +122,13 @@ class SocketChat {
     _socket.on('CLOSED_TAB', (value) {
       log("value data CLOSED_TAB $value");
       onData(value);
+    });
+  } //event close ticket
+
+  listenOn(Function(Map<String, dynamic>) onData) {
+    _socket.on('NAMTESTT', (value) {
+      String data = ConvertBuffer().convert(value);
+      log('convert $data');
     });
   }
 
@@ -446,11 +447,18 @@ class SocketChat {
 
   openTicket(Function(Map<String, dynamic>) onData) {
     _socket.on('OPEN TICKET', (data) {
-      log('openn TICKET ' + data.toString());
-      int id = data['id'];
-      print('ticket id called openTicket $id');
-      SocketChat().setTicketCall("${data['id']}");
-      onData(data);
+      // idTicketCall = '';
+      // idAgentCall = '';
+      print('open TICKET $data');
+      String idAgentFromCall = "${locator.get<UserLocator>().getId()}";
+      // idTicketCall = "11292";
+      print('data openTicket $idAgentFromCall assign_agent :${data['assign_agent']}');
+      if (idAgentFromCall == data['assign_agent'].toString()) {
+        idTicketCall = "${data['id']}";
+        idAgentCall = "${data['assign_agent']}";
+        print('ticket id openTicket ::: $idTicketCall');
+        onData(data);
+      }
     });
   }
 

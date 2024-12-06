@@ -54,7 +54,7 @@ class _NotifiScreenState extends State<NotifiScreen> {
   void _scrollListener() {
     if (mounted) {
       if (widget.controllerScroll?.position.pixels == widget.controllerScroll?.position.maxScrollExtent) {
-        cubit.loadMoreNotifications(id: locator.get<UserLocator>().getId());
+        cubit.loadMoreNotify(id: locator.get<UserLocator>().getId());
       }
     }
   }

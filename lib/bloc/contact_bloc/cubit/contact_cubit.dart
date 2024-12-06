@@ -32,6 +32,76 @@ class ContactsCubit extends Cubit<ContactsState> {
     }
   }
 
+  void getListId(DataContacts id) {
+    var listData = state.contactsMerge.toList();
+    if (listData.contains(id)) {
+      listData.removeWhere((element) => element == id);
+    } else {
+      listData.add(id);
+    }
+    emit(state.copyWith(contactsMerge: listData));
+    print('list id contact => ${state.contactsMerge}');
+  }
+
+  void resetMerge() async {
+    emit(state.copyWith(contactsMerge: state.contactsMerge, status: StateContact.success));
+  }
+
+  int page = 1;
+  void searchMerge(String name, {bool isLoadMore = false}) async {
+    if (isLoadMore) {
+      page++;
+    } else {
+      page = 1;
+    }
+    await contactsRepo.fetchContacts(search: name, page: page).then((value) {
+      List<DataContacts> data = value['data']['data'] != null ? (value['data']['data'] as List).map((e) => DataContacts.fromJson(e)).toList() : [];
+      if (isLoadMore) {
+        emit(state.copyWith(listSearchMerge: [...state.listSearchMerge, ...data], status: StateContact.success));
+      } else {
+        emit(state.copyWith(listSearchMerge: data, status: StateContact.success));
+      }
+    });
+  }
+
+  bool removeMerge(DataContacts item, DataContacts selected) {
+    var listData = state.contactsMerge.toList();
+    if (listData.any((element) => element == item)) {
+      listData.remove(item);
+      emit(state.copyWith(contactsMerge: listData, status: StateContact.success, updateTime: '${DateTime.now()}'));
+      return (selected == item) ? true : false;
+    } else {
+      return false;
+    }
+  }
+
+  void addItemMerge(DataContacts data) {
+    var listData = state.contactsMerge.toList();
+    if (!listData.any((e) => e.fullname == data.fullname) ||
+        !listData.any((e) => e.phone == data.phone) ||
+        !listData.any((e) => e.email == data.email)) {
+      print('not contain');
+      listData.add(data);
+      print('dd emr :${listData.length}');
+      emit(state.copyWith(contactsMerge: listData, status: StateContact.success));
+    } else {
+      listData.removeWhere((element) => element.id == data.id);
+      emit(state.copyWith(contactsMerge: listData, status: StateContact.success, updateTime: '${DateTime.now()}'));
+      print('contain ${listData.length}');
+    }
+  }
+
+  ///handle merge contact
+  Future mergeContact({String mainID = '', List<String> subID = const []}) async {
+    try {
+      await contactsRepo.handleMergeContact(mainID: mainID, subID: subID);
+      return true;
+    } on AppException catch (e) {
+      tryCatchError(e);
+      return false;
+    }
+  }
+
 //on selected type send SMS or ZNS
   void selectTypeSend(TypeSend data) {
     emit(state.copyWith(typeSend: data, status: StateContact.success));
@@ -381,9 +451,7 @@ class ContactsCubit extends Cubit<ContactsState> {
   void loadMoreContacts(String data) async {
     try {
       emit(state.copyWith(canLoadmore: true));
-      if (state.canLoadmore == false) {
-        return;
-      }
+      if (state.canLoadmore == false) return;
       emit(state.copyWith(page: state.page + 1));
       await contactsRepo.fetchContacts(page: state.page, search: data).then((value) {
         var newData = value['data']['data'] != null ? (value['data']['data'] as List).map((e) => DataContacts.fromJson(e)).toList() : [];
@@ -404,6 +472,10 @@ class ContactsCubit extends Cubit<ContactsState> {
     } on AppException catch (e) {
       tryCatchError(e);
     }
+  }
+
+  clearContactsMerge() {
+    emit(state.copyWith(contactsMerge: [], status: StateContact.success));
   }
 
 // enable and disable feature EDIT
@@ -429,36 +501,31 @@ class ContactsCubit extends Cubit<ContactsState> {
   List<DataContacts> dataBackup = [];
   //get profile contact
   Future fetchContacts({int page = 1, bool refresh = false}) async {
-    if (refresh) {
-      emit(state.copyWith(status: StateContact.loading, page: 1));
-      if (firstRefresh == false) {
-        emit(state.copyWith(status: StateContact.loading, contacts: [], page: 1));
-      }
-      try {
-        firstRefresh = true;
-        await contactsRepo.fetchContacts(page: page).then((value) {
-          int lengthTotal = value['data']['total'] ?? 0;
-          int lengthTo = value['data']['to'] ?? 0;
-          List<DataContacts> data =
-              value['data']['data'] != null ? (value['data']['data'] as List).map((e) => DataContacts.fromJson(e)).toList() : [];
-          dataBackup = data;
-          if (lengthTo == lengthTotal) {
-            emit(state.copyWith(canLoadmore: false));
-          } else {
-            emit(state.copyWith(canLoadmore: true));
-          }
-          emit(state.copyWith(status: StateContact.success, contacts: data, message: 'success'));
-        }).onError((String error, stackTrace) {
-          emit(state.copyWith(status: StateContact.failure, message: error));
-        });
-      } on AppException catch (e) {
-        tryCatchError(e);
-      }
-      // } else {
-      //   Contacts data = await IsarService().getAllContacts();
-      //   emit(state.copyWith(status: StateContact.success, contacts: data.data, message: 'success'));
-      // }
+    if (refresh) emit(state.copyWith(status: StateContact.loading, page: 1));
+
+    if (firstRefresh == false) emit(state.copyWith(status: StateContact.loading, contacts: [], page: 1));
+    try {
+      firstRefresh = true;
+      await contactsRepo.fetchContacts(page: page).then((value) {
+        int lengthTotal = value['data']['total'] ?? 0;
+        int lengthTo = value['data']['to'] ?? 0;
+        List<DataContacts> data = value['data']['data'] != null ? (value['data']['data'] as List).map((e) => DataContacts.fromJson(e)).toList() : [];
+
+        dataBackup = data;
+
+        (lengthTo == lengthTotal) ? emit(state.copyWith(canLoadmore: false)) : emit(state.copyWith(canLoadmore: true));
+
+        emit(state.copyWith(status: StateContact.success, contacts: data, message: 'success'));
+      }).onError((String error, stackTrace) {
+        emit(state.copyWith(status: StateContact.failure, message: error));
+      });
+    } on AppException catch (e) {
+      tryCatchError(e);
     }
+    // } else {
+    //   Contacts data = await IsarService().getAllContacts();
+    //   emit(state.copyWith(status: StateContact.success, contacts: data.data, message: 'success'));
+    // }
   }
 
 //close , open dialog
@@ -473,9 +540,11 @@ class ContactsCubit extends Cubit<ContactsState> {
       emit(state.copyWith(status: StateContact.noInternet, message: 'NoInternet', isVisib: true, updateTime: now));
     }
     if (e is TimeOutException) {
-      emit(state.copyWith(status: StateContact.handleStatusCode, message: 'TimeOutException', isVisib: true, updateTime: now));
+      // emit(state.copyWith(status: StateContact.handleStatusCode, message: 'TimeOutException', isVisib: true, updateTime: now));
     } else if (e is PageNotFoundException) {
       emit(state.copyWith(status: StateContact.handleStatusCode, message: 'PageNotFoundException', updateTime: now));
+    } else if (e is NoPermissionException) {
+      emit(state.copyWith(status: StateContact.handleStatusCode, message: 'NoPermission', updateTime: now));
     } else if (e is ManyRequestException) {
       emit(state.copyWith(status: StateContact.handleStatusCode, message: 'ManyRequestException', isVisib: true, updateTime: now));
     } else if (e is UnauthorisedException) {

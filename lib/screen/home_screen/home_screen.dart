@@ -1,7 +1,10 @@
 // ignore_for_file: use_build_context_synchronously, unused_local_variable, prefer_interpolation_to_compose_strings
 import 'dart:ui';
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:midesk/utils/action/app_dialog.dart';
+
 import '../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import '../../screen/home_screen/export_home.dart';
 
@@ -45,6 +48,7 @@ class HomeScreenState extends State<HomeScreen>
   void initState() {
     Authorize().init(locator.get<UserLocator>().getUserMap());
     init();
+    subScribeTopicChat();
     scrollController = ScrollController();
     WidgetsBinding.instance.addObserver(this);
     cubitTickets = BlocProvider.of<TicketsCubit>(context);
@@ -58,12 +62,14 @@ class HomeScreenState extends State<HomeScreen>
     log('listBottomBars $listBottomBar');
   }
 
-  // //mockup bottombar
-  //  initBottomBarMockup() {
-  //    Authorize().IsView('social')
-  //        ? listBottomBar = ['Ticket', 'Message', 'Contact', 'Notification', 'Setting']
-  //        : listBottomBar = ['Ticket', 'Contact', 'Setting'];
-  //  }
+  void subScribeTopicChat() {
+    //subscribe to listen update from fcm
+    FirebaseMessaging.instance.subscribeToTopic('midesk-uat_2').then((value) {
+      print('Đã đăng ký vào topic "chat"');
+    }).catchError((e) {
+      print('Lỗi khi đăng ký vào topic: $e');
+    });
+  }
 
   _handleBottomBar() async {
     var getProfile = PreferenceUtils.getString("profile") ?? "";
@@ -261,28 +267,45 @@ class HomeScreenState extends State<HomeScreen>
     if (SipCubit.instance.isBlockLife) return;
     print("[CHECK LifeCycleState:  $state]");
     if (Platform.isAndroid) {
-      if (state == AppLifecycleState.hidden) {
+      print(
+          "AppLifecycleState:  $state] openFile ${SipCubit.instance.isOpenInFile}");
+      if (state == AppLifecycleState.hidden &&
+          !SipCubit.instance.isOpenInFile) {
         if (SipCubit.instance.helper.registered ||
             SipCubit.instance.helper.connecting) {
           SipCubit.instance.unregister(isFromMinimizeState: true);
         }
       } else if (state == AppLifecycleState.resumed) {
-        if (!SipCubit.instance.helper.registered) CallService.registerSip();
+        if (SipCubit.instance.isOpenInFile) {
+          SipCubit.instance.isOpenInFile = false;
+          return;
+        }
+        if (!SipCubit.instance.helper.registered)
+          CallService.registerSip(helper: SipCubit.instance.helper);
+      } else if (state == AppLifecycleState.inactive) {
+        // if ((SipCubit.instance.helper.registered || SipCubit.instance.helper.connecting) && !SipCubit.instance.isOpenInFile) {
+        //   SipCubit.instance.unregister();
+        // }
       }
     } else {
       if (state == AppLifecycleState.resumed) {
-        if (!SipCubit.instance.helper.registered) {
-          CallService.registerSip();
+        if (SipCubit.instance.isOpenInFile) {
+          SipCubit.instance.isOpenInFile = false;
+          return;
         }
+        if (!SipCubit.instance.helper.registered) CallService.registerSip(helper: SipCubit.instance.helper);
       } else if (state == AppLifecycleState.inactive) {
         if (SipCubit.instance.helper.registered ||
             SipCubit.instance.helper.connecting) {
           SipCubit.instance.unregister();
+          return;
         }
-      } else if (state == AppLifecycleState.hidden) {
+      } else if (state == AppLifecycleState.hidden &&
+          !SipCubit.instance.isOpenInFile) {
         await AppMethodChannel.instance.invokeMethod(MethodKey.closeApp);
       }
     }
+
     if (state == AppLifecycleState.detached) {
       PreferenceUtils.setBool('stateInternet', false);
       //Check call when open app from background
@@ -299,34 +322,33 @@ class HomeScreenState extends State<HomeScreen>
   }
 
   void init() async {
+    SipCubit.instance.initCubit();
     if (Platform.isAndroid &&
         PreferenceUtils.getBool(PrefKey.isAllowLaunchApp) == null) {
       checkOverlayPermission();
     }
-    SipCubit.initial();
-    SipCubit.instance.initCubit();
     bool isIncomingFromPusher = await checkIncomingFlag();
     if (isIncomingFromPusher) {
       bool isLaunchedApp = false;
       if (Platform.isAndroid) {
         isLaunchedApp = PreferenceUtils.getBool(PrefKey.isLaunchedApp) ?? false;
       }
+      var phoneContact = PreferenceUtils.getString(PrefKey.prevCallNum);
       Navigator.push(
         context,
         MaterialPageRoute(
           builder: (context) => CallingPage(
-            isCallOut: !isLaunchedApp,
-            isFromPusher: isIncomingFromPusher,
-            isLaunchedApp: isLaunchedApp,
-            extension: PreferenceUtils.getString(PrefKey.prevCallNum) ??
-                "Incoming call",
-            displayName: PreferenceUtils.getString(PrefKey.prevDisplayName) ??
-                'Incoming call',
-          ),
+              isCallOut: !isLaunchedApp,
+              isFromPusher: isIncomingFromPusher,
+              isLaunchedApp: isLaunchedApp,
+              extension: PreferenceUtils.getString(PrefKey.prevCallNum) ??
+                  "Incoming call",
+              displayName: phoneContact ?? "Incoming call"),
         ),
-      );
-    } else {}
-    initChat();
+      ).whenComplete(() => CallingPageState.callCubit.disposeWave());
+    }
+    //call api for chat save to isar
+    initialChat();
     await checkMicroPermission();
     FirebaseMessaging firebaseMessage = FirebaseMessaging.instance;
     String tokenFirebase = await firebaseMessage.getToken() ?? '';
@@ -352,16 +374,14 @@ class HomeScreenState extends State<HomeScreen>
   }
 
   // initial for chat
-  void initChat() {
+  void initialChat() async {
     var cubit = BlocProvider.of<ChatCubit>(context);
-    List.generate(4, (index) {
-      log('element chat $index');
-      return cubit.fetchChatFromNetwork(index: index);
+    List.generate(PageChat.values.length, (index) async {
+      log('element pagechat ${PageChat.values[index]} ::: index => $index');
+      return await cubit.fetchChatFromNetwork(pageChat: PageChat.values[index]);
     });
-    // cubit.fetchChatFromNetwork(index: 0);
-    // cubit.fetchChatFromNetwork(index: 1);
-    // cubit.fetchChatFromNetwork(index: 2);
-    // cubit.fetchChatFromNetwork(index: 3);
+    await cubit.fetchChatFromNetwork(
+        pageChat: PageChat.facebook, indexFacebook: 1);
   }
 
   Future<bool> checkIncomingFlag() async {
@@ -380,7 +400,7 @@ class HomeScreenState extends State<HomeScreen>
   bool statusCallback = false;
   Debouncer timer = Debouncer();
 
-  _checkPermissionEventOrder() {
+  void _checkPermissionEventOrder() {
     //check per event , key event: other_event//check per order , key order: order
     if (Authorize().IsView('other_event') || Authorize().IsView('order')) {
       customizeBottomBar(context);
@@ -391,20 +411,19 @@ class HomeScreenState extends State<HomeScreen>
   @override
   Widget build(BuildContext context) {
     //hide mess and notification
-
-    SizeExtension().init(context);
+    SizeScreen().init(context);
     return Builder(builder: (context) {
-      return WillPopScope(
-        onWillPop: () async => false,
+      return PopScope(
+        canPop: false,
         child: Scaffold(
           bottomNavigationBar: ShowHideBottomBar(
             scrollController: scrollController,
             height: Platform.isIOS
-                ? (SizeExtension.safeBlockVertical! * 8)
-                : (SizeExtension.safeBlockVertical! * 6.8),
+                ? (SizeScreen.safeBlockVertical! * 8)
+                : (SizeScreen.safeBlockVertical! * 6.8),
             child: BottomNavigationBar(
-              selectedFontSize: (SizeExtension.safeBlockHorizontal! * 2.5),
-              unselectedFontSize: SizeExtension.safeBlockHorizontal! * 2.5,
+              selectedFontSize: (SizeScreen.safeBlockHorizontal! * 2.5),
+              unselectedFontSize: SizeScreen.safeBlockHorizontal! * 2.5,
               selectedLabelStyle: const TextStyle(fontWeight: FontWeight.bold),
               unselectedItemColor: Colors.black,
               selectedItemColor: Colors.blue,
@@ -459,9 +478,8 @@ class HomeScreenState extends State<HomeScreen>
                             padding: const EdgeInsets.only(bottom: 5),
                             child: Image.asset('assets/images/bell_ring.png',
                                 color: kBlueColor,
-                                width: SizeExtension.safeBlockVertical! * 8,
-                                height:
-                                    SizeExtension.safeBlockHorizontal! * 6)),
+                                width: SizeScreen.safeBlockVertical! * 8,
+                                height: SizeScreen.safeBlockHorizontal! * 6)),
                         label: translation(context).notification,
                         icon: BlocConsumer<TicketsCubit, TicketsState>(
                             listener: (context, state) {
@@ -470,8 +488,8 @@ class HomeScreenState extends State<HomeScreen>
                               context
                                   .read<NotificationCubit>()
                                   .fetchNotifications(
-                                  id: locator.get<UserLocator>().getId());
-                            } catch(_){}
+                                      id: locator.get<UserLocator>().getId());
+                            } catch (_) {}
                           }, milisecon: 3000);
                         }, builder: (context, state) {
                           return BlocBuilder<NotificationCubit,
@@ -482,10 +500,9 @@ class HomeScreenState extends State<HomeScreen>
                                     child: Image.asset(
                                         'assets/images/bell_ring.png',
                                         width:
-                                            SizeExtension.safeBlockVertical! *
-                                                8,
+                                            SizeScreen.safeBlockVertical! * 8,
                                         height:
-                                            SizeExtension.safeBlockHorizontal! *
+                                            SizeScreen.safeBlockHorizontal! *
                                                 6))
                                 : Padding(
                                     padding: const EdgeInsets.only(bottom: 5),
@@ -496,10 +513,10 @@ class HomeScreenState extends State<HomeScreen>
                                         label: Text('${state.countUnread}'),
                                         child: Image.asset(
                                             'assets/images/bell_ring.png',
-                                            width: SizeExtension
-                                                    .safeBlockVertical! *
-                                                8,
-                                            height: SizeExtension
+                                            width:
+                                                SizeScreen.safeBlockVertical! *
+                                                    8,
+                                            height: SizeScreen
                                                     .safeBlockHorizontal! *
                                                 6)));
                           });
@@ -521,26 +538,24 @@ class HomeScreenState extends State<HomeScreen>
               },
             ),
           ),
-          body: BlocProvider(
-            create: (context) => SipCubit.instance,
-            child: BlocListener<SipCubit, SipState>(
-              listener: (context, state) {
-                if (state is SipIncomingCallState) {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => CallingPage(
-                        isCallOut: false,
-                        currCall: state.call,
-                        extension: state.call.remote_identity!,
-                        displayName: state.call.remote_identity!,
-                      ),
-                    ),
-                  );
-                }
-              },
-              child: _buildBody(),
-            ),
+          body: BlocListener<SipCubit, SipState>(
+            listener: (context, state) async {
+              if (state is SipIncomingCallState) {
+                print("SipInCommingCall state in HomeScreen");
+                var itemCall = state.call;
+                Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                            builder: (context) => CallingPage(
+                                isCallOut: false,
+                                currCall: itemCall,
+                                extension: itemCall.remote_identity!,
+                                displayName: itemCall.remote_identity!)))
+                    .whenComplete(
+                        () => CallingPageState.callCubit.disposeWave());
+              }
+            },
+            child: _buildBody(),
           ),
         ),
       );
@@ -558,7 +573,7 @@ class HomeScreenState extends State<HomeScreen>
     showModalBottomSheet(
         backgroundColor: colorBr,
         context: context,
-        builder: (context) => Container(
+        builder: (context) => SizedBox(
             height: 120.0,
             child: Padding(
                 padding: const EdgeInsets.only(top: 16.0),
@@ -572,65 +587,74 @@ class HomeScreenState extends State<HomeScreen>
                               backgroundColor: Colors.transparent,
                               shape: RoundedRectangleBorder(
                                   borderRadius: BorderRadius.circular(12)),
-                              child: Stack(
-                                children: [
-                                  Container(
+                              child: Stack(children: [
+                                Container(
                                     margin: const EdgeInsets.only(
                                         top: 13.0, right: 12.0, left: 12.0),
-                                    padding: EdgeInsets.only(top: 10),
+                                    padding: const EdgeInsets.only(top: 10),
                                     decoration: BoxDecoration(
-                                      color: Colors.white,
-                                      shape: BoxShape.rectangle,
-                                      borderRadius: BorderRadius.circular(16.0),
-                                    ),
+                                        color: Colors.white,
+                                        shape: BoxShape.rectangle,
+                                        borderRadius:
+                                            BorderRadius.circular(16.0)),
                                     child: SizedBox(
-                                      width: double.infinity,
-                                      child: StatefulBuilder(
-                                          builder: (context, setState) =>
-                                              Column(
-                                                  mainAxisSize:
-                                                      MainAxisSize.min,
-                                                  mainAxisAlignment:
-                                                      MainAxisAlignment.center,
-                                                  children: [
-                                                    Padding(
-                                                        padding:
-                                                            const EdgeInsets
-                                                                .only(
-                                                                top: 10.0,
-                                                                bottom: 20),
-                                                        child: Text(
-                                                            'Tuỳ chỉnh thanh tab',
-                                                            style: TextStyleCustom
-                                                                .titleMedium(
-                                                                    context,
-                                                                    fontWeight:
-                                                                        FontWeight
-                                                                            .w500))),
-                                                    _buildPinEvent(
-                                                        context, setState),
-                                                    Padding(
-                                                      padding: const EdgeInsets
-                                                          .symmetric(
-                                                          vertical: 15.0),
-                                                      child: _buildPinOrder(
+                                        width: double.infinity,
+                                        child: StatefulBuilder(
+                                            builder: (context, setState) =>
+                                                Column(
+                                                    mainAxisSize:
+                                                        MainAxisSize.min,
+                                                    mainAxisAlignment:
+                                                        MainAxisAlignment
+                                                            .center,
+                                                    children: [
+                                                      Padding(
+                                                          padding:
+                                                              const EdgeInsets
+                                                                  .only(
+                                                                  top: 10.0,
+                                                                  bottom: 10),
+                                                          child: Column(
+                                                            children: [
+                                                              Text(
+                                                                  translation(
+                                                                          context)
+                                                                      .customizeTab,
+                                                                  style: TextStyleCustom.titleMedium(
+                                                                      context,
+                                                                      fontWeight:
+                                                                          FontWeight
+                                                                              .w500)),
+                                                              const SizedBox(
+                                                                  height: 10),
+                                                              const Divider(
+                                                                  thickness: 1,
+                                                                  endIndent: 10,
+                                                                  indent: 10),
+                                                            ],
+                                                          )),
+                                                      _buildPinEvent(
                                                           context, setState),
-                                                    ),
-                                                    const SizedBox(height: 20)
-                                                  ])),
-                                    ),
-                                  ),
-                                  Positioned(
-                                      top: 0,
-                                      right: 0,
-                                      child: GestureDetector(
-                                          onTap: () => Navigator.pop(context),
-                                          child: const CircleAvatar(
-                                              minRadius: 14,
-                                              backgroundColor: Colors.red,
-                                              child: Icon(Icons.close))))
-                                ],
-                              ))).whenComplete(() => setState(() {}));
+                                                      Padding(
+                                                          padding:
+                                                              const EdgeInsets
+                                                                  .symmetric(
+                                                                  vertical: 15),
+                                                          child: _buildPinOrder(
+                                                              context,
+                                                              setState)),
+                                                      const SizedBox(height: 20)
+                                                    ])))),
+                                Positioned(
+                                    top: 0,
+                                    right: 0,
+                                    child: GestureDetector(
+                                        onTap: () => Navigator.pop(context),
+                                        child: const CircleAvatar(
+                                            minRadius: 14,
+                                            backgroundColor: Colors.red,
+                                            child: Icon(Icons.close))))
+                              ]))).whenComplete(() => setState(() {}));
                     }
                   },
                   child: Column(
@@ -670,19 +694,21 @@ class HomeScreenState extends State<HomeScreen>
     bool isAgent = Authorize().IsView('social');
     return Row(
       mainAxisSize: MainAxisSize.min,
+      mainAxisAlignment: MainAxisAlignment.start,
       children: [
-        Image.asset(
-          'assets/icon/calendar.png',
-          color: Colors.black54,
-          width: 24.0,
-          height: 24.0,
-        ),
         // const Icon(Icons.calendar_month, size: 18),
-        Padding(
-            padding: const EdgeInsets.only(left: 4.0, right: 14),
-            child: Text('Event',
-                style: TextStyleCustom.labelLarge(context,
-                    fontWeight: FontWeight.w500))),
+        Container(
+          constraints: const BoxConstraints(maxWidth: 110),
+          child: Row(children: [
+            Image.asset('assets/icon/calendar.png',
+                color: Colors.black54, width: 24.0, height: 24.0),
+            Container(
+                padding: const EdgeInsets.only(left: 4.0, right: 14),
+                child: Text(translation(context).event,
+                    style: TextStyleCustom.labelLarge(context,
+                        fontWeight: FontWeight.w500))),
+          ]),
+        ),
         SizedBox(
           width: 130,
           child: DropdownButton2(
@@ -694,14 +720,20 @@ class HomeScreenState extends State<HomeScreen>
             buttonHeight: 30,
             dropdownDecoration:
                 BoxDecoration(borderRadius: BorderRadius.circular(8)),
-            hint: Text(selectedEvent ?? "-${translation(context).choose}-"),
+            hint: Text(
+              selectedEvent ?? "-${translation(context).choose}-",
+              style: const TextStyle(fontSize: 14),
+            ),
             value: selectedEvent,
             isDense: true,
             icon: const Icon(Icons.keyboard_arrow_down),
             items: listOption.map((String items) {
               return DropdownMenuItem(
                 value: items,
-                child: Text(items),
+                child: Text(
+                  items,
+                  style: const TextStyle(fontSize: 14),
+                ),
               );
             }).toList(),
             onChanged: (String? newValue) {
@@ -746,14 +778,23 @@ class HomeScreenState extends State<HomeScreen>
   Row _buildPinOrder(BuildContext context, StateSetter setState) {
     bool isAgent = Authorize().IsView('social');
     return Row(
+      mainAxisAlignment: MainAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Image.asset('assets/icon/bag-shopping.png', color: Colors.black54, width: 24.0, height: 24.0),
-        Padding(
-            padding: const EdgeInsets.only(left: 4.0, right: 14),
-            child: Text('Order',
-                style: TextStyleCustom.labelLarge(context,
-                    fontWeight: FontWeight.w500))),
+        Container(
+          constraints: const BoxConstraints(maxWidth: 110),
+          child: Row(
+            children: [
+              Image.asset('assets/icon/bag-shopping.png',
+                  width: 24.0, height: 24.0),
+              Container(
+                  padding: const EdgeInsets.only(left: 4.0, right: 14),
+                  child: Text(translation(context).order,
+                      style: TextStyleCustom.labelLarge(context,
+                          fontWeight: FontWeight.w500))),
+            ],
+          ),
+        ),
         SizedBox(
           width: 130,
           child: DropdownButton2(
@@ -765,14 +806,17 @@ class HomeScreenState extends State<HomeScreen>
             dropdownPadding: EdgeInsets.zero,
             dropdownDecoration:
                 BoxDecoration(borderRadius: BorderRadius.circular(8)),
-            hint: Text(selectedOrder ?? "-${translation(context).choose}-"),
+            hint: Text(
+              selectedOrder ?? "-${translation(context).choose}-",
+              style: const TextStyle(fontSize: 14),
+            ),
             value: selectedOrder,
             isDense: true,
             icon: const Icon(Icons.keyboard_arrow_down),
             items: listOption.map((String items) {
               return DropdownMenuItem(
                 value: items,
-                child: Text(items),
+                child: Text(items, style: const TextStyle(fontSize: 14)),
               );
             }).toList(),
             onChanged: (String? newValue) {
@@ -853,12 +897,12 @@ class HomeScreenState extends State<HomeScreen>
 
   BottomNavigationBarItem buildIconBottom(
       {String label = '', String pathIcon = '', Function? onLongPress}) {
-    var width = SizeExtension.safeBlockVertical! * 8;
-    var height = SizeExtension.safeBlockHorizontal! * 6;
+    var width = SizeScreen.safeBlockVertical! * 8;
+    var height = SizeScreen.safeBlockHorizontal! * 6;
     return BottomNavigationBarItem(
         activeIcon: GestureDetector(
             onLongPress: () {
-              if (onLongPress != null) onLongPress();
+              if (kDebugMode) if (onLongPress != null) onLongPress();
             },
             child: Padding(
                 padding: const EdgeInsets.only(bottom: 5.0),
@@ -867,27 +911,29 @@ class HomeScreenState extends State<HomeScreen>
         label: label,
         icon: GestureDetector(
             onLongPress: () {
-              if (onLongPress != null) onLongPress();
+              if (kDebugMode) if (onLongPress != null) onLongPress();
             },
             child: Padding(
                 padding: const EdgeInsets.only(bottom: 5.0),
                 child: Image.asset(pathIcon, width: width, height: height))));
   }
 
+  //check selected Index in list BottomBar
+  bool isHideBottom(String label) => listBottomBar[selectedIndex] == label;
+
   _buildBody() {
     bool isAgent = Authorize().IsView('social');
-
     if (isAgent == false) {
       if (isHideBottom('Ticket')) {
         return TicketScreen(scrollController: scrollController);
       } else if (isHideBottom('Contact')) {
         return ContactScreen(scrollController: scrollController);
       } else if (isHideBottom('Order')) {
-        return const ScreenOrder();
+        return ScreenOrder(scrollController: scrollController);
       } else if (isHideBottom('Event')) {
-        return const ScreenEvent();
+        return ScreenEvent(scrollController: scrollController);
       } else if (isHideBottom('Setting')) {
-        return const SettingScreen();
+        return SettingScreen(scrollController: scrollController);
       }
     } else {
       if (isHideBottom('Ticket')) {
@@ -897,24 +943,21 @@ class HomeScreenState extends State<HomeScreen>
       } else if (isHideBottom('Contact')) {
         return ContactScreen(scrollController: scrollController);
       } else if (isHideBottom('Order')) {
-        return const ScreenOrder();
+        return ScreenOrder(scrollController: scrollController);
       } else if (isHideBottom('Event')) {
-        return const ScreenEvent();
+        return ScreenEvent(scrollController: scrollController);
       } else if (isHideBottom('Notification')) {
         return NotifiScreen(controllerScroll: scrollController);
       } else if (isHideBottom('Setting')) {
-        return const SettingScreen();
+        return SettingScreen(scrollController: scrollController);
       }
     }
   }
-
-  bool isHideBottom(String label) => listBottomBar[selectedIndex] == label;
 
   @override
   void didChangeAccessibilityFeatures() {
     // TODO: implement didChangeAccessibilityFeatures
   }
-
   Future<void> checkMicroPermission() async {
     var isStatusMicGranted = await Permission.microphone.isGranted;
     if (!isStatusMicGranted) {

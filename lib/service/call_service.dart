@@ -27,6 +27,8 @@ class CallService {
     helper.call(phone, voiceonly: voiceOnly, mediaStream: localStream);
   }
 
+  static Future<void> referCall(
+      {String? transferTarget, required MiFoneHelper helper}) async {}
   static Future<void> handleAcceptCall({
     required Call call,
     bool isEnableSpeaker = false,
@@ -42,7 +44,15 @@ class CallService {
         mediaStream: localStream);
   }
 
-  static Future<void> registerSip({Function? onSipNone}) async {
+  static SipInfo? getInfoSip() {
+    return DecryptionUtil.getSipInfo();
+  }
+
+  static Future<void> registerSip({
+    Function? onSipNone,
+    required MiFoneHelper helper,
+  }) async {
+    print('call to register');
     SipInfo? sipInfo = DecryptionUtil.getSipInfo();
     if (sipInfo == null) {
       if (onSipNone != null) onSipNone();
@@ -68,10 +78,12 @@ class CallService {
     settings.displayName = ext;
     settings.userAgent = 'MiDesk App';
     settings.dtmfMode = DtmfMode.RFC2833;
-    SipCubit.instance.helper.start(settings);
+    helper.start(settings);
   }
 
   static Future<void> closeApp() async {
+    print('close app CallService::');
+
     if (Platform.isAndroid) {
       await SystemNavigator.pop(animated: true);
       exit(0);

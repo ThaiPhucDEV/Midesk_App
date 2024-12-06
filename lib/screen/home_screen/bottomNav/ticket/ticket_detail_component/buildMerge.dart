@@ -124,8 +124,8 @@ class _buildMergeState extends State<buildMerge> {
                                       : const Expanded(child: SizedBox())
                                 ]),
                                 Padding(
-                                    padding: const EdgeInsets.only(top: 10.0, left: 12.0),
-                                    child: Row(children: [
+                                    padding: const EdgeInsets.only(top: 10.0, left: 0.0),
+                                    child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                                       //dropdown kind search
                                       Container(
                                           margin: const EdgeInsets.symmetric(vertical: 5.0),
@@ -157,7 +157,11 @@ class _buildMergeState extends State<buildMerge> {
                                     ])),
                                 const Padding(
                                   padding: EdgeInsets.symmetric(horizontal: 15.0),
-                                  child: Divider(thickness: 1.0, color: Colors.black),
+                                  child: Divider(
+                                    color: Colors.black,
+                                    indent: 5,
+                                    endIndent: 5,
+                                  ),
                                 ),
                                 SizedBox(
                                     height: 30.0,

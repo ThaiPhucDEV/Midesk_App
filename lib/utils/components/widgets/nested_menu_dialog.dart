@@ -71,7 +71,7 @@ class _NestedMenuPageState extends State<NestedMenuPage> {
           Row(
             mainAxisAlignment: MainAxisAlignment.end,
             children: [
-              SizedBox(),
+              const SizedBox(),
               Text(
                 translation(context).suggest,
                 style: TextStyleCustom.dynamicLightTextStyle(fontStyle: FontStyle.italic, fontSize: 13, fontWeight: FontWeight.w400),
@@ -90,10 +90,7 @@ class _NestedMenuPageState extends State<NestedMenuPage> {
                     updateMenu(item.children);
                   } else {
                     if (widget.cubit is TicketNewState) {
-                      bloc.changeLabel(
-                        idLabel: item.id.toString(),
-                        dataMockup: item.name,
-                      );
+                      bloc.changeLabel(idLabel: item.id.toString(), data: item.name);
                       Navigator.of(context).pop();
                     } else {
                       bloc.updateLabelTicketCubit(
@@ -158,7 +155,7 @@ class _NestedMenuPageState extends State<NestedMenuPage> {
   Widget build(BuildContext context) {
     resultSearch = [];
     // currentMenuItems = widget.menuItems;
-    SizeExtension().init(context);
+    SizeScreen().init(context);
     return GestureDetector(
         onTap: () {
           Navigator.of(context).pop();
@@ -168,8 +165,8 @@ class _NestedMenuPageState extends State<NestedMenuPage> {
             body: Center(
                 child: Container(
                     margin: const EdgeInsets.symmetric(horizontal: 18.0),
-                    width: SizeExtension.sizeBox(400.0),
-                    height: SizeExtension.sizeBox(320.0),
+                    width: SizeScreen.sizeBox(400.0),
+                    height: SizeScreen.sizeBox(320.0),
                     decoration: BoxDecoration(
                       color: kF4F4F4,
                       borderRadius: BorderRadius.circular(10),

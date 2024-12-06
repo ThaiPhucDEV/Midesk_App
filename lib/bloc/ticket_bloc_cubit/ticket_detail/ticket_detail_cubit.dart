@@ -25,6 +25,7 @@ import '../../../model/home/ticket/ticket/tags.dart';
 import '../../../model/home/ticket/ticket/ticket_socket.dart';
 import '../../../model/home/ticket/ticket/tickets.dart';
 import '../../../model/user/user_locator.dart';
+import '../../../screen/home_screen/home_screen.dart';
 import '../../../service/file_local_txt/read_write_category.dart';
 import '../../../service/file_local_txt/read_write_label.dart';
 import '../../../service/file_local_txt/read_write_tag.dart';
@@ -46,8 +47,16 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
 
   TicketDetailCubit(this.ticketRepo, this.seemoreRepo, this.socketChat) : super(TicketDetailState()) {
     print('init initSocketChat Detail Cubit');
+    if (_isDisposed) return;
     initSocketChat();
   }
+  bool _isDisposed = false;
+
+  //this function will close emit state
+  disposeState() {
+    _isDisposed = false;
+  }
+
 //init service socket
   initSocketChat() {
     socketChat.connect();
@@ -99,16 +108,35 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
     //listen event called ,when called -> fetch api update ticket detail + local
     socketChat.handleUpdate(
       (data) {
-        var rs = Content.fromJson(jsonDecode(data[0]['content']));
+        var input = jsonDecode(data[0]['content']);
+        log('data[0] ${data[0]}');
         ticketId = data[0]['ticket_id'];
-        if (ticketId == state.ticket.id) {
-          if (locator.get<UserLocator>().getId() == rs.createby.id) {
-            emit(state.copyWith(checkLoad: false));
+
+        if (input['from'] == null) {
+          var rs = Content.fromJson(input);
+          String idAccount = "${locator.get<UserLocator>().getId()}";
+
+          print('type id :: ${rs.createby.id is int}');
+          String getIdRequester = rs.createby.id is int ? "${rs.createby.id}" : "${rs.createby.id}";
+          print('getID:: $getIdRequester change $idAccount ');
+
+          if (ticketId == state.ticket.id && getIdRequester != idAccount) {
+            emit(state.copyWith(checkLoad: true, ticketStatus: StatusDetail.success));
+          }
+        } else {
+          var rs = ContentCall.fromJson(input);
+          int idAccount = locator.get<UserLocator>().getId();
+
+          if (ticketId == state.ticket.id && idAccount != rs.createby.id) {
+            emit(state.copyWith(checkLoad: true, ticketStatus: StatusDetail.success));
           } else {
-            emit(state.copyWith(checkLoad: true));
+            fetchTicket(id: state.ticket.id.toString());
           }
         }
       },
+    );
+    socketChat.listenOn(
+      (p0) => log('data from namtest $p0'),
     );
   }
 
@@ -140,6 +168,7 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
         changeAssign: false,
         changeRequester: false,
         changeReply: false,
+        changeFiles: false,
         changeCategory: false));
   }
 
@@ -202,8 +231,8 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
   }
 
 //action alert update
-  actionAlertUpdate() {
-    fetchTicket(id: '$ticketId');
+  actionAlertUpdate(String id) {
+    fetchTicket(id: id);
   }
 
 //init service socket
@@ -604,8 +633,10 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
     // }
   }
 
+  String idTicket = '';
 // Get ticket show one
   Future fetchTicket({required String id, bool refresh = false}) async {
+    idTicket = id;
     // emit(state.copyWith(ticketStatus: StatusDetail.loading));
     if (refresh == true) {
       emit(state.copyWith(ticketStatus: StatusDetail.loading));
@@ -613,22 +644,19 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
     if (state.checkLoad == true || refresh == false) {
       try {
         await ticketRepo.fetchTicketDetail(id).then((value) async {
-          log('LOG $value');
+          log('LOG fetchTicketDetail $value');
           await IsarService().saveTicketDetail(value);
           emit(state.copyWith(ticketStatus: StatusDetail.success, ticket: value, originalTicket: value));
-
           await getTicketContact(state.ticket.requester);
         });
       } on AppException catch (e) {
         tryCatchError(e);
       }
-      //     .onError((String error, stackTrace) {
-      //   emit(state.copyWith(ticketStatus: StatusDetail.failure, mess: error));
-      // });
     } else {
       IsarService().getTicketDetail(int.parse(id)).then((valueIsar) async {
-        //have data
+        // get data from isar and not null
         if (valueIsar != const mod.Ticketdetail.empty()) {
+          print('abcs');
           // if (valueIsar.ticketId.contains('*')) {
           //   mod.GetTicketsCreator ss = valueIsar.getTicketsDetail.first.getTicketCreator.copyWith(fullname: 'hando');
           //   List<mod.GetTicketsDetail> ds = [mod.GetTicketsDetail(getTicketCreator: ss, audio: 'null', content: 'valueIsar.t')];
@@ -638,14 +666,14 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
           //       ticketCopy: valueIsar));
           // }
           emit(state.copyWith(ticketStatus: StatusDetail.success, ticket: valueIsar, originalTicket: valueIsar));
-          //if has disconnect will dont show alert disconnected->dont call this function,will trycatch error(showDialogError)
-          Future.delayed(const Duration(milliseconds: 500), () {
-            ticketRepo.fetchTicketDetail(id).then((value) async {
-              log('log detail $value');
-              await IsarService().saveTicketDetail(value);
-              emit(state.copyWith(ticketStatus: StatusDetail.success, ticket: value, originalTicket: value));
-            });
-          });
+          //If disconnected, the disconnected warning will not be displayed-> do not call this function, will try to catch the error (showDialogError)
+          // Future.delayed(const Duration(milliseconds: 500), () {
+          //   ticketRepo.fetchTicketDetail(id).then((value) async {
+          //     log('log detail $value');
+          //     await IsarService().saveTicketDetail(value);
+          //     emit(state.copyWith(ticketStatus: StatusDetail.success, ticket: value, originalTicket: value));
+          //   });
+          // });
           if (MyApp.network == NetworkStatus.connect) {
             await getTicketContact(state.ticket.requester);
           }
@@ -674,8 +702,24 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
     }
   }
 
+  static bool isClick2Call = false;
+  //check click to call ->update ticket if response 200
+  Future click2Call(String phone) async {
+    print('init isClick2Call $isClick2Call');
+    String ticketId = state.ticket.id.toString();
+    String extension = locator<UserLocator>().getUser().data_user.extension;
+    try {
+      await ticketRepo.click2Call(ticketId, extension, phone);
+      isClick2Call = true;
+    } on AppException catch (e) {
+      isClick2Call = false;
+      tryCatchError(e);
+    }
+  }
+
 //try catch error , show error by status code
-  void tryCatchError(AppException e) {
+  void tryCatchError(AppException e) async {
+    log('tryCatchError $e');
     if (e is NoInternet) {
       emit(state.copyWith(ticketStatus: StatusDetail.noInternet, mess: 'NoInternet'));
     }
@@ -683,18 +727,18 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
     //   emit(state.copyWith(ticketStatus: StatusDetail.noInternet, mess: 'offlineNetwork'));
     // }
     else if (e is TimeOutException) {
-      emit(state.copyWith(ticketStatus: StatusDetail.timeOutRequest, mess: 'TimeOutException'));
+      // fetchTicket(id: idTicket);
     } else if (e is PageNotFoundException) {
-      emit(state.copyWith(ticketStatus: StatusDetail.timeOutRequest, mess: 'PageNotFoundException'));
+      emit(state.copyWith(ticketStatus: StatusDetail.handleByStatus, mess: 'PageNotFoundException'));
     } else if (e is ManyRequestException) {
-      emit(state.copyWith(ticketStatus: StatusDetail.timeOutRequest, mess: 'ManyRequestException'));
+      emit(state.copyWith(ticketStatus: StatusDetail.handleByStatus, mess: 'ManyRequestException'));
     } else if (e is UnauthorisedException) {
-      emit(state.copyWith(ticketStatus: StatusDetail.timeOutRequest, mess: 'UnauthorisedException'));
+      emit(state.copyWith(ticketStatus: StatusDetail.handleByStatus, mess: 'UnauthorisedException'));
     } else if (e is BadRequestException) {
       if (e.message.toString().contains('Please closed child ticket')) {
         emit(state.copyWith(ticketStatus: StatusDetail.cannotSolvedTicketParent, mess: 'BadRequestException'));
       } else {
-        emit(state.copyWith(ticketStatus: StatusDetail.timeOutRequest, mess: 'BadRequestException'));
+        emit(state.copyWith(ticketStatus: StatusDetail.handleByStatus, mess: 'BadRequestException'));
       }
     }
   }
@@ -705,6 +749,10 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
       ticket: reset ? state.originalTicket : null,
       ticketStatus: StatusDetail.success, // selectedCategories: []
     ));
+  }
+
+  changeTitleMacros(String? title) {
+    emit(state.copyWith(ticketStatus: StatusDetail.success, isSelected: title));
   }
 
 //handle logic restore ticket
@@ -820,8 +868,8 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
     }
     print('isAnswerText ${state.isAnswerText}');
     for (var i in state.macros) {
-      if (i.action.value == data) {
-        return i.answer;
+      if (i.macros.action.value == data) {
+        return i.macros.answer;
       }
       emit(state.copyWith(ticketStatus: StatusDetail.success, isSend: true));
     }
@@ -1096,8 +1144,12 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
   }
 
 // clear data html
-  clearHtml() {
-    emit(state.copyWith(isAnswerText: true, isSelectMacro: false, dataMic: state.dataMic.copyWith(action: ActionMacro(type: 'public_reply'))));
+  Future<void> clearHtml() async {
+    emit(state.copyWith(
+        isAnswerText: true,
+        ticketStatus: StatusDetail.success,
+        isSelectMacro: false,
+        dataMic: state.dataMic.copyWith(action: ActionMacro(type: 'public_reply'))));
   }
 
 //action notify success  merge
@@ -1163,17 +1215,11 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
 
 //get list macros
   Future getMacros() async {
-    //emit(state.copyWith(ticketStatus: StatusDetail.loading));
     try {
       var data = await ticketRepo.getMacros();
-      // print('==log===' + pr1.toString());
-      var macrosValue = (data['data']['data'] as List).map((e) => Macros.fromJson(e["data"])).toList();
-      // macrosValue.removeWhere((e) {
-      //   return e.action.value.contains('che anh') || e.action.value.isEmpty;
-      // }); //remove html
-
-      log("==getMacros=== ${macrosValue.length}");
-      emit(state.copyWith(macros: macrosValue, ticketStatus: StatusDetail.success, titleFirst: state.ticket.title));
+      var listMacro = (data['data']['data'] as List).map((e) => ParentMacro.fromJson(e)).toList();
+      // macrosValue.removeWhere((e) => e.action.value.isEmpty);
+      emit(state.copyWith(macros: listMacro, ticketStatus: StatusDetail.success, titleFirst: state.ticket.title));
     } on AppException catch (e) {
       tryCatchError(e);
     }
@@ -1189,72 +1235,74 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
 //handle when onSelected Macros
   changeDataMacro(Macros macro) async {
     resetMacros();
-    if (state.macros.contains(macro)) {
-      var dataCate = macro.category.titleCate.reversed.toList();
-      print('CATEGORY $dataCate');
-      late int idCate;
-      String statusTicket = state.ticket.status;
-      macro.category == const Category.empty() ? idCate = state.ticket.category : idCate = int.parse(macro.category.id);
-      emit(state.copyWith(
-          classify: ClassifyComment.internal,
-          ticket: state.ticket.copyWith(
-              priority: macro.priority.id == -1 ? state.ticket.priority : macro.priority.id,
-              title: macro.title == "" ? state.ticket.title : macro.title,
-              status: macro.status == ""
-                  ? state.dataStatus.isNotEmpty
-                      ? state.dataStatus
-                      : statusTicket
-                  : macro.status,
-              category: idCate,
-              getTicketAssign: macro.assignee.agent.nameAgent != ""
-                  ? mod.GetTicketAssign(fullname: macro.assignee.agent.nameAgent, id: macro.assignee.agent.id)
-                  : mod.GetTicketAssign(fullname: state.ticket.getTicketAssign.fullname, id: state.ticket.getTicketAssign.id)),
-          selectedCategories: dataCate,
-          dataMic: macro,
-          // department: data.assignee.agent.nameAgent,
-          idAgent: macro.assignee.agent.id == -1 ? state.ticket.assignAgent : macro.assignee.agent.id,
-          idCategory: idCate,
-          ticketStatus: StatusDetail.success));
+    for (var item in state.macros) {
+      // if (state.macros.contains(macro))
+      if (item.macros == macro) {
+        var dataCate = macro.category.titleCate.reversed.toList();
+        print('CATEGORY $dataCate');
+        late int idCate;
+        String statusTicket = state.ticket.status;
+        macro.category == const Category.empty() ? idCate = state.ticket.category : idCate = int.parse(macro.category.id);
+        emit(state.copyWith(
+            classify: ClassifyComment.internal,
+            ticket: state.ticket.copyWith(
+                priority: macro.priority.id == -1 ? state.ticket.priority : macro.priority.id,
+                title: macro.title == "" ? state.ticket.title : macro.title,
+                status: macro.status == ""
+                    ? state.dataStatus.isNotEmpty
+                        ? state.dataStatus
+                        : statusTicket
+                    : macro.status,
+                category: idCate,
+                getTicketAssign: macro.assignee.agent.nameAgent != ""
+                    ? mod.GetTicketAssign(fullname: macro.assignee.agent.nameAgent, id: macro.assignee.agent.id)
+                    : mod.GetTicketAssign(fullname: state.ticket.getTicketAssign.fullname, id: state.ticket.getTicketAssign.id)),
+            selectedCategories: dataCate,
+            dataMic: macro,
+            // department: data.assignee.agent.nameAgent,
+            idAgent: macro.assignee.agent.id == -1 ? state.ticket.assignAgent : macro.assignee.agent.id,
+            idCategory: idCate,
+            ticketStatus: StatusDetail.success));
 
-      bool changePri = state.ticket.priority != state.originalTicket.priority;
-      bool changeStatus = state.ticket.status.toLowerCase() != state.originalTicket.status.toLowerCase();
-      bool changeAss = state.ticket.getTicketAssign.fullname != state.originalTicket.getTicketAssign.fullname;
-      var original = state.originalTicket.title;
-      var current = state.ticket.title;
-      bool changeSubject = original != current;
-      bool changeCate = false;
-      String origin = '';
-      String selectedCate = '';
+        bool changePri = state.ticket.priority != state.originalTicket.priority;
+        bool changeStatus = state.ticket.status.toLowerCase() != state.originalTicket.status.toLowerCase();
+        bool changeAss = state.ticket.getTicketAssign.fullname != state.originalTicket.getTicketAssign.fullname;
+        var original = state.originalTicket.title;
+        var current = state.ticket.title;
+        bool changeSubject = original != current;
+        bool changeCate = false;
+        String origin = '';
+        String selectedCate = '';
 
-      var categories = dataCate.toList();
-      if (categories.isNotEmpty) {
-        List<String> nameOriginal = [
-          state.originalTicket.getTicketCategory.childrenLevel1.name,
-          state.originalTicket.getTicketCategory.childrenLevel2.name,
-          state.originalTicket.getTicketCategory.childrenLevel3.name
-        ];
-        for (var i in nameOriginal) {
-          origin = origin + i;
+        var categories = dataCate.toList();
+        if (categories.isNotEmpty) {
+          List<String> nameOriginal = [
+            state.originalTicket.getTicketCategory.childrenLevel1.name,
+            state.originalTicket.getTicketCategory.childrenLevel2.name,
+            state.originalTicket.getTicketCategory.childrenLevel3.name
+          ];
+          for (var i in nameOriginal) {
+            origin = origin + i;
+          }
+          for (var i in categories) {
+            selectedCate = selectedCate + i;
+          }
+          changeCate = origin != selectedCate;
+          // emit(state.copyWith(ticketStatus: StatusDetail.success, changeCategory: changeCate));
         }
-        for (var i in categories) {
-          selectedCate = selectedCate + i;
-        }
-        changeCate = origin != selectedCate;
-        // emit(state.copyWith(ticketStatus: StatusDetail.success, changeCategory: changeCate));
+
+        emit(state.copyWith(
+            ticketStatus: StatusDetail.success,
+            changeSubject: changeSubject,
+            changeCategory: changeCate,
+            changePriority: changePri,
+            changeStatus: changeStatus,
+            changeAssign: changeAss));
+        emit(state.copyWith(isSelectMacro: true));
+        isSend();
+        log('change changeDataMacro $macro');
       }
-
-      emit(state.copyWith(
-          ticketStatus: StatusDetail.success,
-          changeSubject: changeSubject,
-          changeCategory: changeCate,
-          changePriority: changePri,
-          changeStatus: changeStatus,
-          changeAssign: changeAss));
-      emit(state.copyWith(isSelectMacro: true));
-      isSend();
-      log('change changeDataMacro $macro');
     }
-    // }
   }
 
 // update label

@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -7,6 +9,7 @@ import 'package:midesk/repositories/contacts_repository.dart';
 import 'package:midesk/repositories/seemore_repository.dart';
 import 'package:midesk/repositories/ticket_repository.dart';
 import 'package:midesk/repositories/user_repository.dart';
+import 'package:midesk/screen/chat/call/callscreen.dart';
 import 'package:midesk/screen/login/login_screen.dart';
 import 'package:midesk/screen/chat/views/chat/chat_page.dart';
 import 'package:midesk/screen/home_screen/bottomNav/customer/screen_information.dart';
@@ -18,6 +21,7 @@ import 'package:midesk/service/socket/socket_service_chat.dart';
 import '../../bloc/chat_bloc/page/chat_page_cubit.dart';
 import '../../bloc/contact_bloc/cubit/contact_cubit.dart';
 import '../../repositories/chat_respository.dart';
+import '../home_screen/bottomNav/customer/screen_profile.dart';
 import '../home_screen/bottomNav/ticket/screen/screen_details_ticket.dart';
 import 'Argument/agrument.dart';
 
@@ -39,17 +43,19 @@ class AppRoute {
           settings: settings,
           builder: (context) {
             ArgChatDetail arg = settings.arguments as ArgChatDetail;
+            print('isFrom ${arg.isFromFCM}');
             return BlocProvider(
               create: (context) => ChatPageCubit(socketChat, chatRepository, ticketRepo),
               child: ChatPage(
                   flag: arg.flag,
+                  isFromFCM: arg.isFromFCM,
                   newChats: arg.newChats,
                   idChat: arg.idChat,
                   typeChat: arg.typeChat,
                   avatar: arg.chats.avatar,
                   countNewChat: arg.countNewChat,
                   chats: arg.chats,
-                  idKey: arg.chats.id_key.toString()),
+                  idKey: arg.idKey.toString()),
             );
           },
         );
@@ -60,10 +66,9 @@ class AppRoute {
             ArgDetailTicket arg = settings.arguments as ArgDetailTicket;
             return BlocProvider(
               create: (context) => TicketDetailCubit(ticketRepo, seemoreRepo, socketChat),
-              child: DetailTicketScreen(
-                id: arg.id,
-                //  indexx: arg.index,
-              ),
+              child: ScreenTicketDetail(id: arg.id
+                  //  indexx: arg.index,
+                  ),
             );
           },
         );
@@ -93,7 +98,7 @@ class AppRoute {
                 id: agrument.id,
                 idKey: agrument.idKey,
                 contactType: agrument.contactType,
-                type: agrument.type,
+                type: agrument.type ?? TypeScreen.fromTicket,
               ),
             );
           },
@@ -134,6 +139,24 @@ class AppRoute {
                 BlocProvider.value(value: cubit),
               ],
               child: ScreenNewTicket(newContact: argNewTicket.newContact, newScreen: argNewTicket.newScreen),
+            );
+          },
+        );
+      case RoutePaths.screen_callingPage:
+        ArgCallingPage arg = settings.arguments as ArgCallingPage;
+        return MaterialPageRoute<String>(
+          settings: settings,
+          builder: (context) {
+            return MultiBlocProvider(
+              providers: [BlocProvider.value(value: cubit)],
+              child: CallingPage(
+                isCallOut: arg.isCallOut,
+                displayName: arg.displayName,
+                extension: arg.extension,
+                currCall: arg.currCall,
+                isFromPusher: arg.isFromPusher,
+                isLaunchedApp: arg.isLaunchedApp,
+              ),
             );
           },
         );
@@ -209,4 +232,5 @@ class RoutePaths {
   static const String screen_webView = '/webview';
   static const String screen_chatPage = '/chat_page';
   static const String screen_call_activity = '/callscreen';
+  static const String screen_callingPage = '/callingPage';
 }

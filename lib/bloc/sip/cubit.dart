@@ -1,16 +1,15 @@
-import 'package:bloc/bloc.dart';
-import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
+import 'package:midesk/bloc/call/cubit.dart';
+import 'package:midesk/bloc/home/home_cubit.dart';
 import 'package:midesk/core/sip_observe.dart';
 import 'package:midesk/model/call/sip_info.dart';
-import 'package:midesk/screen/chat/call/callscreen.dart';
-import 'package:midesk/service/call_service.dart';
+import 'package:midesk/screen/home_screen/export_home.dart';
 
+import '../../repositories/seemore_repository.dart';
+import '../../repositories/ticket_repository.dart';
 import '../../screen/home_screen/bottomNav/ticket/screen/screen_details_ticket.dart';
 import '../../service/libs/dart_sip/src/mifone_helper.dart';
-import '../../service/service_singleton.dart';
 import '../../service/socket/socket_service_chat.dart';
-import '../../utils/action/debounce.dart';
-import 'state.dart';
 
 class SipCubit extends Cubit<SipState> implements MiFoneHelperListener {
   SipCubit() : super(SipState());
@@ -19,6 +18,7 @@ class SipCubit extends Cubit<SipState> implements MiFoneHelperListener {
   bool isBlockLife = false;
 
   static bool isCallOut = false;
+  bool isOpenInFile = false;
 
   static List<SipListener> observes = [];
 
@@ -32,7 +32,6 @@ class SipCubit extends Cubit<SipState> implements MiFoneHelperListener {
 
   @override
   Future<void> close() {
-    print("Sip cubit closed");
     helper.removeMiFoneHelperListener(this);
     return super.close();
   }
@@ -43,7 +42,7 @@ class SipCubit extends Cubit<SipState> implements MiFoneHelperListener {
 
   void initCubit() {
     helper.addMiFoneHelperListener(this);
-    CallService.registerSip();
+    CallService.registerSip(helper: helper);
   }
 
   bool isFromMinimizeState = false;
@@ -53,21 +52,123 @@ class SipCubit extends Cubit<SipState> implements MiFoneHelperListener {
     helper.unregister();
   }
 
+  static List<int> listContextTransfer = [];
+  static List<int> listContextKeyboard = [];
+  static CallStateEnum currentCallState = CallStateEnum.NONE;
+  static bool getStateCall() {
+    var dd = currentCallState == CallStateEnum.CONFIRMED ||
+        currentCallState == CallStateEnum.STREAM;
+    print('currentCallState for Ticket Detail :: $dd');
+    return dd;
+  }
+
+  static int lengthPhone = 0;
   Debouncer timer = Debouncer();
   @override
   void callStateChanged(Call call, CallState state) {
+    lengthPhone = call.remote_identity!.length;
     print("Sip Cubit: callStateChanged: ${state.state}");
+    currentCallState = state.state;
     observingCallState(state.state);
-    if (state.state == CallStateEnum.CALL_INITIATION && !CallingPage.isOpening) {
+    print('CallingPage.isOpening ${CallingPage.isOpening}');
+
+    var context = locator<NavigationService>().navigatorKey.currentContext!;
+    // Navigator.pop(context);
+    var cubit = BlocProvider.of<HomeCubit>(context);
+
+    if (state.state == CallStateEnum.CALL_INITIATION &&
+        !CallingPage.isOpening) {
+      SocketChat.idTicketCall = '';
       emit(SipIncomingCallState(call));
     }
+    if (state.state == CallStateEnum.ACCEPTED) {
+      CallingPageState.isOpenTicket = true;
+      Future.delayed(const Duration(milliseconds: 800), () {
+        var dd = SipCubit.listContextKeyboard;
+        if (dd.isNotEmpty) {
+          for (var item in dd) {
+            Navigator.pop(context);
+            print('close context');
+          }
+          listContextKeyboard = [];
+        }
+        if (CallingPageState.isOpenTicket &&
+            TicketDetailCubit.isClick2Call &&
+            lengthPhone > 4) {
+          Navigator.pop(context);
+          cubit.showDragCall('show');
+          return;
+        }
+        //  String dataId = '11292';
+        String dataId = SocketChat.idTicketCall;
+        // log('idTicketcall in cubit $dataId ${TicketDetailCubit.isClick2Call}');
+        if (dataId.isNotEmpty) {
+          log('idTicketcall isNotEmpty $dataId');
+          final seemoreRepo = SeemoreRepository();
+          final ticketRepo = TicketRepository();
+          final socketChat = SocketChat();
+          Navigator.pop(context);
+          Future.delayed(const Duration(seconds: 1), () {
+            Navigator.push(context, MaterialPageRoute(builder: (context) {
+              return BlocProvider<TicketDetailCubit>(
+                  create: (context) =>
+                      TicketDetailCubit(ticketRepo, seemoreRepo, socketChat),
+                  child: ScreenTicketDetail(id: int.parse(dataId)));
+            }));
+            if (CallingPageState.isOpenTicket && lengthPhone > 4)
+              cubit.showDragCall('show');
+          });
+          CallingPageState.callCubit.disposeWave();
+          // if (CallingPageState.isOpenTicket && lengthPhone > 4 && !TicketDetailCubit.isClick2Call) cubit.showDragCall('show')
+        }
+      });
+    }
     if (state.state == CallStateEnum.ENDED) {
-      var dataId = SocketChat().getTicketCall;
-      if (dataId.isNotEmpty) {
-        timer.run(() {
-          Navigator.pushReplacement(locator<NavigationService>().navigatorKey.currentContext!,
-              CupertinoPageRoute(builder: (context) => DetailTicketScreen(id: int.parse(dataId))));
-        }, milisecon: 1500);
+      CallingPageState.callCubit.disposeWave();
+      //  String dataId = '323';
+      String dataId = SocketChat.idTicketCall;
+      if (listContextTransfer.isNotEmpty || listContextKeyboard.isNotEmpty) {
+        List<int> newContext = listContextTransfer.toList();
+        newContext.addAll(listContextKeyboard);
+        for (var i in newContext) {
+          print("close extension");
+          Navigator.pop(context);
+        }
+        cubit.showDragCall('hidden');
+        CallingPage.isOpening = false;
+        listContextTransfer = [];
+        listContextKeyboard = [];
+        return;
+      }
+      if (CallingPageState.isOpenTicket && TicketDetailCubit.isClick2Call) {
+        cubit.showDragCall('hidden');
+        TicketDetailCubit.isClick2Call = false;
+        return;
+      }
+      if (CallingPageState.isOpenTicket &&
+          lengthPhone > 4 &&
+          dataId.isNotEmpty &&
+          !CallCubit.isReferCall) {
+        log('openning ${CallingPageState.isOpenTicket}');
+        cubit.showDragCall('hidden');
+        CallingPage.isOpening = false;
+      } else {
+        Navigator.pop(context);
+      }
+      CallingPageState.callCubit.disposeWave();
+    } else if (state.state == CallStateEnum.FAILED) {
+      print('end call11 ${state.state}');
+      if (listContextKeyboard.isNotEmpty) {
+        for (var i in listContextKeyboard) {
+          Navigator.pop(context);
+          print('close context keyboard::');
+        }
+        cubit.showDragCall('hidden');
+        CallingPage.isOpening = false;
+        listContextKeyboard = [];
+        Navigator.pop(context);
+      } else {
+        Navigator.pop(context);
       }
     }
   }
@@ -85,9 +186,11 @@ class SipCubit extends Cubit<SipState> implements MiFoneHelperListener {
   @override
   void registrationStateChanged(RegistrationState state) async {
     // TODO: implement registrationStateChanged
-    print("Sip Cubit: registrationStateChanged: ${state.state}");
+    print(
+        "Sip Cubit: registrationStateChanged: ${state.state} isFromMinimizeState :$isFromMinimizeState");
     observingRegistrationState(state.state ?? RegistrationStateEnum.NONE);
-    if (state.state == RegistrationStateEnum.UNREGISTERED && isFromMinimizeState) {
+    if (state.state == RegistrationStateEnum.UNREGISTERED &&
+        isFromMinimizeState) {
       CallService.closeApp();
     }
   }

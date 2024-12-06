@@ -75,7 +75,7 @@ class _ListEventTicketState extends State<ListEventTicket> {
                                 style: const TextStyle(fontSize: 11, color: Colors.black),
                                 child: SizedBox(
                                     height: 18,
-                                    width: SizeExtension.maxWidth * 0.65,
+                                    width: SizeScreen.maxWidth * 0.65,
                                     child: ListView(scrollDirection: Axis.horizontal, children: [
                                       for (var item in dataEvent)
                                         Row(

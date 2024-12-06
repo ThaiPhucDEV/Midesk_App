@@ -129,7 +129,7 @@ class showCategories extends StatelessWidget {
                                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                       children: [
                                         SizedBox(
-                                          width: SizeExtension.maxWidth * 0.55,
+                                          width: SizeScreen.maxWidth * 0.55,
                                           child: Text(item['name'], overflow: TextOverflow.ellipsis),
                                         ),
                                         (item['childs'] == null || item['childs'].isEmpty) ? Icon(null) : Icon(Icons.arrow_right)
@@ -173,7 +173,7 @@ class showCategories extends StatelessWidget {
                                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                       children: [
                                         SizedBox(
-                                          width: SizeExtension.maxWidth * 0.55,
+                                          width: SizeScreen.maxWidth * 0.55,
                                           child: Text(item['name'], overflow: TextOverflow.ellipsis),
                                         ),
                                         (item['childs'] == null || item['childs'].isEmpty) ? Icon(null) : Icon(Icons.arrow_right)

@@ -1,3 +1,5 @@
+import 'package:equatable/equatable.dart';
+
 class Priority {
   final int id;
   final String name;
@@ -14,7 +16,22 @@ class Priority {
   }
 }
 
-class Macros {
+class ParentMacro {
+  final String title;
+  final Macros macros;
+
+  @override
+  String toString() {
+    return 'ParentMacro{title: $title} \n';
+  }
+
+  ParentMacro({this.title = '', this.macros = const Macros.empty()});
+  factory ParentMacro.fromJson(Map<String, dynamic> json) {
+    return ParentMacro(title: json['title'], macros: Macros.fromJson(json['data']));
+  }
+}
+
+class Macros extends Equatable {
   final String title;
   final Priority priority;
   final Category category;
@@ -82,6 +99,10 @@ class Macros {
   String toString() {
     return 'Datas(title: $title,public: $public status:$status priority: $priority, category :$category, answer: $answer, assignee: $assignee,   action: $action)';
   }
+
+  @override
+  // TODO: implement props
+  List<Object?> get props => [title, public, priority, category, answer, status, assignee, action];
 }
 
 class Category {

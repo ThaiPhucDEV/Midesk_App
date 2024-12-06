@@ -11,6 +11,7 @@ import 'package:midesk/network/constants_base.dart';
 import 'package:midesk/network/rest_api.dart';
 import 'package:mime/mime.dart';
 
+import '../bloc/chat_bloc/chat_cubit.dart';
 import '../model/chat/ChatMessage.dart';
 import '../model/home/ticket/ticket/tags.dart';
 import '../service/service_singleton.dart';
@@ -38,12 +39,13 @@ class ChatRepository {
   Future<dynamic> fetchChat(
       {int offset = 0,
       String? dataSearch = "",
-      int index = 0,
+      int indexFacebook = 0,
       int dateLoamore = 0,
       bool? isLoadmore,
       bool enableFilter = false,
       String startDate = '',
       String endDate = '',
+      required PageChat pageChat,
       List<List<String>>? filterAdvanced}) async {
     try {
       print('filterAdvancedd $filterAdvanced');
@@ -96,18 +98,24 @@ class ChatRepository {
         // }
       }
       if (dataSearch!.isEmpty) {
-        if (index == 0) {
+        if (pageChat == PageChat.allChat) {
           if (!enableFilter) {
             params.addAll({"type": "inbox", "option": "no_closed"});
           }
           finalParams = params;
           log('final params $finalParams');
-        } else if (index == 1) {
-          if (!enableFilter) {
-            params.addAll({"type": "comment", 'option': 'no_closed', "offset": offset});
+        } else if (pageChat == PageChat.facebook) {
+          if (indexFacebook == 0) {
+            if (!enableFilter) {
+              params.addAll({"type": "inbox", 'channel': 'facebook', 'option': 'no_closed', "offset": offset});
+            }
+          } else if (indexFacebook == 1) {
+            if (!enableFilter) {
+              params.addAll({"type": "comment", 'option': 'no_closed', "offset": offset});
+            }
           }
           finalParams = params;
-        } else if (index == 2) {
+        } else if (pageChat == PageChat.liveChat) {
           if (!enableFilter) {
             params.addAll({
               // "search": "name<like>$dataSearch",
@@ -115,7 +123,15 @@ class ChatRepository {
             });
           }
           finalParams = params;
-        } else if (index == 3) {
+        } else if (pageChat == PageChat.zaloChat) {
+          if (!enableFilter) {
+            params.addAll({
+              // "search": "name<like>$dataSearch",
+              'option': 'no_closed', "channel": "zalo", "offset": offset
+            });
+          }
+          finalParams = params;
+        } else if (pageChat == PageChat.solvedChat) {
           if (!enableFilter) {
             params.addAll({
               "type": "history",
