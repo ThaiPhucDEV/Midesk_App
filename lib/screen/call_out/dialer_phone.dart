@@ -13,8 +13,8 @@ import '../home_screen/bottomNav/ticket/export/export_main.dart';
 enum StateKeyboard { Keyboard, Transfer }
 
 class DialerPhone extends StatefulWidget {
-  DialerPhone({super.key, required this.keyboard});
-  StateKeyboard keyboard;
+  const DialerPhone({super.key, required this.keyboard});
+  final StateKeyboard keyboard;
 
   @override
   State<DialerPhone> createState() => _DialerPhoneState();
@@ -23,17 +23,36 @@ class DialerPhone extends StatefulWidget {
 class _DialerPhoneState extends State<DialerPhone> {
   final _textController = TextEditingController();
   FocusNode focusNode = FocusNode();
+  late CallCubit callCubit;
+  // BlocProvider.of<CallCubit>(context)
   @override
   void initState() {
-    var dd = BlocProvider.of<HomeCubit>(context);
-    // dd.showDragCall('show');
     // TODO: implement initState
     super.initState();
+    callCubit = BlocProvider.of<CallCubit>(context);
+
     WidgetsBinding.instance.addPostFrameCallback((_) => FocusScope.of(context).requestFocus(focusNode));
   }
 
+  Timer? _inputTimer; // Quản lý timeout
+  void _onKeyPress(String number) {
+    // Hủy timer hiện tại nếu đang chạy
+    _inputTimer?.cancel();
+    // Khởi động timer 2 giây
+    _inputTimer = Timer(Duration(seconds: 2), () {
+      String newInput = number.substring(_oldValue.length);
+      _newValue = newInput;
+      _oldValue = number;
+      print('Phần vừa nhập: $_newValue'); //Gọi xử lý sau timeout
+      callCubit.sendDTMF(_newValue);
+    });
+  }
+
+  String _oldValue = '';
+  String _newValue = '';
   @override
   Widget build(BuildContext context) {
+    _onKeyPress(_textController.text);
     print("open screen ${SipCubit.listContextTransfer}");
     return PopScope(
       canPop: false,
@@ -45,11 +64,9 @@ class _DialerPhoneState extends State<DialerPhone> {
               if (widget.keyboard == StateKeyboard.Keyboard) {
                 var dd = SipCubit.listContextKeyboard;
                 dd.remove(2);
-                print("Log dd1 $dd");
               } else {
                 var dd = SipCubit.listContextTransfer;
                 dd.remove(3);
-                print("Log dd $dd");
               }
               Navigator.of(context).pop();
             },
@@ -68,6 +85,9 @@ class _DialerPhoneState extends State<DialerPhone> {
                               bool notContainsLetters = MyValidator.isCharacter(value);
                               if (notContainsLetters) _showMenuUnderTextField(context);
                             }),
+                        onChanged: (value) {
+                          // Cập nhật giá trị cũ cho lần so sánh tiếp theo
+                        },
                         focusNode: focusNode,
                         readOnly: true,
                         decoration: InputDecoration(
@@ -146,7 +166,7 @@ class _DialerPhoneState extends State<DialerPhone> {
                   icon: widget.keyboard == StateKeyboard.Transfer ? Icons.phone_forwarded_rounded : Icons.add,
                   onPressed: (p0) async {
                     if (widget.keyboard == StateKeyboard.Transfer) {
-                      BlocProvider.of<CallCubit>(context).referCall(_textController.text);
+                      callCubit.referCall(_textController.text);
                       Navigator.pop(context);
                     } else {}
                     // if (ShowHideInfo.isValidLengthPhone(_textController.text)) {

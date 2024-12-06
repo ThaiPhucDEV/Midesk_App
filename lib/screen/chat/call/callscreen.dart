@@ -441,11 +441,11 @@ class CallingPageState extends State<CallingPage> with TickerProviderStateMixin,
               Row(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.start, children: [
                 GestureDetector(
                   onTap: () {
-                    if (SipCubit.currentCallState == CallStateEnum.STREAM || SipCubit.lengthPhone <= 4) {
-                      return;
-                    }
+                    // if (SipCubit.currentCallState == CallStateEnum.STREAM || SipCubit.lengthPhone <= 4) {
+                    //   return;
+                    // }
                     SipCubit.listContextKeyboard.add(2);
-                    MyNavigator.pushScreen(context, DialerPhone(keyboard: StateKeyboard.Keyboard));
+                    MyNavigator.pushScreen(context, const DialerPhone(keyboard: StateKeyboard.Keyboard));
                   },
                   child: buildButtonAction(
                     context,
@@ -540,7 +540,10 @@ class CallingPageState extends State<CallingPage> with TickerProviderStateMixin,
         ///
         GestureDetector(
           onTap: () {
-            if (stateCalling == AppCallingStateEnum.disableButton) return;
+            if (stateCalling == AppCallingStateEnum.disableButton) {
+              print("disable button");
+              return;
+            }
             if (stateCalling == AppCallingStateEnum.incoming) {
               callCubit.declineCall();
             } else {

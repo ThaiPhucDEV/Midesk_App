@@ -261,6 +261,7 @@ class CallCubit extends Cubit<AppCallState> implements MiFoneHelperListener {
     await disableFlagIncoming();
     if (currCall != null) {
       currCall!.hangup({"cause": Causes.BUSY, "status_code": 486});
+      print("declineCall hangup ::");
     }
   }
 

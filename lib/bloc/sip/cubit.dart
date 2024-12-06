@@ -127,6 +127,7 @@ class SipCubit extends Cubit<SipState> implements MiFoneHelperListener {
       });
     }
     if (state.state == CallStateEnum.ENDED) {
+      CallingPageState.callCubit.disposeWave();
       //  String dataId = '323';
       String dataId = SocketChat.idTicketCall;
       if (listContextTransfer.isNotEmpty || listContextKeyboard.isNotEmpty) {
