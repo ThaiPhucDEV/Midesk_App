@@ -1,27 +1,20 @@
-import 'dart:developer';
-
-import 'package:bloc/bloc.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:midesk/bloc/call/cubit.dart';
 import 'package:midesk/bloc/home/home_cubit.dart';
 import 'package:midesk/core/sip_observe.dart';
 import 'package:midesk/model/call/sip_info.dart';
-import 'package:midesk/screen/chat/call/callscreen.dart';
 import 'package:midesk/screen/home_screen/export_home.dart';
-import 'package:midesk/service/call_service.dart';
+
 import '../../repositories/seemore_repository.dart';
 import '../../repositories/ticket_repository.dart';
 import '../../screen/home_screen/bottomNav/ticket/screen/screen_details_ticket.dart';
 import '../../service/libs/dart_sip/src/mifone_helper.dart';
-import '../../service/service_singleton.dart';
 import '../../service/socket/socket_service_chat.dart';
-import '../../utils/action/debounce.dart';
-import 'state.dart';
 
 class SipCubit extends Cubit<SipState> implements MiFoneHelperListener {
-  SipCubit() : super(SipState());
+  SipCubit() : super(SipState()) {
+    helper.addMiFoneHelperListener(this);
+  }
 
   static late SipCubit instance;
   bool isBlockLife = false;
@@ -41,7 +34,6 @@ class SipCubit extends Cubit<SipState> implements MiFoneHelperListener {
 
   @override
   Future<void> close() {
-    print("Sip cubit closed");
     helper.removeMiFoneHelperListener(this);
     return super.close();
   }
@@ -51,8 +43,7 @@ class SipCubit extends Cubit<SipState> implements MiFoneHelperListener {
   }
 
   void initCubit() {
-    helper.addMiFoneHelperListener(this);
-    CallService.registerSip();
+    CallService.registerSip(helper: helper);
   }
 
   bool isFromMinimizeState = false;
@@ -105,8 +96,9 @@ class SipCubit extends Cubit<SipState> implements MiFoneHelperListener {
           cubit.showDragCall('show');
           return;
         }
-        //  String dataId = '11292';
+        // String dataId = '14249';
         String dataId = SocketChat.idTicketCall;
+        print("SocketChat.idTicketCall: ${SocketChat.idTicketCall}");
         // log('idTicketcall in cubit $dataId ${TicketDetailCubit.isClick2Call}');
         if (dataId.isNotEmpty) {
           log('idTicketcall isNotEmpty $dataId');

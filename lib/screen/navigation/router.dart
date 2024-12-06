@@ -1,5 +1,3 @@
-import 'dart:developer';
-
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -10,14 +8,15 @@ import 'package:midesk/repositories/seemore_repository.dart';
 import 'package:midesk/repositories/ticket_repository.dart';
 import 'package:midesk/repositories/user_repository.dart';
 import 'package:midesk/screen/chat/call/callscreen.dart';
-import 'package:midesk/screen/login/login_screen.dart';
 import 'package:midesk/screen/chat/views/chat/chat_page.dart';
 import 'package:midesk/screen/home_screen/bottomNav/customer/screen_information.dart';
 import 'package:midesk/screen/home_screen/bottomNav/customer/screen_new_contact.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/screen/screen_Webview.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/screen/screen_newTicket.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/screen/screen_seemore.dart';
+import 'package:midesk/screen/login/login_screen.dart';
 import 'package:midesk/service/socket/socket_service_chat.dart';
+
 import '../../bloc/chat_bloc/page/chat_page_cubit.dart';
 import '../../bloc/contact_bloc/cubit/contact_cubit.dart';
 import '../../repositories/chat_respository.dart';
@@ -33,7 +32,8 @@ class AppRoute {
   final socketChat = SocketChat();
   final chatRepository = ChatRepository();
 
-  static final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
+  static final GlobalKey<NavigatorState> navigatorKey =
+      GlobalKey<NavigatorState>();
   Route<dynamic>? generateRoute(RouteSettings settings) {
     var cubit = TicketNewCubit(ticketRepo: ticketRepo, socket: socketChat);
 
@@ -45,7 +45,8 @@ class AppRoute {
             ArgChatDetail arg = settings.arguments as ArgChatDetail;
             print('isFrom ${arg.isFromFCM}');
             return BlocProvider(
-              create: (context) => ChatPageCubit(socketChat, chatRepository, ticketRepo),
+              create: (context) =>
+                  ChatPageCubit(socketChat, chatRepository, ticketRepo),
               child: ChatPage(
                   flag: arg.flag,
                   isFromFCM: arg.isFromFCM,
@@ -65,7 +66,8 @@ class AppRoute {
           builder: (context) {
             ArgDetailTicket arg = settings.arguments as ArgDetailTicket;
             return BlocProvider(
-              create: (context) => TicketDetailCubit(ticketRepo, seemoreRepo, socketChat),
+              create: (context) =>
+                  TicketDetailCubit(ticketRepo, seemoreRepo, socketChat),
               child: ScreenTicketDetail(id: arg.id
                   //  indexx: arg.index,
                   ),
@@ -138,7 +140,9 @@ class AppRoute {
               providers: [
                 BlocProvider.value(value: cubit),
               ],
-              child: ScreenNewTicket(newContact: argNewTicket.newContact, newScreen: argNewTicket.newScreen),
+              child: ScreenNewTicket(
+                  newContact: argNewTicket.newContact,
+                  newScreen: argNewTicket.newScreen),
             );
           },
         );
@@ -155,7 +159,6 @@ class AppRoute {
                 extension: arg.extension,
                 currCall: arg.currCall,
                 isFromPusher: arg.isFromPusher,
-                isLaunchedApp: arg.isLaunchedApp,
               ),
             );
           },
@@ -180,7 +183,8 @@ class AppRoute {
           settings: settings,
           builder: (context) {
             return BlocProvider(
-              create: (context) => ChatPageCubit(socketChat, chatRepository, ticketRepo),
+              create: (context) =>
+                  ChatPageCubit(socketChat, chatRepository, ticketRepo),
               child: ChatPage(
                 flag: agrument.flag,
                 chats: agrument.chat,

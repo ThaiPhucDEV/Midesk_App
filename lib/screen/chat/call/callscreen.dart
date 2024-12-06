@@ -132,7 +132,6 @@ class CallingPageState extends State<CallingPage> with TickerProviderStateMixin,
         remoteTarget: widget.extension,
         isFromPusher: widget.isFromPusher,
         isCallOut: widget.isCallOut,
-        isLaunchedApp: widget.isLaunchedApp,
         currCall: widget.currCall);
   }
 
