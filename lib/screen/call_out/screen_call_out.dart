@@ -36,6 +36,19 @@ class _ScreenCallOutState extends State<ScreenCallOut> {
   void _onDialButtonPressed(String number) {
     int cursorPosition = _textController.selection.baseOffset;
     String currentText = _textController.text;
+
+    final selection = _textController.selection;
+    log('selection ${selection.start} ennd : ${selection.end}');
+    // Kiểm tra nếu có phần văn bản nào đang được bôi đen
+    if (selection.start != selection.end) {
+      final newText = currentText.replaceRange(selection.start, selection.end, "$number");
+      print("newText $newText");
+      setState(() {
+        _textController.text = newText;
+        _textController.selection = TextSelection.collapsed(offset: selection.start + number.length);
+      });
+      return;
+    }
     if (number == '*') return;
     setState(() {
       _textController.text = currentText.replaceRange(cursorPosition, cursorPosition, number);
@@ -153,11 +166,11 @@ class _ScreenCallOutState extends State<ScreenCallOut> {
           if (_textController.text.isNotEmpty)
             Padding(
                 padding: const EdgeInsets.only(top: 30.0),
-                child: IconButton(
-                    icon: const Icon(Icons.backspace, color: Colors.grey),
-                    onPressed: () {
-                      _clearSelectedText();
-                    }))
+                child: InkWell(
+                    borderRadius: BorderRadius.circular(30),
+                    onLongPress: () => setState(() => _textController.text = ''),
+                    onTap: () => _clearSelectedText(),
+                    child: const Padding(padding: EdgeInsets.all(14.0), child: Icon(Icons.backspace, color: Colors.grey))))
       ])
     ]);
   }
@@ -169,6 +182,7 @@ class _ScreenCallOutState extends State<ScreenCallOut> {
     // Kiểm tra nếu có phần văn bản nào đang được bôi đen
     if (selection.start != selection.end) {
       final newText = text.replaceRange(selection.start, selection.end, "");
+      print("newText $newText");
       setState(() {
         _textController.text = newText;
         _textController.selection = TextSelection.collapsed(offset: selection.start);

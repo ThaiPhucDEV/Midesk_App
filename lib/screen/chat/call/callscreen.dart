@@ -472,8 +472,9 @@ class CallingPageState extends State<CallingPage> with TickerProviderStateMixin,
                 GestureDetector(
                     onTap: () {
                       //handle case extension call extension
-                      if (SipCubit.lengthPhone > 4 && SipCubit.currentCallState == CallStateEnum.CONFIRMED ||
-                          (SipCubit.lengthPhone > 4 && SipCubit.currentCallState != CallStateEnum.STREAM)) {
+                      // if (SipCubit.lengthPhone > 4 && SipCubit.currentCallState == CallStateEnum.CONFIRMED ||
+                      //     (SipCubit.lengthPhone > 4 && SipCubit.currentCallState != CallStateEnum.STREAM))
+                      {
                         SipCubit.listContextTransfer.add(2);
                         print('open of show dialog ${SipCubit.listContextTransfer}');
                         showDialog(context: context, builder: (context) => DialogTransfer(callCubit: callCubit)).then((value) {

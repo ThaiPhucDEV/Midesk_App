@@ -1,3 +1,4 @@
+import 'package:equatable/equatable.dart';
 import 'package:isar/isar.dart';
 part 'contacts.g.dart';
 
@@ -47,7 +48,7 @@ class DataContacts2 extends DataContacts {
 }
 
 @embedded
-class DataContacts {
+class DataContacts extends Equatable {
   final int id;
   final int groupid;
   final String contactId;
@@ -132,4 +133,8 @@ class DataContacts {
   String toString() {
     return 'DataContacts fullname: $fullname ';
   }
+
+  @override
+  // TODO: implement props
+  List<Object?> get props => [id, groupid, datecreate, dateupdate, contactId, honor, firstname, lastname, phone, fullname, avatar, email, address];
 }

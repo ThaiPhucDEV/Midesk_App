@@ -356,9 +356,7 @@ class _ContactScreenState extends State<ContactScreen> {
                                   const Text("Gộp liên hệ"),
                                   const SizedBox(height: 15.0),
                                   TextFormField(
-                                    onFieldSubmitted: (data) {
-                                      _cubit.searchMerge(_controllerSearchMerge.text);
-                                    },
+                                    onFieldSubmitted: (data) => _cubit.searchMerge(_controllerSearchMerge.text),
                                     controller: _controllerSearchMerge,
                                     decoration: InputDecoration(
                                         isDense: true,
@@ -390,6 +388,7 @@ class _ContactScreenState extends State<ContactScreen> {
                                         height: 250,
                                         width: 300,
                                         child: Scrollbar(
+                                            controller: mergeScrollController,
                                             thumbVisibility: true,
                                             child: ListView.builder(
                                                 controller: mergeScrollController,
@@ -411,7 +410,7 @@ class _ContactScreenState extends State<ContactScreen> {
                                                                 onPressed: (context) async {
                                                                   var dd = _cubit.removeMerge(index, isSelectContact ?? const DataContacts.empty());
                                                                   if (dd) setState(() => isSelectContact = null);
-                                                                  handleAddItemMerge(state, index, setState);
+                                                                  handleAddItemMerge(state, index, setState, isRemove: true);
                                                                 },
                                                                 backgroundColor: Colors.redAccent,
                                                                 foregroundColor: Colors.white,
@@ -480,10 +479,14 @@ class _ContactScreenState extends State<ContactScreen> {
             ));
   }
 
-  void handleAddItemMerge(ContactsState state, DataContacts index, StateSetter setState) {
+  void handleAddItemMerge(ContactsState state, DataContacts index, StateSetter setState, {bool isRemove = false}) {
     for (int it = 0; it < state.contacts.length; it++) {
-      if (state.contacts[it].fullname == index.fullname) {
+      if (state.contacts[it] == index) {
         setState(() => selectedItem[state.contacts[it]] = !selectedItem[state.contacts[it]]!);
+        if (isRemove) return;
+      } else {
+        Map<DataContacts, bool> data = {index: true};
+        selectedItem.addAll(data);
       }
     }
   }
@@ -526,7 +529,16 @@ class _ContactScreenState extends State<ContactScreen> {
                                 }
                               }
                               selectedItem[state.contacts[index]] = selectedItem[state.contacts[index]] ?? false;
-                              bool? isSelected = selectedItem[state.contacts[index]];
+                              print("selectedItem name : :${state.contacts.where((element) => element.fullname.contains('Nhã'))}");
+                              print("selectedItem selectedItem.keys : :${selectedItem.keys.where((element) => element.fullname.contains('Nhã'))}");
+                              bool? isSelected = selectedItem[state.contacts[index]] ?? true;
+                              for (var item in selectedItem.entries) {
+                                if (item.value == true) {
+                                  if (state.contacts[index].fullname == item.key.fullname) {
+                                    print('equal name ${state.contacts[index].fullname}');
+                                  }
+                                }
+                              }
                               return InkWell(
                                   onLongPress: () {
                                     //reset list contact
@@ -536,7 +548,7 @@ class _ContactScreenState extends State<ContactScreen> {
                                       selectedItem = {};
                                       isSelectItem = false;
 
-                                      selectedItem[state.contacts[index]] = !isSelected!;
+                                      selectedItem[state.contacts[index]] = !isSelected;
 
                                       isSelectItem = selectedItem.containsValue(true);
                                     });
@@ -546,7 +558,7 @@ class _ContactScreenState extends State<ContactScreen> {
                                   onTap: () async {
                                     if (isSelectItem) {
                                       setState(() {
-                                        selectedItem[state.contacts[index]] = !isSelected!;
+                                        selectedItem[state.contacts[index]] = !isSelected;
                                         isSelectItem = selectedItem.containsValue(true);
                                         _cubit.getListId(state.contacts[index]);
                                       });
@@ -566,7 +578,7 @@ class _ContactScreenState extends State<ContactScreen> {
                                     }
                                   },
                                   child: ItemContact(
-                                      isSelected: isSelected ?? false,
+                                      isSelected: isSelected,
                                       name: state.contacts[index].fullname,
                                       phone: state.contacts[index].phone.isEmpty ? "No phone" : state.contacts[index].phone,
                                       email: state.contacts[index].email.toString(),

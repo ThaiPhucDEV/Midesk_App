@@ -59,7 +59,7 @@ class ContactsCubit extends Cubit<ContactsState> {
       if (isLoadMore) {
         emit(state.copyWith(listSearchMerge: [...state.listSearchMerge, ...data], status: StateContact.success));
       } else {
-        emit(state.copyWith(listSearchMerge: data, status: StateContact.success));
+        emit(state.copyWith(listSearchMerge: data, status: StateContact.success, updateTime: "${DateTime.now()}"));
       }
     });
   }

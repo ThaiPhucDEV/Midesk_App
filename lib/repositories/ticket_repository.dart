@@ -345,7 +345,6 @@ class TicketRepository {
         return Ticketdetail.empty();
       } else {
         var tickets = Ticketdetail.fromJson(rs['data']);
-
         return tickets;
       }
     } on AppException catch (e) {
