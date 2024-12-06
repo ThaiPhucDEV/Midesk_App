@@ -12,7 +12,9 @@ import '../../service/libs/dart_sip/src/mifone_helper.dart';
 import '../../service/socket/socket_service_chat.dart';
 
 class SipCubit extends Cubit<SipState> implements MiFoneHelperListener {
-  SipCubit() : super(SipState());
+  SipCubit() : super(SipState()) {
+    helper.addMiFoneHelperListener(this);
+  }
 
   static late SipCubit instance;
   bool isBlockLife = false;
@@ -41,7 +43,6 @@ class SipCubit extends Cubit<SipState> implements MiFoneHelperListener {
   }
 
   void initCubit() {
-    helper.addMiFoneHelperListener(this);
     CallService.registerSip(helper: helper);
   }
 
@@ -99,8 +100,9 @@ class SipCubit extends Cubit<SipState> implements MiFoneHelperListener {
           cubit.showDragCall('show');
           return;
         }
-        //  String dataId = '11292';
+        // String dataId = '14249';
         String dataId = SocketChat.idTicketCall;
+        print("SocketChat.idTicketCall: ${SocketChat.idTicketCall}");
         // log('idTicketcall in cubit $dataId ${TicketDetailCubit.isClick2Call}');
         if (dataId.isNotEmpty) {
           log('idTicketcall isNotEmpty $dataId');
@@ -108,7 +110,7 @@ class SipCubit extends Cubit<SipState> implements MiFoneHelperListener {
           final ticketRepo = TicketRepository();
           final socketChat = SocketChat();
           Navigator.pop(context);
-          Future.delayed(const Duration(seconds: 1), () {
+          Future.delayed(const Duration(seconds: 4), () {
             Navigator.push(context, MaterialPageRoute(builder: (context) {
               return BlocProvider<TicketDetailCubit>(
                   create: (context) =>

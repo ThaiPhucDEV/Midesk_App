@@ -1,5 +1,6 @@
 import 'dart:developer';
 
+import 'package:intl/date_symbol_data_local.dart';
 import 'package:midesk/bloc/home/home_cubit.dart';
 import 'package:midesk/bloc/home/home_state.dart';
 import 'package:midesk/bloc/order/order_cubit.dart';
@@ -73,6 +74,7 @@ Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
   await dotenv.load(fileName: ".env");
   await Firebase.initializeApp();
   await PreferenceUtils.init(isFromPusher: true);
+  await initializeDateFormatting();
   FirebaseMessaging messaging = FirebaseMessaging.instance;
   Map<String, dynamic> data = message.data;
   Map<String, dynamic> dataMessageRaw = message.toMap();
@@ -114,6 +116,7 @@ Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
     String callId = data['call-id'];
     CallRepository.init();
     bool isActiveCall = await CallRepository.instance.checkActiveCall(callId);
+    print("isActiveCall $isActiveCall");
     if (!isActiveCall) return;
     String callNum = data['call-num'];
     String displayName = callNum;
