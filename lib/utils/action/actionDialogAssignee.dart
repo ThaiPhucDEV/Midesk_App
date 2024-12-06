@@ -346,7 +346,7 @@ class DialogAssignee {
                           BlocBuilder<TicketDetailCubit, TicketDetailState>(builder: (context, state) {
                             if (MyApp.network != NetworkStatus.connect) {
                               return SizedBox(
-                                  height: SizeExtension.maxHeight * 0.4,
+                                  height: SizeScreen.maxHeight * 0.4,
                                   child: EmptyData(
                                     height: 60.0,
                                     changeTitle: translation(context).textSearchFailNameContact,

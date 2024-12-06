@@ -4,7 +4,7 @@ import 'package:midesk/utils/accessories/size/scale_size.dart';
 class CallFailed extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    SizeExtension().init(context);
+    SizeScreen().init(context);
     return Scaffold(
       body: Column(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -24,10 +24,9 @@ class CallFailed extends StatelessWidget {
           const SizedBox(height: 20),
           TextButton(
             style: ButtonStyle(
-                minimumSize: MaterialStateProperty.all(Size(SizeExtension.sizeBox(150)!, SizeExtension.sizeBox(40)!)),
+                minimumSize: MaterialStateProperty.all(Size(SizeScreen.sizeBox(150)!, SizeScreen.sizeBox(40)!)),
                 backgroundColor: MaterialStateProperty.all(Colors.red),
-                shape: MaterialStateProperty.all<RoundedRectangleBorder>(
-                    RoundedRectangleBorder(borderRadius: BorderRadius.circular(50.0)))),
+                shape: MaterialStateProperty.all<RoundedRectangleBorder>(RoundedRectangleBorder(borderRadius: BorderRadius.circular(50.0)))),
             onPressed: () {
               Navigator.popUntil(context, (route) => route.isFirst);
             },

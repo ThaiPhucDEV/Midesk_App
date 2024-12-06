@@ -47,4 +47,6 @@ app.*.map.json
 /android/app/release
 
 # FVM 2.4.1
-.fvm/flutter_sdk
+
+# FVM Version Cache
+.fvm/

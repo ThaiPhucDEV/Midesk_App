@@ -1,14 +1,21 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:developer';
 
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:midesk/screen/home_screen/bottomNav/setting/screen/Setting_screen.dart';
 import 'package:rxdart/subjects.dart';
 import 'package:timezone/data/latest.dart' as tz;
 import 'package:timezone/timezone.dart' as tz;
 import 'package:midesk/service/service_singleton.dart';
 
 import '../model/chat/ChatMessage.dart';
+import '../screen/chat/chat_screen.dart';
+import '../screen/home_screen/home_screen.dart';
 import '../screen/navigation/Argument/agrument.dart';
+import '../screen/navigation/router.dart';
 
 class LocalNotificationService {
   LocalNotificationService();
@@ -104,45 +111,41 @@ class LocalNotificationService {
   }
 
   void onSelectNotification(String? payload) {
-    print('payload onSelectNotification $payload');
+    log('payload onSelectNotification $payload');
     var naviKey = locator<NavigationService>().navigatorKey;
-
     var data = jsonDecode(payload!);
-    if (payload != null && payload.isNotEmpty) {
-      //
-      if (data['name_router'].toString().contains('ticket_detail')) {
+    if (data.isNotEmpty) {
+      if (data['name_router']!.contains('chat_detail')) {
+        //ChatsScreen
+        // ScrollController scrollController = ScrollController();
+        // naviKey.currentState!.push(MaterialPageRoute(builder: (context) => ChatsScreen(scrollController: scrollController)));
+
+        log('payload data $data');
+        naviKey.currentState!
+            .pushNamed(RoutePaths.screen_chatDetail,
+                arguments: ArgChatDetail(
+                  flag: 0,
+                  isFromFCM: true,
+                  newChats: [],
+                  avatar: data['zalo_avatar'],
+                  countNewChat: 0,
+                  idChat: int.parse(data['id']),
+                  typeChat: data['type'],
+                  chats: ChatMessage(
+                    name: data['name'],
+                    channel: data['channel'],
+                    id_page: data['id_page'],
+                    groupid: int.parse(data['groupid']),
+                    id_key: data['key_id'],
+                  ),
+                  idKey: data['key_id'],
+                ))
+            .then((value) => print("vavaava"));
+        return;
+      }
+      String router = data['name_router'] ?? payload;
+      if (router.contains('ticket_detail')) {
         naviKey.currentState!.pushNamed("/${data['name_router']}", arguments: ArgDetailTicket(id: data['code']));
-        //
-      } else if (data['name_router'].toString().contains('chat_detail')) {
-        var chat = ChatMessage(
-            tags: [],
-            seen: true,
-            id: 644,
-            groupid: 2,
-            name: 'Tiiến',
-            message: 'namtest',
-            datecreate: 1722486333,
-            type: 'inbox',
-            typeChat: 'Unsolved',
-            channel: 'zalo',
-            id_channel: '1609214366351331746',
-            id_page: '2724886159161384491',
-            id_key: '1609214366351331746_2724886159161384491',
-            avatar: 'https:s240-ava-talk.zadn.vn/a/3/8/2/21/240/aefbb33a6b559ad6177cfa368817c383.jpg',
-            assign_name: 'Dân  DEV',
-            flag: 0,
-            reply: 1);
-        naviKey.currentState!.pushNamed("/${data['name_router']}",
-            arguments: ArgChatDetail(
-              flag: 0,
-              newChats: [],
-              avatar: '',
-              countNewChat: -1,
-              idChat: 0,
-              chats: chat,
-              typeChat: 'inbox',
-              idKey: chat.id_key,
-            ));
       }
     }
   }

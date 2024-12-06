@@ -35,6 +35,8 @@ class ContactNewCubit extends Cubit<ContactNewState> {
       emit(state.copyWith(status: StateNewContact.appException, message: 'PageNotFoundException'));
     } else if (e is ManyRequestException) {
       emit(state.copyWith(status: StateNewContact.appException, message: 'ManyRequestException'));
+    } else if (e is NoPermissionException) {
+      emit(state.copyWith(status: StateNewContact.appException, message: 'NoPermission'));
     } else if (e is UnauthorisedException) {
       emit(state.copyWith(status: StateNewContact.appException, message: 'UnauthorisedException'));
     } else if (e is BadRequestException) {

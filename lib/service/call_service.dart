@@ -8,6 +8,7 @@ import 'package:midesk/bloc/sip/cubit.dart';
 import 'package:midesk/model/call/sip_info.dart';
 import 'package:midesk/utils/aes_cruypto.dart';
 import 'package:midesk/utils/app_method_channel.dart';
+import 'package:midesk/utils/preference_utils.dart';
 
 import 'libs/dart_sip/src/mifone_helper.dart';
 
@@ -18,7 +19,8 @@ class CallService {
     required MiFoneHelper helper,
   }) async {
     final mediaConstraints = <String, dynamic>{'audio': true};
-    MediaStream localStream = await navigator.mediaDevices.getUserMedia(mediaConstraints);
+    MediaStream localStream =
+        await navigator.mediaDevices.getUserMedia(mediaConstraints);
     final listAU = localStream.getAudioTracks();
     for (var e in listAU) {
       e.enableSpeakerphone(false);
@@ -26,24 +28,40 @@ class CallService {
     helper.call(phone, voiceonly: voiceOnly, mediaStream: localStream);
   }
 
+  static Future<void> referCall(
+      {String? transferTarget, required MiFoneHelper helper}) async {}
   static Future<void> handleAcceptCall({
     required Call call,
     bool isEnableSpeaker = false,
   }) async {
     final mediaConstraints = <String, dynamic>{'audio': true};
-    MediaStream localStream = await navigator.mediaDevices.getUserMedia(mediaConstraints);
+    MediaStream localStream =
+        await navigator.mediaDevices.getUserMedia(mediaConstraints);
     final listAU = localStream.getAudioTracks();
     for (var e in listAU) {
       e.enableSpeakerphone(isEnableSpeaker);
     }
-    call.answer(SipCubit.instance.helper.buildCallOptions(true), mediaStream: localStream);
+    call.answer(SipCubit.instance.helper.buildCallOptions(true),
+        mediaStream: localStream);
   }
 
   static SipInfo? getInfoSip() {
     return DecryptionUtil.getSipInfo();
   }
 
-  static Future<void> registerSip({Function? onSipNone}) async {
+  static Future<void> disableFlagIncoming() async {
+    if (Platform.isAndroid) {
+      await PreferenceUtils.setBool(PrefKey.isIncomingFromFCM, false);
+    } else {
+      await AppMethodChannel.instance
+          .invokeMethod(MethodKey.disableFlagIncoming);
+    }
+  }
+
+  static Future<void> registerSip({
+    Function? onSipNone,
+    required MiFoneHelper helper,
+  }) async {
     print('call to register');
     SipInfo? sipInfo = DecryptionUtil.getSipInfo();
     if (sipInfo == null) {
@@ -57,7 +75,10 @@ class CallService {
     String domain = sipInfo.domain;
     UaSettings settings = UaSettings();
     settings.webSocketUrl = "wss://$sipProxy:$port/wss";
-    final Map<String, String> wsExtraHeaders = {'Origin': 'https://$sipProxy', 'Host': '$sipProxy:$port'};
+    final Map<String, String> wsExtraHeaders = {
+      'Origin': 'https://$sipProxy',
+      'Host': '$sipProxy:$port'
+    };
     settings.domain = domain;
     settings.webSocketSettings.extraHeaders = wsExtraHeaders;
     settings.webSocketSettings.allowBadCertificate = true;
@@ -67,10 +88,11 @@ class CallService {
     settings.displayName = ext;
     settings.userAgent = 'MiDesk App';
     settings.dtmfMode = DtmfMode.RFC2833;
-    SipCubit.instance.helper.start(settings);
+    helper.start(settings);
   }
 
   static Future<void> closeApp() async {
+    await disableFlagIncoming();
     if (Platform.isAndroid) {
       await SystemNavigator.pop(animated: true);
       exit(0);

@@ -860,10 +860,13 @@ class TicketRepository {
     }
   }
 
-  Future<List<Template>> getTemplateMessage(String? data, {int? page = 1}) async {
-    var res = await api.getTemplateMessage(data, page: page);
-
-    return (res['data']['data'] as List).map((e) => Template.fromJson(e)).toList();
+  Future<List<Template>> getTemplateMessage(String? data, {int? page = 1, bool enableShortcut = false}) async {
+    var res = await api.getTemplateMessage(data, page: page, searchShortCut: enableShortcut);
+    try {
+      return (res['data']['data'] as List).map((e) => Template.fromJson(e)).toList();
+    } catch (e) {
+      return [];
+    }
   }
 
   Future<DataEvent> fetchListEventRepo(String idTicket, {String? filter}) async {
@@ -934,6 +937,14 @@ class TicketRepository {
   Future getContactByPhone(String phone) async {
     try {
       return await api.getContactByPhone(phone);
+    } on AppException catch (e) {
+      return Future.error(e);
+    }
+  }
+
+  Future click2Call(String ticketId, String extension, String phone) async {
+    try {
+      return await api.click2Call(ticketId, extension, phone);
     } on AppException catch (e) {
       return Future.error(e);
     }

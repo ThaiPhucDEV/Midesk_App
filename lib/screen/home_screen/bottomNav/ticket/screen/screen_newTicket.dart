@@ -227,7 +227,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
         }
         if (state.state == StateStatus.submitted) {
           // Navigator.of(context).pop();
-          Navigator.pushReplacement(context, MaterialPageRoute(builder: (BuildContext context) => DetailTicketScreen(id: state.idTicket)));
+          Navigator.pushReplacement(context, MaterialPageRoute(builder: (BuildContext context) => ScreenTicketDetail(id: state.idTicket)));
         }
       }, builder: (context, state) {
         if (state.state == StateStatus.loadingImage) {
@@ -321,11 +321,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                     state.request == AppString.textRequester
                                         ? InkWell(
                                             onTap: () {
-                                              _buildActionRequest(
-                                                state: state,
-                                                context: context,
-                                                title: translation(context).requester,
-                                              );
+                                              _buildActionRequest(state: state, context: context, title: translation(context).requester);
                                             },
                                             child: isHidden == true
                                                 ? const SizedBox()

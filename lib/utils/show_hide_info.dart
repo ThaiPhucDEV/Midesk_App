@@ -26,12 +26,13 @@ class ShowHideInfo {
       return input;
     } else {
       return input.replaceAllMapped(regex, (match) {
-        String phoneNumber = match.group(0)!;
+        String? phoneNumber = match.group(0);
+        print("phone numberr $phoneNumber");
         // Kiểm tra số điện thoại có hợp lệ không
-        if (isValidPhoneNumber(phoneNumber)) {
-          return phoneNumber = phoneNumber.replaceRange(data.email.start, phoneNumber.length - 2, '*' * (phoneNumber.length - 4));
+        if (isValidPhoneNumber(phoneNumber ?? "")) {
+          return phoneNumber = phoneNumber?.replaceRange(data.email.start, phoneNumber.length - 2, '*' * (phoneNumber.length - 4)) ?? "";
         }
-        return phoneNumber;
+        return phoneNumber ?? "";
       });
     }
   }

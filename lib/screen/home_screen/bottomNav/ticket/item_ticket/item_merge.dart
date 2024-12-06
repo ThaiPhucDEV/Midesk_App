@@ -51,8 +51,8 @@ class _ItemMergeState extends State<ItemMerge> with AutomaticKeepAliveClientMixi
                 top: -2,
                 child: widget.selected == false
                     ? widget.mergeHome
-                        ? Icon(Icons.check_circle, color: Colors.grey)
-                        : Icon(Icons.add_circle, color: Colors.grey)
+                        ? const Icon(Icons.check_circle, color: Colors.grey)
+                        : const Icon(Icons.add_circle, color: Colors.grey)
                     : const Icon(Icons.check_circle, color: Colors.green))
           ],
         )

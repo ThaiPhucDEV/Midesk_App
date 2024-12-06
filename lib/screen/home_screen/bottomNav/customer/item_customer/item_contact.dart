@@ -10,8 +10,10 @@ class ItemContact extends StatelessWidget {
   String name;
   String phone;
   int date;
+  bool isSelected;
 
-  ItemContact({Key? key, required this.email, required this.name, required this.date, required this.phone}) : super(key: key);
+  ItemContact({Key? key, required this.email, this.isSelected = false, required this.name, required this.date, required this.phone})
+      : super(key: key);
 
   @override
   Widget build(BuildContext context) {
@@ -30,9 +32,9 @@ class ItemContact extends StatelessWidget {
           Row(children: [
             Expanded(
                 flex: 1,
-                child: CircleAvatar(
-                  child: ClipOval(child: Image.asset('assets/images/userunknow.png')),
-                )),
+                child: isSelected
+                    ? const CircleAvatar(backgroundColor: Colors.blue, child: ClipOval(child: Icon(Icons.check, color: Colors.white)))
+                    : CircleAvatar(child: ClipOval(child: Image.asset('assets/images/userunknow.png')))),
             Expanded(
                 flex: 5,
                 child: Container(

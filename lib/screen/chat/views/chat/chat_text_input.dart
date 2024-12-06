@@ -5,6 +5,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:http/http.dart' show get;
@@ -17,6 +18,7 @@ import 'package:open_file_plus/open_file_plus.dart';
 import 'package:path/path.dart' as p;
 import '../../../../bloc/sip/cubit.dart';
 import '../../../../lang/l10n/language_constant.dart';
+import '../../../../model/chat/TemplateMess.dart';
 import '../../../../utils/accessories/size/scale_size.dart';
 import '../../../../bloc/chat_bloc/page/chat_page_cubit.dart';
 import '../../../../utils/action/debounce.dart';
@@ -259,9 +261,7 @@ class _InputMessage extends State<ChatTextInput> {
                 // const SizedBox(width: 15.0),
                 Flexible(
                     child: TextField(
-                        onTap: () {
-                          cubit.changeStateNewMess(false);
-                        },
+                        onTap: () => cubit.changeStateNewMess(false),
                         maxLines: 6,
                         minLines: 1,
                         decoration: InputDecoration(
@@ -269,9 +269,7 @@ class _InputMessage extends State<ChatTextInput> {
                           border: InputBorder.none,
                           prefixIcon: InkWell(
                               child: Image.asset('assets/images/attachment_4.png', width: 25.0, height: 25.0, color: kGreyTextColor),
-                              onTap: () {
-                                showModal();
-                              }),
+                              onTap: () => showModal()),
                         ),
                         keyboardType: TextInputType.text,
                         textInputAction: TextInputAction.send,
@@ -283,7 +281,19 @@ class _InputMessage extends State<ChatTextInput> {
                             widget.onChatSubmitted(textController.text);
                           }
                         },
-                        onChanged: (text) {
+                        onChanged: (text) async {
+                          timer.run(() async {
+                            if (text.startsWith('/') && text.isNotEmpty) {
+                              var data = await cubit.getTemplateMessage(enableShortcut: true, dataSearch: text.replaceAll('/', ''));
+                              if (data.isNotEmpty) {
+                                showModalShortCut(data);
+                              } else {
+                                if (context.mounted) {
+                                  MySnackBar.showSnackBar(context, title: translation(context).textSearchFailNameContact, color: kredAccent);
+                                }
+                              }
+                            }
+                          }, milisecon: 2000);
                           if (state.isSended!) return;
                           cubit.changeContent(text);
                         },
@@ -368,7 +378,7 @@ class _InputMessage extends State<ChatTextInput> {
     return Center(
       child: SizedBox(
           height: 350,
-          width: SizeExtension.maxWidth * 0.9,
+          width: SizeScreen.maxWidth * 0.9,
           child: Material(
               color: kF4F4F4,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20.0)),
@@ -439,6 +449,76 @@ class _InputMessage extends State<ChatTextInput> {
       borderRadius: BorderRadius.all(Radius.circular(2)),
     ),
   );
+  void showModalShortCut(List<Template> listTemplate) {
+    showModalBottomSheet(
+        shape: const RoundedRectangleBorder(borderRadius: BorderRadius.only(topLeft: Radius.circular(24), topRight: Radius.circular(24))),
+        context: context,
+        builder: (context) {
+          return BlocProvider.value(
+              value: cubit,
+              child: BlocBuilder<ChatPageCubit, ChatsPageState>(builder: (context, state) {
+                return FractionallySizedBox(
+                    heightFactor: 0.7,
+                    child: Column(children: [
+                      Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 15),
+                          child: Row(mainAxisAlignment: MainAxisAlignment.spaceAround, children: [
+                            Text(translation(context).shortcut, style: const TextStyle(fontWeight: FontWeight.bold)),
+                            Text(translation(context).category, style: const TextStyle(fontWeight: FontWeight.bold))
+                          ])),
+                      const Divider(height: 0.1),
+                      Expanded(
+                          child: ListView(controller: controller, padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5), children: [
+                        for (var i in listTemplate)
+                          InkWell(
+                              onTap: () async {
+                                cubit.loadingFileSuccess();
+                                File image2 = File('');
+                                List<File> ab = [];
+                                Navigator.of(context).pop();
+                                for (var item in i.images) {
+                                  if (item.isNotEmpty) {
+                                    String name = splitPathFile(item.split('/').last);
+                                    image2 = await DownLoadService.downloadFile(item, name);
+                                    ab.add(image2);
+                                  }
+                                }
+                                textController.text = i.content;
+                                cubit.loadingFile(ab, isClear: true);
+                              },
+                              child: Tooltip(
+                                  waitDuration: const Duration(seconds: 1),
+                                  showDuration: const Duration(seconds: 2),
+                                  margin: const EdgeInsets.all(12),
+                                  message: i.content,
+                                  child: Container(
+                                      padding: const EdgeInsets.symmetric(vertical: 5.0),
+                                      child:
+                                          Row(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
+                                        Expanded(child: Text("/${i.keyWord}", style: const TextStyle(fontSize: 12))),
+                                        (i.images.isNotEmpty)
+                                            ? Expanded(
+                                                child: Stack(alignment: Alignment.center, children: [
+                                                Positioned(
+                                                    child: ClipOval(child: Image.network(height: 40, width: 40, i.images.first, fit: BoxFit.cover))),
+                                                if (i.images.length > 1)
+                                                  Positioned(
+                                                      child: ClipOval(child: Container(color: Colors.grey.withOpacity(0.7), height: 40, width: 40))),
+                                                if (i.images.length > 1)
+                                                  Text("${i.images.length - 1}+",
+                                                      style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold))
+                                              ]))
+                                            : const Expanded(child: SizedBox(height: 40, width: 40)),
+                                        const SizedBox(width: 10),
+                                        Container(
+                                            constraints: BoxConstraints(maxHeight: 40, maxWidth: MediaQuery.of(context).size.width * 0.3),
+                                            child: Align(alignment: Alignment.centerLeft, child: Text(i.title, style: const TextStyle(fontSize: 12))))
+                                      ]))))
+                      ]))
+                    ]));
+              }));
+        });
+  }
 
   void showModal() {
     showModalBottomSheet(
@@ -809,12 +889,10 @@ class _InputMessage extends State<ChatTextInput> {
                   ? EmptyData()
                   : Column(
                       children: [
-                        Row(
-                          children: [
-                            Expanded(child: Text(translation(context).shortcut, style: const TextStyle(fontWeight: FontWeight.bold))),
-                            Expanded(child: Text(translation(context).category, style: const TextStyle(fontWeight: FontWeight.bold))),
-                          ],
-                        ),
+                        Row(children: [
+                          Expanded(child: Text(translation(context).shortcut, style: const TextStyle(fontWeight: FontWeight.bold))),
+                          Expanded(child: Text(translation(context).category, style: const TextStyle(fontWeight: FontWeight.bold))),
+                        ]),
                         Expanded(
                           child: ListView(
                             controller: controller,

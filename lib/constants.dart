@@ -12,7 +12,7 @@ const kErrorColor = Color(0xFFF03738);
 const kDefaultPadding = 20.0;
 const kDefaultPaddingScale = 5.0;
 
-const androidTimeOutAwaitCall = 4;
+const androidTimeOutAwaitCall = 2;
 const timeOutCall = 60;
 const iOSTimeOutAwaitCall = 17;
 

@@ -2,7 +2,14 @@ import 'dart:ui';
 
 class AppCallState {}
 
-enum AppCallingStateEnum { end, answer, disableButton, incoming, callOut, failed }
+enum AppCallingStateEnum {
+  end,
+  answer,
+  disableButton,
+  incoming,
+  callOut,
+  failed
+}
 
 class AppCallingState extends AppCallState {
   AppCallingStateEnum callingState;

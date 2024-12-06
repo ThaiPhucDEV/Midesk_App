@@ -1,4 +1,3 @@
-import 'dart:developer';
 import 'dart:io';
 
 import 'package:audioplayers/audioplayers.dart';
@@ -6,6 +5,7 @@ import 'package:flutter_webrtc/flutter_webrtc.dart';
 import 'package:midesk/bloc/sip/cubit.dart';
 import 'package:midesk/constants.dart';
 import 'package:midesk/model/call/sip_info.dart';
+import 'package:midesk/repositories/call_repository.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/export/export_main.dart';
 import 'package:midesk/service/call_service.dart';
 import 'package:midesk/utils/aes_cruypto.dart';
@@ -13,10 +13,8 @@ import 'package:midesk/utils/app_method_channel.dart';
 import 'package:mitek_callkeep/mitek_callkeep.dart';
 import 'package:socket_io_client/socket_io_client.dart' as IO;
 
-import '../../model/home/contacts/contacts.dart';
 import '../../service/libs/dart_sip/src/constants.dart';
 import '../../service/libs/dart_sip/src/mifone_helper.dart';
-import '../ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import 'state.dart';
 
 abstract class ObserveTimer {
@@ -24,22 +22,17 @@ abstract class ObserveTimer {
 }
 
 class CallCubit extends Cubit<AppCallState> implements MiFoneHelperListener {
-  CallCubit({
-    required this.isFromPusher,
-    required this.isCallOut,
-    required this.remoteTarget,
-    required this.isLaunchedApp,
-    this.currCall,
-  }) : super(AppCallState()) {
+  CallCubit() : super(AppCallState()) {
     SipCubit.instance.helper.addMiFoneHelperListener(this);
   }
   static List<ObserveTimer> observers = [];
   Call? currCall;
-  String remoteTarget;
-  bool isCallOut;
-  bool isLaunchedApp;
+  late String remoteTarget;
+  late bool isCallOut;
+  bool isReactivePopup = false;
   final assetsAudioPlayer = AudioPlayer();
-  bool isFromPusher;
+  bool isFromPusher = false;
+  static bool isReferCall = false;
   int countTime = 0;
   bool isHold = false;
   bool isMute = false;
@@ -62,17 +55,49 @@ class CallCubit extends Cubit<AppCallState> implements MiFoneHelperListener {
   ///isOpen means the ticket details are open
   // bool isOpen = false;
 
-  Future<bool> checkIncomingFlag() async {
-    if (Platform.isAndroid) {
-      bool isIncomingFlag = PreferenceUtils.getBool(PrefKey.isIncomingFromFCM) ?? false;
-      return isIncomingFlag;
-    } else {
-      bool isIncomingFlag = await AppMethodChannel.instance.invokeMethod('check_flag_incoming');
-      return isIncomingFlag;
-    }
+  // refer call
+  void referCall(String target) {
+    print('click to refer $target ');
+    isReferCall = true;
+    currCall?.refer(target);
   }
 
-  Future<void> init() async {
+  Future<void> init({
+    required bool isFromPusher,
+    required bool isCallOut,
+    required String remoteTarget,
+    String durationString = '',
+    bool backScreen = false,
+    Call? currCall,
+  }) async {
+    this.isFromPusher = isFromPusher;
+    this.isCallOut = isCallOut;
+    this.remoteTarget = remoteTarget;
+    this.currCall = currCall;
+    if (backScreen) {
+      // emit(TimerSate(durationString));
+      emit(AppCallingState(AppCallingStateEnum.answer));
+      return;
+    }
+    if (!isFromPusher) {
+      emit(AppCallingState(isCallOut
+          ? AppCallingStateEnum.callOut
+          : AppCallingStateEnum.incoming));
+    }
+    countTime = 0;
+    isHold = false;
+    isMute = false;
+    isEnableSpeaker = false;
+    isAnswerCall = false;
+    isDeclineCall = false;
+    isEndCallFromSocket = false;
+    bool isFirstEndCallFromSocket = true;
+    isAnsweredCall = false;
+    _timer = null;
+    isTimeOut = false;
+    SocketChat.idTicketCall = '';
+    isReferCall = false;
+    print('init data idTicket ${SocketChat.idTicketCall}');
     assetsAudioPlayer.setReleaseMode(ReleaseMode.loop);
     if (isCallOut && !isFromPusher) {
       CallService.makeCall(
@@ -86,17 +111,19 @@ class CallCubit extends Cubit<AppCallState> implements MiFoneHelperListener {
     }
     if (isFromPusher) {
       if (Platform.isIOS) {
-        String url = 'https://call-app-dev.mitek.vn';
+        String url = CallRepository.instance.pusherHttpProvider.url;
         IO.Socket socket = IO.io(
           url,
-          IO.OptionBuilder().setTransports(['websocket']).disableAutoConnect().build(),
+          IO.OptionBuilder()
+              .setTransports(['websocket'])
+              .disableAutoConnect()
+              .build(),
         );
         socket.connect();
         socket.onConnect((_) {
           print("DA KET NOI SOCKET-------->>");
           SipInfo sipInfo = DecryptionUtil.getSipInfo()!;
           String token = PreferenceUtils.getString(PrefKey.fcmToken) ?? '';
-          // String info = md5.convert(utf8.encode(profile.extension + token)).toString();
           socket.on('addedRoom', (data) {
             print("DA addedRoom SOCKET-------->>");
           });
@@ -105,35 +132,66 @@ class CallCubit extends Cubit<AppCallState> implements MiFoneHelperListener {
             isAnsweredCall = data['isAnswered'] == true;
             isEndCallFromSocket = true;
             if (!isAnsweredCall) {
-              await AppMethodChannel.instance.invokeMethod(MethodKey.missedCall);
+              await AppMethodChannel.instance
+                  .invokeMethod(MethodKey.missedCall);
             }
-            if (currCall != null) {
-              currCall!.hangup({"cause": Causes.BUSY, "status_code": 486});
+            if (isFirstEndCallFromSocket) {
+              isFirstEndCallFromSocket = false;
             } else {
-              await CallKeep.instance.endAllCalls();
+              return;
+            }
+            if (SipCubit.instance.helper.registered ||
+                SipCubit.instance.helper.connecting) {
+              SipCubit.instance.helper.unregister(true);
+            } else {
+              print("Socket exit app");
+              CallService.closeApp();
             }
           });
-          socket.emit('initRoom', {'exten': sipInfo.extension, 'fcmToken': token});
+          socket.emit(
+              'initRoom', {'exten': sipInfo.extension, 'fcmToken': token});
           print("DA initRoom SOCKET-------->>");
         });
+        bool isActive = await CallRepository.instance
+            .checkActiveCall(PreferenceUtils.getString(PrefKey.callId) ?? "");
+        if (!isActive) {
+          await CallService.closeApp();
+          return;
+        }
         CallKeep.instance.onEvent.listen((event) async {
           print("IOS CK: ${event?.type}");
           if (event == null) return;
           switch (event.type) {
             case CallKeepEventType.callAccept:
+              bool isOk = await CallRepository.instance.pushEndCallRemain(
+                  PreferenceUtils.getString(PrefKey.callId) ?? "");
+              if (!isOk) {
+                await CallService.closeApp();
+                return;
+              }
+              if (isEndCallFromSocket) return;
+              CallService.registerSip(helper: SipCubit.instance.helper);
               if (currCall != null) {
-                CallService.handleAcceptCall(call: currCall!);
+                CallService.handleAcceptCall(call: currCall);
               }
               isAnswerCall = true;
               break;
             case CallKeepEventType.callDecline:
+              if (isEndCallFromSocket) return;
+              bool isOk = await CallRepository.instance.pushEndCallRemain(
+                  PreferenceUtils.getString(PrefKey.callId) ?? "");
+              if (!isOk) {
+                await CallService.closeApp();
+                return;
+              }
+              CallService.registerSip(helper: SipCubit.instance.helper);
               if (isEndCallFromSocket) {
-                await disableFlagIncoming();
+                CallService.disableFlagIncoming();
                 SipCubit.instance.helper.unregister();
                 return;
               }
               if (currCall != null) {
-                currCall!.hangup({"cause": Causes.BUSY, "status_code": 486});
+                currCall.hangup({"cause": Causes.BUSY, "status_code": 486});
               } else {
                 isDeclineCall = true;
               }
@@ -142,13 +200,21 @@ class CallCubit extends Cubit<AppCallState> implements MiFoneHelperListener {
               currCall!.hangup();
               break;
             case CallKeepEventType.callTimedOut:
-              await disableFlagIncoming();
+              CallService.disableFlagIncoming();
               SipCubit.instance.helper.unregister(true);
               break;
             default:
               break;
           }
         });
+      } else {
+        bool isOk = await CallRepository.instance
+            .pushEndCallRemain(PreferenceUtils.getString(PrefKey.callId) ?? '');
+        if (!isOk) {
+          CallService.closeApp();
+          return;
+        }
+        CallService.registerSip(helper: SipCubit.instance.helper);
       }
       Duration timeOut;
       timeOut = const Duration(seconds: timeOutCall);
@@ -173,6 +239,7 @@ class CallCubit extends Cubit<AppCallState> implements MiFoneHelperListener {
 
   @override
   Future<void> close() {
+    print("DA DONG CIUBUT");
     SipCubit.instance.helper.removeMiFoneHelperListener(this);
     return super.close();
   }
@@ -194,6 +261,12 @@ class CallCubit extends Cubit<AppCallState> implements MiFoneHelperListener {
   disposeWave({bool data = true}) {
     isDisposed = data;
     print('disposeWave $isDisposed');
+  }
+
+  ///handle DTMF
+  void sendDTMF(String target) {
+    print("SendDTMF $target");
+    currCall!.sendDTMF(target);
   }
 
   void toggleHold() {
@@ -218,15 +291,16 @@ class CallCubit extends Cubit<AppCallState> implements MiFoneHelperListener {
 
   void declineCall() async {
     print("declineCall ::");
-    await disableFlagIncoming();
+    CallService.disableFlagIncoming();
     if (currCall != null) {
       currCall!.hangup({"cause": Causes.BUSY, "status_code": 486});
+      print("declineCall hangup ::");
     }
   }
 
   void cancelCall() async {
     print("cancelCall ::");
-    await disableFlagIncoming();
+    CallService.disableFlagIncoming();
 
     if (currCall != null) {
       print("hangup ::");
@@ -237,7 +311,6 @@ class CallCubit extends Cubit<AppCallState> implements MiFoneHelperListener {
   }
 
   void acceptCall() {
-    CallingPageState.isOpenTicket = true;
     CallingPageState.callCubit.disposeWave();
     CallService.handleAcceptCall(
       call: currCall!,
@@ -261,11 +334,13 @@ class CallCubit extends Cubit<AppCallState> implements MiFoneHelperListener {
     currCall = call;
     if (state.state == CallStateEnum.PROGRESS) {
       if (isFromPusher) {
-        if (Platform.isAndroid && !isLaunchedApp) {
-          CallService.handleAcceptCall(call: currCall!, isEnableSpeaker: isEnableSpeaker);
+        if (Platform.isAndroid) {
+          CallService.handleAcceptCall(
+              call: currCall!, isEnableSpeaker: isEnableSpeaker);
         } else {
           if (isAnswerCall) {
-            CallService.handleAcceptCall(call: currCall!, isEnableSpeaker: isEnableSpeaker);
+            CallService.handleAcceptCall(
+                call: currCall!, isEnableSpeaker: isEnableSpeaker);
           }
           if (isDeclineCall) {
             isDeclineCall = false;
@@ -276,36 +351,42 @@ class CallCubit extends Cubit<AppCallState> implements MiFoneHelperListener {
       if (isCallOut && !isFromPusher) {
         playAudio("audios/ring-sound.mp3");
       }
-    } else if (state.state == CallStateEnum.ENDED || state.state == CallStateEnum.FAILED) {
+    } else if (state.state == CallStateEnum.ENDED ||
+        state.state == CallStateEnum.FAILED) {
       if (Platform.isAndroid) {
         AppMethodChannel.instance.invokeMethod(MethodKey.stopService);
       }
       if (_timer != null) _timer!.cancel();
-      await disableFlagIncoming();
+      CallService.disableFlagIncoming();
       assetsAudioPlayer.stop();
 
-      if (isFromPusher || isLaunchedApp) {
+      if (isFromPusher) {
         await CallKeep.instance.endAllCalls();
-        if (Platform.isIOS && state.state == CallStateEnum.FAILED && !isEndCallFromSocket) {
+        if (Platform.isIOS &&
+            state.state == CallStateEnum.FAILED &&
+            !isEndCallFromSocket) {
           await AppMethodChannel.instance.invokeMethod(MethodKey.missedCall);
         }
         SipCubit.instance.helper.unregister(true);
+        print("START UNREG");
       }
       if (state.state == CallStateEnum.FAILED) {
         emit(AppCallingState(AppCallingStateEnum.failed));
       } else {
         emit(AppCallingState(AppCallingStateEnum.end));
-        SipCubit.instance.helper.removeMiFoneHelperListener(this);
+        print('END CALL in Cubit');
       }
     } else if (state.state == CallStateEnum.ACCEPTED) {
+      startTimer();
+      print("startTimer CALLED");
       emit(TimerSate("Connecting..."));
       emit(AppCallingState(AppCallingStateEnum.answer));
       assetsAudioPlayer.stop();
-      startTimer();
     } else if (state.state == CallStateEnum.STREAM) {
       Future.delayed(const Duration(milliseconds: 500), () async {
         final mediaConstraints = <String, dynamic>{'audio': true};
-        _localStream = await navigator.mediaDevices.getUserMedia(mediaConstraints);
+        _localStream =
+            await navigator.mediaDevices.getUserMedia(mediaConstraints);
         final listAU = _localStream.getAudioTracks();
         for (var e in listAU) {
           e.enableSpeakerphone(isEnableSpeaker);
@@ -329,8 +410,8 @@ class CallCubit extends Cubit<AppCallState> implements MiFoneHelperListener {
     print('onRegister State ::: ${state}');
     // TODO: implement registrationStateChanged
     if (state.state == RegistrationStateEnum.UNREGISTERED) {
-      await disableFlagIncoming();
-      CallService.closeApp();
+      CallService.disableFlagIncoming();
+      if (isFromPusher) CallService.closeApp();
     }
   }
 
@@ -339,24 +420,17 @@ class CallCubit extends Cubit<AppCallState> implements MiFoneHelperListener {
     // TODO: implement transportStateChanged
   }
 
-  Future<void> disableFlagIncoming() async {
-    if (Platform.isAndroid) {
-      await PreferenceUtils.setBool(PrefKey.isLaunchedApp, false);
-      await PreferenceUtils.setBool(PrefKey.isIncomingFromFCM, false);
-    } else {
-      await AppMethodChannel.instance.invokeMethod(MethodKey.disableFlagIncoming);
-    }
-  }
-
   void startTimer() {
     _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
       countTime++;
       int m = countTime ~/ 60;
       int s = countTime % 60;
       String durationString = '${(m < 10) ? '0$m' : m}:${(s < 10) ? '0$s' : s}';
-      if (!_timer!.isActive) return;
-      emit(TimerSate(durationString));
       notifyTimer(durationString);
+      // if (!_timer!.isActive) return;
+      // if (isDisposed) return;
+      print("EMIT TIMER: $durationString");
+      emit(TimerSate(durationString));
     });
   }
 }

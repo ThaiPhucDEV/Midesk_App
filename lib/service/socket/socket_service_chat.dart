@@ -33,11 +33,12 @@ class SocketChat {
   late io.Socket _socket;
   String? userName;
   static String idTicketCall = '';
-
-  void setTicketCall(String data) {
-    idTicketCall = data;
-    log('idticketcall SocketChat $idTicketCall');
-  }
+  static String idAgentCall = '';
+  //
+  // void setTicketCall(String data) {
+  //   idTicketCall = data;
+  //   log('idticketcall SocketChat $idTicketCall');
+  // }
 
   // SocketChat() {
   //   _socket = openSocket('$url');
@@ -72,7 +73,7 @@ class SocketChat {
     }
   }
 
-  connect() async {
+  void connect() async {
     // socketChat != '' ? openSocket(socketChat) : openSocket(url); //setup key //old
     String newUrl = PreferenceUtils.getString('socketChat') ?? "";
     await openSocket(newUrl); //setup key //new , use product key to know 3 env
@@ -446,11 +447,18 @@ class SocketChat {
 
   openTicket(Function(Map<String, dynamic>) onData) {
     _socket.on('OPEN TICKET', (data) {
-      idTicketCall = '';
-      log('open TICKET $data');
-      idTicketCall = "${data['id']}";
-      print('ticket id openTicket ::: $idTicketCall');
-      onData(data);
+      // idTicketCall = '';
+      // idAgentCall = '';
+      print('open TICKET $data');
+      String idAgentFromCall = "${locator.get<UserLocator>().getId()}";
+      // idTicketCall = "11292";
+      print('data openTicket $idAgentFromCall assign_agent :${data['assign_agent']}');
+      if (idAgentFromCall == data['assign_agent'].toString()) {
+        idTicketCall = "${data['id']}";
+        idAgentCall = "${data['assign_agent']}";
+        print('ticket id openTicket ::: $idTicketCall');
+        onData(data);
+      }
     });
   }
 

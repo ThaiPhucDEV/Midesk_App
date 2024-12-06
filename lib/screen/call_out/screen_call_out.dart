@@ -7,11 +7,15 @@ import '../../bloc/sip/cubit.dart';
 import '../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import '../../lang/l10n/language_constant.dart';
 import '../../model/home/contacts/contacts.dart';
+import '../../service/libs/src_action_sheets/bottom_sheet_alert.dart';
 import '../../utils/accessories/style/HexColor.dart';
 import '../../utils/components/snackCustom.dart';
 import '../../utils/show_hide_info.dart';
 import '../../utils/validator/custom_validator.dart';
 import '../chat/call/callscreen.dart';
+import '../home_screen/home_screen.dart';
+import '../navigation/Argument/agrument.dart';
+import '../navigation/router.dart';
 
 class ScreenCallOut extends StatefulWidget {
   @override
@@ -118,62 +122,44 @@ class _ScreenCallOutState extends State<ScreenCallOut> {
   }
 
   Widget _buildDialRow(String n1, String l1, String n2, String l2, String n3, String l3, {bool enableButton = false}) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        DialButton(
-          number: n1,
-          letters: l1,
-          onPressed: _onDialButtonPressed,
-        ),
-        Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            DialButton(number: n2, letters: l2, onPressed: _onDialButtonPressed),
-            if (enableButton)
-              Padding(
-                padding: const EdgeInsets.only(top: 12.0),
-                child: DialButton(
-                    number: '',
-                    letters: 'call',
-                    icon: Icons.call,
-                    onPressed: (p0) {
-                      //Handle call action
-                      if (ShowHideInfo.isValidLengthPhone(_textController.text)) {
-                        String name = _textController.text;
-                        print('Calling: ${_textController.text}');
-                        validateAndCall(_textController.text, name);
-                      } else {
-                        MySnackBar.showSnackBar(context, title: translation(context).incorrectNumber, color: kredAccent);
-                      }
-                    }),
-              )
-          ],
-        ),
-        Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            DialButton(number: n3, letters: l3, onPressed: _onDialButtonPressed),
-            if (enableButton)
-              if (_textController.text.isNotEmpty)
-                Padding(
-                  padding: const EdgeInsets.only(top: 30.0),
-                  child: IconButton(
-                    icon: const Icon(
-                      Icons.backspace,
-                      color: Colors.grey,
-                    ),
+    return Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, crossAxisAlignment: CrossAxisAlignment.start, children: [
+      DialButton(
+        number: n1,
+        letters: l1,
+        onPressed: _onDialButtonPressed,
+      ),
+      Column(mainAxisSize: MainAxisSize.min, children: [
+        DialButton(number: n2, letters: l2, onPressed: _onDialButtonPressed),
+        if (enableButton)
+          Padding(
+              padding: const EdgeInsets.only(top: 12.0),
+              child: DialButton(
+                  number: '',
+                  letters: 'call',
+                  icon: Icons.call,
+                  onPressed: (p0) async {
+                    if (ShowHideInfo.isValidLengthPhone(_textController.text)) {
+                      String name = _textController.text;
+                      print('Calling: ${_textController.text}');
+                      validateAndCall(_textController.text, name);
+                    } else {
+                      MySnackBar.showSnackBar(context, title: translation(context).incorrectNumber, color: kredAccent);
+                    }
+                  }))
+      ]),
+      Column(mainAxisSize: MainAxisSize.min, children: [
+        DialButton(number: n3, letters: l3, onPressed: _onDialButtonPressed),
+        if (enableButton)
+          if (_textController.text.isNotEmpty)
+            Padding(
+                padding: const EdgeInsets.only(top: 30.0),
+                child: IconButton(
+                    icon: const Icon(Icons.backspace, color: Colors.grey),
                     onPressed: () {
                       _clearSelectedText();
-                      // _onDeletePressed();
-                    },
-                  ),
-                ),
-          ],
-        ),
-      ],
-    );
+                    }))
+      ])
+    ]);
   }
 
   void _clearSelectedText() {
@@ -195,12 +181,11 @@ class _ScreenCallOutState extends State<ScreenCallOut> {
   void validateAndCall(String phone, String name) async {
     if (SipCubit.instance.helper.registered) {
       CallingPageState.isOpenTicket = true;
-      Navigator.push(context,
-              MaterialPageRoute(builder: (context) => CallingPage(isCallOut: true, extension: phone, displayName: name.isNotEmpty ? name : phone)))
-          .whenComplete(() {
-        CallingPageState.isOpenTicket = false;
+      var arg = ArgCallingPage(displayName: name, isCallOut: true, extension: phone);
+
+      Navigator.pushNamed(context, RoutePaths.screen_callingPage, arguments: arg).whenComplete(() {
         CallingPageState.callCubit.disposeWave();
-        Navigator.of(context).pop();
+        // Navigator.of(context).pop();
       });
     } else {
       Navigator.pop(context);
@@ -234,11 +219,11 @@ class DialButton extends StatelessWidget {
       child: ElevatedButton(
         onPressed: () => onPressed(number),
         style: ElevatedButton.styleFrom(
-            backgroundColor: icon == Icons.call ? Colors.green : 'E0E0E0'.HexToColor(),
+            backgroundColor: icon == Icons.call || icon == Icons.phone_forwarded_rounded ? Colors.green : 'E0E0E0'.HexToColor(),
             shape: const CircleBorder(),
             padding: const EdgeInsets.all(15)),
         child: icon != null
-            ? Icon(icon, size: 25.0, color: icon == Icons.call ? Colors.white : Colors.grey)
+            ? Icon(icon, size: 25.0, color: icon == Icons.call || icon == Icons.phone_forwarded_rounded ? Colors.white : Colors.grey)
             : Column(mainAxisSize: MainAxisSize.min, children: [
                 Text(number, style: const TextStyle(fontSize: 24, color: Colors.black)),
                 if (letters.isNotEmpty) Text(letters, style: const TextStyle(fontSize: 12, color: Colors.black54))

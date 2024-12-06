@@ -10,8 +10,8 @@ enum TypeLoading { ticket, seemoreTicket, chat, contact, notification, tickdetai
 
 class LoadingShimmer {
   static loadingShimmer({TypeScreen typeScr = TypeScreen.fromTicket, required TypeLoading type}) {
-    var height = SizeExtension.maxHeight;
-    var width = SizeExtension.maxWidth;
+    var height = SizeScreen.maxHeight;
+    var width = SizeScreen.maxWidth;
     return Scaffold(
       appBar: typeScr == TypeScreen.fromChat
           ? AppBar(
@@ -417,17 +417,15 @@ class LoadingShimmer {
                     ));
               }
             },
-            itemCount: type == TypeLoading.tickdetail || type == TypeLoading.profileContact || type == TypeLoading.seemoreTicket
-                ? 1
-                : 10,
+            itemCount: type == TypeLoading.tickdetail || type == TypeLoading.profileContact || type == TypeLoading.seemoreTicket ? 1 : 10,
           )),
     );
   }
 
   Widget itemProfilecontact() {
-    var height = SizeExtension.maxHeight;
+    var height = SizeScreen.maxHeight;
 
-    var width = SizeExtension.maxWidth;
+    var width = SizeScreen.maxWidth;
     return SizedBox(
       width: width * 0.8,
       height: height * 0.6,

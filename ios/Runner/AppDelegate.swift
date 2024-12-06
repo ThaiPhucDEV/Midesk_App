@@ -105,6 +105,7 @@ import mitek_callkeep
             globalCallNum = callNum
             let callerName = callNum
             let userId = payloadApns["call-id"] as? String ?? ""
+            UserDefaults.standard.set(userId, forKey: "flutter.callId")
             let handle = payloadApns["handle"] as? String ?? ""
             let isVideo = payloadApns["isVideo"] as? Bool ?? false
             let data = mitek_callkeep.Data(id: id, callerName: callerName, handle: handle, hasVideo: isVideo)

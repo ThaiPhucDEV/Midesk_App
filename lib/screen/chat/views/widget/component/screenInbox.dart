@@ -116,7 +116,6 @@ class _ScreenInboxState extends State<ScreenInbox> with TickerProviderStateMixin
       if (MyApp.network == NetworkStatus.connect) {
         // _cubit.fetchChats(index: 0, isBackChat: true, first: true);
         //Call local data to update when notified
-
         await IsarService().updateSeenChat(item.id_key.toString());
         // if (!ChatCubit.enableFilterChat) {
         _cubit.fetchChats(index: state.indexFacebook, pageChat: state.pageChat);

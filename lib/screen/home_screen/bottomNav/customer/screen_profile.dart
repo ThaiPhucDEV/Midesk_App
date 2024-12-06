@@ -6,6 +6,7 @@ import 'package:lottie/lottie.dart';
 import 'package:midesk/bloc/contact_bloc/cubit/contact_cubit.dart';
 import 'package:midesk/bloc/sip/cubit.dart';
 import 'package:midesk/screen/chat/call/callscreen.dart';
+import 'package:midesk/screen/home_screen/bottomNav/ticket/export/export_main.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/export/export_ticket_detail.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/screen/screen_newTicket.dart';
 import 'package:midesk/utils/accessories/size/scale_size.dart';
@@ -415,7 +416,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
                       child: Row(children: [
                         if (state.isEdit) const SizedBox(width: 30),
                         Expanded(
-                            child: Text(ShowHideInfo.maskPhoneNumber(state.contact.fullname),
+                            child: SelectableText(ShowHideInfo.maskPhoneNumber(state.contact.fullname),
                                 style: TextStyle(fontSize: textLarge, fontWeight: FontWeight.w500), textAlign: TextAlign.center)),
                         if (state.isEdit)
                           dialogEdit(context, title: translation(context).namest, controller: nameController, submit: () {
@@ -522,7 +523,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
                         children: [
                           Container(
                               margin: const EdgeInsets.only(right: 10),
-                              constraints: BoxConstraints(minWidth: SizeExtension.maxWidth * 0.45, maxWidth: SizeExtension.maxWidth * 0.45),
+                              constraints: BoxConstraints(minWidth: SizeScreen.maxWidth * 0.45, maxWidth: SizeScreen.maxWidth * 0.45),
                               child: SelectableText(state.contact.zaloName)),
                         ],
                       ),
@@ -657,7 +658,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
             BottomSheetAction(
                 title: Row(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.center, children: [
                   ClipOval(child: Image.network(item.avatar, width: 30, height: 30)),
-                  SizedBox(width: SizeExtension.maxWidth * 0.7, child: Text(item.page, style: const TextStyle(color: Colors.blue, fontSize: 18)))
+                  SizedBox(width: SizeScreen.maxWidth * 0.7, child: Text(item.page, style: const TextStyle(color: Colors.blue, fontSize: 18)))
                 ]),
                 onPressed: (context) {
                   validateAndCall("${item.prefix}$zaloId", contact.fullname);
@@ -668,11 +669,10 @@ class _ScreenProfileState extends State<ScreenProfile> {
 
   void validateAndCall(String phone, String name) {
     if (SipCubit.instance.helper.registered) {
-      Navigator.push(context, MaterialPageRoute(builder: (context) {
-        CallingPageState.isOpenTicket = true;
-        return CallingPage(isCallOut: true, extension: phone, displayName: name.isNotEmpty ? name : phone);
-      })).whenComplete(() {
-        CallingPageState.isOpenTicket = false;
+      var arg = ArgCallingPage(displayName: name, isCallOut: true, extension: phone);
+      CallingPageState.isOpenTicket = true;
+      Navigator.pushNamed(context, RoutePaths.screen_callingPage, arguments: arg).whenComplete(() {
+        // CallingPageState.isOpenTicket = false;
         CallingPageState.callCubit.disposeWave();
         Navigator.of(context).pop();
       });
@@ -734,7 +734,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
             child: Row(
           children: [
             ConstrainedBox(
-                constraints: BoxConstraints(maxWidth: SizeExtension.maxWidth * 0.4, minWidth: SizeExtension.maxWidth * 0.4),
+                constraints: BoxConstraints(maxWidth: SizeScreen.maxWidth * 0.4, minWidth: SizeScreen.maxWidth * 0.4),
                 child: SelectableText(number, style: const TextStyle(fontSize: 13, overflow: TextOverflow.ellipsis))),
             if ((state.isEdit == false))
               // GestureDetector(

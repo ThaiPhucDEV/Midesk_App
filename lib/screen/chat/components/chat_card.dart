@@ -29,7 +29,7 @@ class ChatCard extends StatelessWidget {
   Widget build(BuildContext context) {
     // displayMinHours();
     TranslateTime.displayMinHours(chats.datecreate);
-    sizer.SizeExtension().init(context);
+    sizer.SizeScreen().init(context);
     // final f = DateFormat('hh:mm a');
     var url = chats.avatar;
     bool isPageReply = chats.reply == 1;

@@ -1,21 +1,19 @@
 {
-    "explorer.compactFolders": false,
-    "notebook.compactView": true,
-    "cSpell.words": [
-        "showpassword"
-    ],
-    "git.ignoreLimitWarning": true,
-    "dart.flutterSdkPath": ".fvm/flutter_sdk",
-    // Remove .fvm files from search
-    "search.exclude": {
-        "**/.fvm": true
-    },
-    // Remove from file watching
-    "files.watcherExclude": {
-        "**/.fvm": true
-    },
-    "[dart]": {
-        "editor.defaultFormatter": "Dart-Code.dart-code",
-        "editor.formatOnSave": true,
-    }
+  "explorer.compactFolders": false,
+  "notebook.compactView": true,
+  "cSpell.words": [
+    "showpassword"
+  ],
+  "git.ignoreLimitWarning": true,
+  "dart.flutterSdkPath": ".fvm/versions/3.19.5",
+  "search.exclude": {
+    "**/.fvm": true
+  },
+  "files.watcherExclude": {
+    "**/.fvm": true
+  },
+  "[dart]": {
+    "editor.defaultFormatter": "Dart-Code.dart-code",
+    "editor.formatOnSave": true
+  }
 }

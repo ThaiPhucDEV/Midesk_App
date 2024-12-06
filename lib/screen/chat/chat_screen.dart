@@ -144,7 +144,7 @@ class _ChatsScreenState extends State<ChatsScreen> with TickerProviderStateMixin
   @override
   Widget build(BuildContext context) {
     initDateChat();
-    SizeExtension().init(context);
+    SizeScreen().init(context);
     return BlocConsumer<ChatCubit, ChatState>(listener: (context, state) {
       if (state.mess == 'TimeOutException') {
         // Navigator.pop(context);

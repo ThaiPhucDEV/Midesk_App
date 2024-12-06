@@ -298,9 +298,7 @@ class _ItemCommentState extends State<ItemComment> {
                     ),
                     child: Slider.adaptive(
                         onChangeEnd: (new_value) async {
-                          setState(() {
-                            value = new_value;
-                          });
+                          setState(() => value = new_value);
                           await player.seek(Duration(seconds: new_value.toInt()));
                         },
                         min: 0.0,
