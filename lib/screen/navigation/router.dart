@@ -32,8 +32,7 @@ class AppRoute {
   final socketChat = SocketChat();
   final chatRepository = ChatRepository();
 
-  static final GlobalKey<NavigatorState> navigatorKey =
-      GlobalKey<NavigatorState>();
+  static final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
   Route<dynamic>? generateRoute(RouteSettings settings) {
     var cubit = TicketNewCubit(ticketRepo: ticketRepo, socket: socketChat);
 
@@ -45,8 +44,7 @@ class AppRoute {
             ArgChatDetail arg = settings.arguments as ArgChatDetail;
             print('isFrom ${arg.isFromFCM}');
             return BlocProvider(
-              create: (context) =>
-                  ChatPageCubit(socketChat, chatRepository, ticketRepo),
+              create: (context) => ChatPageCubit(socketChat, chatRepository, ticketRepo),
               child: ChatPage(
                   flag: arg.flag,
                   isFromFCM: arg.isFromFCM,
@@ -66,8 +64,7 @@ class AppRoute {
           builder: (context) {
             ArgDetailTicket arg = settings.arguments as ArgDetailTicket;
             return BlocProvider(
-              create: (context) =>
-                  TicketDetailCubit(ticketRepo, seemoreRepo, socketChat),
+              create: (context) => TicketDetailCubit(ticketRepo, seemoreRepo, socketChat),
               child: ScreenTicketDetail(id: arg.id
                   //  indexx: arg.index,
                   ),
@@ -140,9 +137,7 @@ class AppRoute {
               providers: [
                 BlocProvider.value(value: cubit),
               ],
-              child: ScreenNewTicket(
-                  newContact: argNewTicket.newContact,
-                  newScreen: argNewTicket.newScreen),
+              child: ScreenNewTicket(newContact: argNewTicket.newContact, newScreen: argNewTicket.newScreen),
             );
           },
         );
@@ -154,6 +149,7 @@ class AppRoute {
             return MultiBlocProvider(
               providers: [BlocProvider.value(value: cubit)],
               child: CallingPage(
+                from: 'ROUTE',
                 isCallOut: arg.isCallOut,
                 displayName: arg.displayName,
                 extension: arg.extension,
@@ -183,8 +179,7 @@ class AppRoute {
           settings: settings,
           builder: (context) {
             return BlocProvider(
-              create: (context) =>
-                  ChatPageCubit(socketChat, chatRepository, ticketRepo),
+              create: (context) => ChatPageCubit(socketChat, chatRepository, ticketRepo),
               child: ChatPage(
                 flag: agrument.flag,
                 chats: agrument.chat,

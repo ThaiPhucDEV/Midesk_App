@@ -21,12 +21,10 @@ import '../../../bloc/sip/cubit.dart';
 import '../../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import '../../../main.dart';
 import '../../../model/home/contacts/contacts.dart';
-import '../../../network/app_exception.dart';
 import '../../../repositories/firebase_push_token.dart';
 import '../../../service/libs/dart_sip/src/mifone_helper.dart';
 import '../../../service/socket/socket_service_chat.dart';
 import '../../../utils/date_common.dart';
-import '../../../utils/preference_utils.dart';
 import '../../call_out/dialer_phone.dart';
 
 class CallingPage extends StatefulWidget {
@@ -40,8 +38,12 @@ class CallingPage extends StatefulWidget {
       this.backScreen = false,
       this.idTicket = '',
       this.durationString = '',
+      required String from,
       required this.displayName})
-      : super(key: key);
+      : super(key: key) {
+    print("FROM CALLCB: $from");
+    print("CurrlCall CONSTRUCTOR :${currCall}");
+  }
 
   final String displayName;
   final bool isFromPusher;
