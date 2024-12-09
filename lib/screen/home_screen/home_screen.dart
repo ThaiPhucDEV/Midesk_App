@@ -258,9 +258,7 @@ class HomeScreenState extends State<HomeScreen> implements WidgetsBindingObserve
     if (Platform.isAndroid) {
       print("AppLifecycleState:  $state] openFile ${SipCubit.instance.isOpenInFile}");
       if (state == AppLifecycleState.hidden && !SipCubit.instance.isOpenInFile) {
-        if (SipCubit.instance.helper.registered || SipCubit.instance.helper.connecting) {
-          SipCubit.instance.unregister(isFromMinimizeState: true);
-        }
+        CallService.closeApp();
       } else if (state == AppLifecycleState.resumed) {
         if (SipCubit.instance.isOpenInFile) {
           SipCubit.instance.isOpenInFile = false;
@@ -268,9 +266,9 @@ class HomeScreenState extends State<HomeScreen> implements WidgetsBindingObserve
         }
         if (!SipCubit.instance.helper.registered) CallService.registerSip(helper: SipCubit.instance.helper);
       } else if (state == AppLifecycleState.inactive) {
-        // if ((SipCubit.instance.helper.registered || SipCubit.instance.helper.connecting) && !SipCubit.instance.isOpenInFile) {
-        //   SipCubit.instance.unregister();
-        // }
+        if ((SipCubit.instance.helper.registered || SipCubit.instance.helper.connecting) && !SipCubit.instance.isOpenInFile) {
+          SipCubit.instance.unregister();
+        }
       }
     } else {
       if (state == AppLifecycleState.resumed) {
@@ -434,10 +432,21 @@ class HomeScreenState extends State<HomeScreen> implements WidgetsBindingObserve
                 if (Authorize().IsView('social'))
                   if (listBottomBar.contains('Notification'))
                     BottomNavigationBarItem(
-                        activeIcon: Padding(
-                            padding: const EdgeInsets.only(bottom: 5),
-                            child: Image.asset('assets/images/bell_ring.png',
-                                color: kBlueColor, width: SizeScreen.safeBlockVertical! * 8, height: SizeScreen.safeBlockHorizontal! * 6)),
+                        activeIcon: BlocBuilder<NotificationCubit, NotificationState>(
+                          builder: (context, state) {
+                            return state.countUnread == 0
+                                ? const SizedBox()
+                                : Padding(
+                                    padding: const EdgeInsets.only(bottom: 5),
+                                    child: Badge(
+                                        alignment: Alignment.topCenter,
+                                        offset: const Offset(8, -4),
+                                        backgroundColor: kredAccent,
+                                        label: Text('${state.countUnread}'),
+                                        child: Image.asset('assets/images/bell_ring.png',
+                                            width: SizeScreen.safeBlockVertical! * 8, height: SizeScreen.safeBlockHorizontal! * 6)));
+                          },
+                        ),
                         label: translation(context).notification,
                         icon: BlocConsumer<TicketsCubit, TicketsState>(listener: (context, state) {
                           timer.run(() {

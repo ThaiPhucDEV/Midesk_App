@@ -1568,7 +1568,7 @@ class _ScreenTicketDetailState extends State<ScreenTicketDetail> {
     // focusNode.removeListener(() {});
     super.dispose();
     _cubit.closeSocket();
-    _cubit.disposeState();
+    _cubit.disposeState(true);
     controller.clearFocus();
     // CallingPageState.isOpenTicket = false;
     TicketDetailCubit.isClick2Call = false;

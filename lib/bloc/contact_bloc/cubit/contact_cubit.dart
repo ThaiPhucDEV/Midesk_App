@@ -85,8 +85,8 @@ class ContactsCubit extends Cubit<ContactsState> {
       print('dd emr :${listData.length}');
       emit(state.copyWith(contactsMerge: listData, status: StateContact.success));
     } else {
-      listData.removeWhere((element) => element.id == data.id);
-      emit(state.copyWith(contactsMerge: listData, status: StateContact.success, updateTime: '${DateTime.now()}'));
+      // listData.removeWhere((element) => element.id == data.id);
+      // emit(state.copyWith(contactsMerge: listData, status: StateContact.success, updateTime: '${DateTime.now()}'));
       print('contain ${listData.length}');
     }
   }
@@ -515,7 +515,7 @@ class ContactsCubit extends Cubit<ContactsState> {
 
         (lengthTo == lengthTotal) ? emit(state.copyWith(canLoadmore: false)) : emit(state.copyWith(canLoadmore: true));
 
-        emit(state.copyWith(status: StateContact.success, contacts: data, message: 'success'));
+        emit(state.copyWith(status: StateContact.success, contacts: data, message: 'success', page: 1));
       }).onError((String error, stackTrace) {
         emit(state.copyWith(status: StateContact.failure, message: error));
       });
@@ -607,11 +607,13 @@ class ContactsCubit extends Cubit<ContactsState> {
     emit(state.copyWith(contactOriginal: state.contact));
   }
 
+  bool isLoadMoreSearch = false;
 //search contact
   Future searchContactsCubit({required String data}) async {
     try {
-      emit(state.copyWith(status: StateContact.loadingSearch));
-      await contactsRepo.searchContactsRepo(data).then((value) {
+      if (data.isEmpty) return;
+      emit(state.copyWith(status: StateContact.loadingSearch, page: 1));
+      await contactsRepo.fetchContacts(search: data, page: state.page).then((value) {
         int lengthTo = 0;
         int lengthTotal = 0;
         var newValue = (value['data']['data'] as List).map((e) => DataContacts.fromJson(e)).toList();
