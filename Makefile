@@ -3,8 +3,8 @@ apk:
 	@fvm flutter build apk --release
 	@cp ./build/app/outputs/flutter-apk/app-release.apk ../Build-Prod/MiCall-Release-Testing.apk
 
-.PHONY: run-android
-run-android:
+.PHONY: ra
+ra:
 	@fvm flutter run -d HYC6595TOJDATOHM
 
 .PHONY: rarl

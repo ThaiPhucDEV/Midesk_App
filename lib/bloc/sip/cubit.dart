@@ -57,8 +57,7 @@ class SipCubit extends Cubit<SipState> implements MiFoneHelperListener {
   static List<int> listContextKeyboard = [];
   static CallStateEnum currentCallState = CallStateEnum.NONE;
   static bool getStateCall() {
-    var dd = currentCallState == CallStateEnum.CONFIRMED ||
-        currentCallState == CallStateEnum.STREAM;
+    var dd = currentCallState == CallStateEnum.CONFIRMED || currentCallState == CallStateEnum.STREAM;
     print('currentCallState for Ticket Detail :: $dd');
     return dd;
   }
@@ -77,8 +76,7 @@ class SipCubit extends Cubit<SipState> implements MiFoneHelperListener {
     // Navigator.pop(context);
     var cubit = BlocProvider.of<HomeCubit>(context);
 
-    if (state.state == CallStateEnum.CALL_INITIATION &&
-        !CallingPage.isOpening) {
+    if (state.state == CallStateEnum.CALL_INITIATION && !CallingPage.isOpening) {
       SocketChat.idTicketCall = '';
       emit(SipIncomingCallState(call));
     }
@@ -93,9 +91,7 @@ class SipCubit extends Cubit<SipState> implements MiFoneHelperListener {
           }
           listContextKeyboard = [];
         }
-        if (CallingPageState.isOpenTicket &&
-            TicketDetailCubit.isClick2Call &&
-            lengthPhone > 4) {
+        if (CallingPageState.isOpenTicket && TicketDetailCubit.isClick2Call && lengthPhone > 4) {
           Navigator.pop(context);
           cubit.showDragCall('show');
           return;
@@ -110,15 +106,12 @@ class SipCubit extends Cubit<SipState> implements MiFoneHelperListener {
           final ticketRepo = TicketRepository();
           final socketChat = SocketChat();
           Navigator.pop(context);
-          Future.delayed(const Duration(seconds: 4), () {
+          Future.delayed(const Duration(seconds: 1), () {
             Navigator.push(context, MaterialPageRoute(builder: (context) {
               return BlocProvider<TicketDetailCubit>(
-                  create: (context) =>
-                      TicketDetailCubit(ticketRepo, seemoreRepo, socketChat),
-                  child: ScreenTicketDetail(id: int.parse(dataId)));
+                  create: (context) => TicketDetailCubit(ticketRepo, seemoreRepo, socketChat), child: ScreenTicketDetail(id: int.parse(dataId)));
             }));
-            if (CallingPageState.isOpenTicket && lengthPhone > 4)
-              cubit.showDragCall('show');
+            if (CallingPageState.isOpenTicket && lengthPhone > 4) cubit.showDragCall('show');
           });
           CallingPageState.callCubit.disposeWave();
           // if (CallingPageState.isOpenTicket && lengthPhone > 4 && !TicketDetailCubit.isClick2Call) cubit.showDragCall('show')
@@ -147,10 +140,7 @@ class SipCubit extends Cubit<SipState> implements MiFoneHelperListener {
         TicketDetailCubit.isClick2Call = false;
         return;
       }
-      if (CallingPageState.isOpenTicket &&
-          lengthPhone > 4 &&
-          dataId.isNotEmpty &&
-          !CallCubit.isReferCall) {
+      if (CallingPageState.isOpenTicket && lengthPhone > 4 && dataId.isNotEmpty && !CallCubit.isReferCall) {
         log('openning ${CallingPageState.isOpenTicket}');
         cubit.showDragCall('hidden');
         CallingPage.isOpening = false;
@@ -188,11 +178,9 @@ class SipCubit extends Cubit<SipState> implements MiFoneHelperListener {
   @override
   void registrationStateChanged(RegistrationState state) async {
     // TODO: implement registrationStateChanged
-    print(
-        "Sip Cubit: registrationStateChanged: ${state.state} isFromMinimizeState :$isFromMinimizeState");
+    print("Sip Cubit: registrationStateChanged: ${state.state} isFromMinimizeState :$isFromMinimizeState");
     observingRegistrationState(state.state ?? RegistrationStateEnum.NONE);
-    if (state.state == RegistrationStateEnum.UNREGISTERED &&
-        isFromMinimizeState) {
+    if (state.state == RegistrationStateEnum.UNREGISTERED && isFromMinimizeState) {
       CallService.closeApp();
     }
   }

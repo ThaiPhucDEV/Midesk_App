@@ -1,9 +1,9 @@
 import 'dart:async';
 import 'dart:developer';
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
-import 'package:midesk/bloc/chat_bloc/page/chat_page_cubit.dart';
 import 'package:midesk/model/chat/paramsChat.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/export/export_ticket_detail.dart';
 import 'package:midesk/utils/accessories/size/scale_size.dart';
@@ -12,15 +12,9 @@ import 'package:midesk/utils/accessories/style/HexColor.dart';
 import 'package:midesk/bloc/chat_bloc/chat_cubit.dart';
 import 'package:midesk/bloc/chat_bloc/chat_state.dart';
 import 'package:midesk/lang/l10n/language_constant.dart';
-import 'package:midesk/screen/chat/views/widget/component/screenComment.dart';
 import 'package:midesk/screen/chat/views/widget/component/screenInbox.dart';
-import 'package:midesk/screen/chat/views/widget/component/screenLiveChat.dart';
-import 'package:midesk/screen/chat/views/widget/component/screenSolved.dart';
-import 'package:midesk/theme/image.dart';
-import 'package:midesk/utils/components/snackCustom.dart';
 import 'package:midesk/utils/custom_dropdown.dart';
 import 'package:midesk/utils/preference_utils.dart';
-import '../../utils/action/debounce.dart';
 import '../../utils/components/item_loading.dart';
 import '../../utils/components/text_customize.dart';
 import '../../main.dart';
@@ -188,6 +182,7 @@ class _ChatsScreenState extends State<ChatsScreen> with TickerProviderStateMixin
                                       }
                                       // _cubit.changeIndex(index);
                                       _clearSearch();
+                                      _cubit.updateAlertFilter(_getStateFilter());
                                       _cubit.clearQuery(setEnableFilter: true);
                                     }))
                           ])
@@ -293,8 +288,8 @@ class _ChatsScreenState extends State<ChatsScreen> with TickerProviderStateMixin
                                             shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(20))),
                                             collapsedShape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(20))),
                                             children: [
-                                              SizedBox(
-                                                  height: element.itemFilter.length > 3 ? 300 : 130.0,
+                                              Container(
+                                                  constraints: const BoxConstraints(maxHeight: 300, minHeight: 100),
                                                   child: SingleChildScrollView(
                                                       child: Column(children: [
                                                     for (var key in element.itemFilter)

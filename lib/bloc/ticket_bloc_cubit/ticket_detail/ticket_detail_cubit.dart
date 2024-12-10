@@ -47,18 +47,19 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
 
   TicketDetailCubit(this.ticketRepo, this.seemoreRepo, this.socketChat) : super(TicketDetailState()) {
     print('init initSocketChat Detail Cubit');
-    if (_isDisposed) return;
+
     initSocketChat();
   }
   bool _isDisposed = false;
 
   //this function will close emit state
-  disposeState() {
-    _isDisposed = false;
+  disposeState(bool data) {
+    _isDisposed = data;
+    print("close dispose $_isDisposed");
   }
 
 //init service socket
-  initSocketChat() {
+  void initSocketChat() {
     socketChat.connect();
     socketChat.removeTicket((data) {
       if (data['ticketid'][0] == state.ticket.id.toString()) {
@@ -81,6 +82,7 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
     });
     socketChat.handleListentView(
       (p0) {
+        if (_isDisposed) return;
         if (p0['data']['ticket_id'] == state.ticket.id.toString()) {
           if (p0['type'] == 'add') {
             // if (p0['view'].values.length > 1) {

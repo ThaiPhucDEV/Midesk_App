@@ -3,6 +3,7 @@ import 'dart:ui';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:midesk/bloc/call/cubit.dart';
 
 import '../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import '../../screen/home_screen/export_home.dart';
@@ -16,8 +17,7 @@ class HomeScreen extends StatefulWidget {
   State<HomeScreen> createState() => HomeScreenState();
 }
 
-class HomeScreenState extends State<HomeScreen>
-    implements WidgetsBindingObserver {
+class HomeScreenState extends State<HomeScreen> implements WidgetsBindingObserver {
   ScrollController scrollController = ScrollController();
   late TicketNewCubit cubit;
   late TicketsCubit cubitTickets;
@@ -74,17 +74,10 @@ class HomeScreenState extends State<HomeScreen>
     var getProfile = PreferenceUtils.getString("profile") ?? "";
     var userMenu = PreferenceUtils.getString("userMenu") ?? "";
 
-    var fullPer = [
-      'Ticket',
-      'Message',
-      'Contact',
-      'Notification',
-      'Setting'
-    ]; //for Admin,Supervisor
+    var fullPer = ['Ticket', 'Message', 'Contact', 'Notification', 'Setting']; //for Admin,Supervisor
     var agentPer = ['Ticket', 'Contact', 'Setting']; // for Agent
 
-    var dataGetProfile =
-        User.fromJson(jsonDecode(getProfile)); // get current profile data
+    var dataGetProfile = User.fromJson(jsonDecode(getProfile)); // get current profile data
     // previous user data
     //get data previous
     var localBottom = PreferenceUtils.getString("listBottomBar") ?? "";
@@ -132,8 +125,7 @@ class HomeScreenState extends State<HomeScreen>
   }
 
   //remove [ and ] of bottom bar (key)
-  List<String> handleReplaceMenu(String currentData) =>
-      currentData.replaceAll('[', '').replaceAll(']', '').split(', ');
+  List<String> handleReplaceMenu(String currentData) => currentData.replaceAll('[', '').replaceAll(']', '').split(', ');
 
   void fetchNotify() {
     var getId = locator<UserLocator>().getId();
@@ -143,8 +135,7 @@ class HomeScreenState extends State<HomeScreen>
   static List<TicketOffline> parseJsonToList(String jsonString) {
     String json = '[$jsonString]';
     final parsed = jsonDecode(json);
-    return List<TicketOffline>.from(
-        parsed.map((userJson) => TicketOffline.fromJson(userJson)));
+    return List<TicketOffline>.from(parsed.map((userJson) => TicketOffline.fromJson(userJson)));
   }
 
   Future handleCreateTicket() async {
@@ -245,8 +236,7 @@ class HomeScreenState extends State<HomeScreen>
         switch (status) {
           case InternetConnectionStatus.connected:
             print('có internet initNetWork'); //function call api create ticket
-            setState(() =>
-                {MyApp.network = NetworkStatus.connect, handleCreateTicket()});
+            setState(() => {MyApp.network = NetworkStatus.connect, handleCreateTicket()});
             // ScaffoldMessenger.of(locator<NavigationService>().navigatorKey.currentContext!)
             //     .showSnackBar(SnackBar(content: Text('Calling API!')));
             // handleCreateTicket();
@@ -266,25 +256,19 @@ class HomeScreenState extends State<HomeScreen>
     if (SipCubit.instance.isBlockLife) return;
     print("[CHECK LifeCycleState:  $state]");
     if (Platform.isAndroid) {
-      print(
-          "AppLifecycleState:  $state] openFile ${SipCubit.instance.isOpenInFile}");
-      if (state == AppLifecycleState.hidden &&
-          !SipCubit.instance.isOpenInFile) {
-        if (SipCubit.instance.helper.registered ||
-            SipCubit.instance.helper.connecting) {
-          SipCubit.instance.unregister(isFromMinimizeState: true);
-        }
+      print("AppLifecycleState:  $state] openFile ${SipCubit.instance.isOpenInFile}");
+      if (state == AppLifecycleState.hidden && !SipCubit.instance.isOpenInFile) {
+        CallService.closeApp();
       } else if (state == AppLifecycleState.resumed) {
         if (SipCubit.instance.isOpenInFile) {
           SipCubit.instance.isOpenInFile = false;
           return;
         }
-        if (!SipCubit.instance.helper.registered)
-          CallService.registerSip(helper: SipCubit.instance.helper);
+        if (!SipCubit.instance.helper.registered) CallService.registerSip(helper: SipCubit.instance.helper);
       } else if (state == AppLifecycleState.inactive) {
-        // if ((SipCubit.instance.helper.registered || SipCubit.instance.helper.connecting) && !SipCubit.instance.isOpenInFile) {
-        //   SipCubit.instance.unregister();
-        // }
+        if ((SipCubit.instance.helper.registered || SipCubit.instance.helper.connecting) && !SipCubit.instance.isOpenInFile) {
+          SipCubit.instance.unregister();
+        }
       }
     } else {
       if (state == AppLifecycleState.resumed) {
@@ -292,16 +276,13 @@ class HomeScreenState extends State<HomeScreen>
           SipCubit.instance.isOpenInFile = false;
           return;
         }
-        if (!SipCubit.instance.helper.registered)
-          CallService.registerSip(helper: SipCubit.instance.helper);
+        if (!SipCubit.instance.helper.registered) CallService.registerSip(helper: SipCubit.instance.helper);
       } else if (state == AppLifecycleState.inactive) {
-        if (SipCubit.instance.helper.registered ||
-            SipCubit.instance.helper.connecting) {
+        if (SipCubit.instance.helper.registered || SipCubit.instance.helper.connecting) {
           SipCubit.instance.unregister();
           return;
         }
-      } else if (state == AppLifecycleState.hidden &&
-          !SipCubit.instance.isOpenInFile) {
+      } else if (state == AppLifecycleState.hidden && !SipCubit.instance.isOpenInFile) {
         await AppMethodChannel.instance.invokeMethod(MethodKey.closeApp);
       }
     }
@@ -321,9 +302,10 @@ class HomeScreenState extends State<HomeScreen>
         MaterialPageRoute(
           builder: (context) => CallingPage(
             isCallOut: true,
+            from: "HOME PUSHER",
+            // currCall: locator.get<CallCubit>().currCall,
             isFromPusher: isIncomingFromPusher,
-            extension: PreferenceUtils.getString(PrefKey.prevCallNum) ??
-                "Incoming call",
+            extension: PreferenceUtils.getString(PrefKey.prevCallNum) ?? "Incoming call",
             displayName: phoneContact ?? "Incoming call",
           ),
         ),
@@ -344,13 +326,10 @@ class HomeScreenState extends State<HomeScreen>
     var dataUser = locator.get<UserLocator>().getUser().data_user;
     String? tokenPushApns;
     if (Platform.isIOS) {
-      tokenPushApns =
-          await AppMethodChannel.instance.invokeMethod(MethodKey.getTokenVoip);
+      tokenPushApns = await AppMethodChannel.instance.invokeMethod(MethodKey.getTokenVoip);
     }
     await FirebaseTokenRepository()
-        .insertToken(tokenFirebase, platformDevice, deviceId!, deviceName!,
-            dataUser.agent_id, dataUser.extension,
-            apnsToken: tokenPushApns)
+        .insertToken(tokenFirebase, platformDevice, deviceId!, deviceName!, dataUser.agent_id, dataUser.extension, apnsToken: tokenPushApns)
         .then((value) => {
               print("[PUSH TOKEN TO SERVER]  ${value.toString()}"),
               PreferenceUtils.setBool("key-PushNotification", true),
@@ -364,18 +343,15 @@ class HomeScreenState extends State<HomeScreen>
       log('element pagechat ${PageChat.values[index]} ::: index => $index');
       return await cubit.fetchChatFromNetwork(pageChat: PageChat.values[index]);
     });
-    await cubit.fetchChatFromNetwork(
-        pageChat: PageChat.facebook, indexFacebook: 1);
+    await cubit.fetchChatFromNetwork(pageChat: PageChat.facebook, indexFacebook: 1);
   }
 
   Future<bool> checkIncomingFlag() async {
     if (Platform.isAndroid) {
-      bool isIncomingFlag =
-          PreferenceUtils.getBool(PrefKey.isIncomingFromFCM) ?? false;
+      bool isIncomingFlag = PreferenceUtils.getBool(PrefKey.isIncomingFromFCM) ?? false;
       return isIncomingFlag;
     } else {
-      bool isIncomingFlag =
-          await AppMethodChannel.instance.invokeMethod('check_flag_incoming');
+      bool isIncomingFlag = await AppMethodChannel.instance.invokeMethod('check_flag_incoming');
       return isIncomingFlag;
     }
   }
@@ -402,9 +378,7 @@ class HomeScreenState extends State<HomeScreen>
         child: Scaffold(
           bottomNavigationBar: ShowHideBottomBar(
             scrollController: scrollController,
-            height: Platform.isIOS
-                ? (SizeScreen.safeBlockVertical! * 8)
-                : (SizeScreen.safeBlockVertical! * 6.8),
+            height: Platform.isIOS ? (SizeScreen.safeBlockVertical! * 8) : (SizeScreen.safeBlockVertical! * 6.8),
             child: BottomNavigationBar(
               selectedFontSize: (SizeScreen.safeBlockHorizontal! * 2.5),
               unselectedFontSize: SizeScreen.safeBlockHorizontal! * 2.5,
@@ -458,36 +432,10 @@ class HomeScreenState extends State<HomeScreen>
                 if (Authorize().IsView('social'))
                   if (listBottomBar.contains('Notification'))
                     BottomNavigationBarItem(
-                        activeIcon: Padding(
-                            padding: const EdgeInsets.only(bottom: 5),
-                            child: Image.asset('assets/images/bell_ring.png',
-                                color: kBlueColor,
-                                width: SizeScreen.safeBlockVertical! * 8,
-                                height: SizeScreen.safeBlockHorizontal! * 6)),
-                        label: translation(context).notification,
-                        icon: BlocConsumer<TicketsCubit, TicketsState>(
-                            listener: (context, state) {
-                          timer.run(() {
-                            try {
-                              context
-                                  .read<NotificationCubit>()
-                                  .fetchNotifications(
-                                      id: locator.get<UserLocator>().getId());
-                            } catch (_) {}
-                          }, milisecon: 3000);
-                        }, builder: (context, state) {
-                          return BlocBuilder<NotificationCubit,
-                              NotificationState>(builder: (context, state) {
+                        activeIcon: BlocBuilder<NotificationCubit, NotificationState>(
+                          builder: (context, state) {
                             return state.countUnread == 0
-                                ? Padding(
-                                    padding: const EdgeInsets.only(bottom: 5),
-                                    child: Image.asset(
-                                        'assets/images/bell_ring.png',
-                                        width:
-                                            SizeScreen.safeBlockVertical! * 8,
-                                        height:
-                                            SizeScreen.safeBlockHorizontal! *
-                                                6))
+                                ? const SizedBox()
                                 : Padding(
                                     padding: const EdgeInsets.only(bottom: 5),
                                     child: Badge(
@@ -495,14 +443,33 @@ class HomeScreenState extends State<HomeScreen>
                                         offset: const Offset(8, -4),
                                         backgroundColor: kredAccent,
                                         label: Text('${state.countUnread}'),
-                                        child: Image.asset(
-                                            'assets/images/bell_ring.png',
-                                            width:
-                                                SizeScreen.safeBlockVertical! *
-                                                    8,
-                                            height: SizeScreen
-                                                    .safeBlockHorizontal! *
-                                                6)));
+                                        child: Image.asset('assets/images/bell_ring.png',
+                                            width: SizeScreen.safeBlockVertical! * 8, height: SizeScreen.safeBlockHorizontal! * 6)));
+                          },
+                        ),
+                        label: translation(context).notification,
+                        icon: BlocConsumer<TicketsCubit, TicketsState>(listener: (context, state) {
+                          timer.run(() {
+                            try {
+                              context.read<NotificationCubit>().fetchNotifications(id: locator.get<UserLocator>().getId());
+                            } catch (_) {}
+                          }, milisecon: 3000);
+                        }, builder: (context, state) {
+                          return BlocBuilder<NotificationCubit, NotificationState>(builder: (context, state) {
+                            return state.countUnread == 0
+                                ? Padding(
+                                    padding: const EdgeInsets.only(bottom: 5),
+                                    child: Image.asset('assets/images/bell_ring.png',
+                                        width: SizeScreen.safeBlockVertical! * 8, height: SizeScreen.safeBlockHorizontal! * 6))
+                                : Padding(
+                                    padding: const EdgeInsets.only(bottom: 5),
+                                    child: Badge(
+                                        alignment: Alignment.topCenter,
+                                        offset: const Offset(8, -4),
+                                        backgroundColor: kredAccent,
+                                        label: Text('${state.countUnread}'),
+                                        child: Image.asset('assets/images/bell_ring.png',
+                                            width: SizeScreen.safeBlockVertical! * 8, height: SizeScreen.safeBlockHorizontal! * 6)));
                           });
                         })),
                 if (listBottomBar.contains('Setting'))
@@ -528,15 +495,14 @@ class HomeScreenState extends State<HomeScreen>
                 print("SipInCommingCall state in HomeScreen");
                 var itemCall = state.call;
                 Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                            builder: (context) => CallingPage(
-                                isCallOut: false,
-                                currCall: itemCall,
-                                extension: itemCall.remote_identity!,
-                                displayName: itemCall.remote_identity!)))
-                    .whenComplete(
-                        () => CallingPageState.callCubit.disposeWave());
+                    context,
+                    MaterialPageRoute(
+                        builder: (context) => CallingPage(
+                            from: 'INCOMING STATE',
+                            isCallOut: false,
+                            currCall: itemCall,
+                            extension: itemCall.remote_identity!,
+                            displayName: itemCall.remote_identity!))).whenComplete(() => CallingPageState.callCubit.disposeWave());
               }
             },
             child: _buildBody(),
@@ -569,106 +535,60 @@ class HomeScreenState extends State<HomeScreen>
                           context: context,
                           builder: (context) => Dialog(
                               backgroundColor: Colors.transparent,
-                              shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(12)),
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                               child: Stack(children: [
                                 Container(
-                                    margin: const EdgeInsets.only(
-                                        top: 13.0, right: 12.0, left: 12.0),
+                                    margin: const EdgeInsets.only(top: 13.0, right: 12.0, left: 12.0),
                                     padding: const EdgeInsets.only(top: 10),
-                                    decoration: BoxDecoration(
-                                        color: Colors.white,
-                                        shape: BoxShape.rectangle,
-                                        borderRadius:
-                                            BorderRadius.circular(16.0)),
+                                    decoration:
+                                        BoxDecoration(color: Colors.white, shape: BoxShape.rectangle, borderRadius: BorderRadius.circular(16.0)),
                                     child: SizedBox(
                                         width: double.infinity,
                                         child: StatefulBuilder(
                                             builder: (context, setState) =>
-                                                Column(
-                                                    mainAxisSize:
-                                                        MainAxisSize.min,
-                                                    mainAxisAlignment:
-                                                        MainAxisAlignment
-                                                            .center,
-                                                    children: [
-                                                      Padding(
-                                                          padding:
-                                                              const EdgeInsets
-                                                                  .only(
-                                                                  top: 10.0,
-                                                                  bottom: 10),
-                                                          child: Column(
-                                                            children: [
-                                                              Text(
-                                                                  translation(
-                                                                          context)
-                                                                      .customizeTab,
-                                                                  style: TextStyleCustom.titleMedium(
-                                                                      context,
-                                                                      fontWeight:
-                                                                          FontWeight
-                                                                              .w500)),
-                                                              const SizedBox(
-                                                                  height: 10),
-                                                              const Divider(
-                                                                  thickness: 1,
-                                                                  endIndent: 10,
-                                                                  indent: 10),
-                                                            ],
-                                                          )),
-                                                      _buildPinEvent(
-                                                          context, setState),
-                                                      Padding(
-                                                          padding:
-                                                              const EdgeInsets
-                                                                  .symmetric(
-                                                                  vertical: 15),
-                                                          child: _buildPinOrder(
-                                                              context,
-                                                              setState)),
-                                                      const SizedBox(height: 20)
-                                                    ])))),
+                                                Column(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.center, children: [
+                                                  Padding(
+                                                      padding: const EdgeInsets.only(top: 10.0, bottom: 10),
+                                                      child: Column(
+                                                        children: [
+                                                          Text(translation(context).customizeTab,
+                                                              style: TextStyleCustom.titleMedium(context, fontWeight: FontWeight.w500)),
+                                                          const SizedBox(height: 10),
+                                                          const Divider(thickness: 1, endIndent: 10, indent: 10),
+                                                        ],
+                                                      )),
+                                                  _buildPinEvent(context, setState),
+                                                  Padding(
+                                                      padding: const EdgeInsets.symmetric(vertical: 15), child: _buildPinOrder(context, setState)),
+                                                  const SizedBox(height: 20)
+                                                ])))),
                                 Positioned(
                                     top: 0,
                                     right: 0,
                                     child: GestureDetector(
                                         onTap: () => Navigator.pop(context),
-                                        child: const CircleAvatar(
-                                            minRadius: 14,
-                                            backgroundColor: Colors.red,
-                                            child: Icon(Icons.close))))
+                                        child: const CircleAvatar(minRadius: 14, backgroundColor: Colors.red, child: Icon(Icons.close))))
                               ]))).whenComplete(() => setState(() {}));
                     }
                   },
                   child: Column(
                     children: [
-                      Row(
-                          crossAxisAlignment: CrossAxisAlignment.center,
-                          children: [
-                            Expanded(
-                                child: Container(
-                                    margin:
-                                        EdgeInsets.symmetric(horizontal: 20),
-                                    child: Card(
-                                        color: '4D4D4D'.HexToColor(),
-                                        shape: RoundedRectangleBorder(
-                                            borderRadius:
-                                                BorderRadius.circular(10)),
-                                        child: Container(
-                                            padding: EdgeInsets.all(8.0),
-                                            child: const Row(children: [
-                                              SizedBox(width: 10),
-                                              Icon(Icons.settings_suggest_sharp,
-                                                  color: Colors.white),
-                                              SizedBox(width: 6),
-                                              Text('Tuỳ chỉnh thanh tab',
-                                                  style: TextStyle(
-                                                      color: Colors.white,
-                                                      fontWeight:
-                                                          FontWeight.w500))
-                                            ])))))
-                          ]),
+                      Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
+                        Expanded(
+                            child: Container(
+                                margin: EdgeInsets.symmetric(horizontal: 20),
+                                child: Card(
+                                    color: '4D4D4D'.HexToColor(),
+                                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                                    child: Container(
+                                        padding: EdgeInsets.all(8.0),
+                                        child: const Row(children: [
+                                          SizedBox(width: 10),
+                                          Icon(Icons.settings_suggest_sharp, color: Colors.white),
+                                          SizedBox(width: 6),
+                                          Text('Tuỳ chỉnh thanh tab', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w500))
+                                        ])))))
+                      ]),
                     ],
                   ),
                 ))));
@@ -684,26 +604,20 @@ class HomeScreenState extends State<HomeScreen>
         Container(
           constraints: const BoxConstraints(maxWidth: 110),
           child: Row(children: [
-            Image.asset('assets/icon/calendar.png',
-                color: Colors.black54, width: 24.0, height: 24.0),
+            Image.asset('assets/icon/calendar.png', color: Colors.black54, width: 24.0, height: 24.0),
             Container(
                 padding: const EdgeInsets.only(left: 4.0, right: 14),
-                child: Text(translation(context).event,
-                    style: TextStyleCustom.labelLarge(context,
-                        fontWeight: FontWeight.w500))),
+                child: Text(translation(context).event, style: TextStyleCustom.labelLarge(context, fontWeight: FontWeight.w500))),
           ]),
         ),
         SizedBox(
           width: 130,
           child: DropdownButton2(
             underline: const SizedBox(),
-            buttonDecoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(width: 0.2)),
+            buttonDecoration: BoxDecoration(borderRadius: BorderRadius.circular(8), border: Border.all(width: 0.2)),
             dropdownPadding: EdgeInsets.zero,
             buttonHeight: 30,
-            dropdownDecoration:
-                BoxDecoration(borderRadius: BorderRadius.circular(8)),
+            dropdownDecoration: BoxDecoration(borderRadius: BorderRadius.circular(8)),
             hint: Text(
               selectedEvent ?? "-${translation(context).choose}-",
               style: const TextStyle(fontSize: 14),
@@ -724,8 +638,7 @@ class HomeScreenState extends State<HomeScreen>
               setState(() => selectedEvent = newValue);
               if (selectedEvent == 'Ghim') {
                 if (listBottomBar.contains('Event')) {
-                  MySnackBar.showSnackBar(context,
-                      title: 'Event đã tồn tại', color: kredAccent);
+                  MySnackBar.showSnackBar(context, title: 'Event đã tồn tại', color: kredAccent);
                   Navigator.pop(context);
                   return;
                 }
@@ -736,19 +649,16 @@ class HomeScreenState extends State<HomeScreen>
                 }
                 PreferenceUtils.setString('listBottomBar', '$listBottomBar');
                 Navigator.pop(context);
-                MySnackBar.showSnackBar(context,
-                    title: 'Ghim Event thành công', color: kThemeApp);
+                MySnackBar.showSnackBar(context, title: 'Ghim Event thành công', color: kThemeApp);
               } else {
                 //handle get index and remove
                 int index = listBottomBar.indexOf('Event');
                 if (index == -1) {
-                  MySnackBar.showSnackBar(context,
-                      title: 'Event chưa được ghim', color: kredAccent);
+                  MySnackBar.showSnackBar(context, title: 'Event chưa được ghim', color: kredAccent);
                 } else {
                   setState(() => listBottomBar.removeAt(index));
                   PreferenceUtils.setString('listBottomBar', '$listBottomBar');
-                  MySnackBar.showSnackBar(context,
-                      title: 'Ẩn Event thành công', color: kThemeApp);
+                  MySnackBar.showSnackBar(context, title: 'Ẩn Event thành công', color: kThemeApp);
                 }
                 Navigator.pop(context);
               }
@@ -769,13 +679,10 @@ class HomeScreenState extends State<HomeScreen>
           constraints: const BoxConstraints(maxWidth: 110),
           child: Row(
             children: [
-              Image.asset('assets/icon/bag-shopping.png',
-                  width: 24.0, height: 24.0),
+              Image.asset('assets/icon/bag-shopping.png', width: 24.0, height: 24.0),
               Container(
                   padding: const EdgeInsets.only(left: 4.0, right: 14),
-                  child: Text(translation(context).order,
-                      style: TextStyleCustom.labelLarge(context,
-                          fontWeight: FontWeight.w500))),
+                  child: Text(translation(context).order, style: TextStyleCustom.labelLarge(context, fontWeight: FontWeight.w500))),
             ],
           ),
         ),
@@ -784,12 +691,9 @@ class HomeScreenState extends State<HomeScreen>
           child: DropdownButton2(
             buttonHeight: 30,
             underline: const SizedBox(),
-            buttonDecoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(width: 0.2)),
+            buttonDecoration: BoxDecoration(borderRadius: BorderRadius.circular(8), border: Border.all(width: 0.2)),
             dropdownPadding: EdgeInsets.zero,
-            dropdownDecoration:
-                BoxDecoration(borderRadius: BorderRadius.circular(8)),
+            dropdownDecoration: BoxDecoration(borderRadius: BorderRadius.circular(8)),
             hint: Text(
               selectedOrder ?? "-${translation(context).choose}-",
               style: const TextStyle(fontSize: 14),
@@ -809,8 +713,7 @@ class HomeScreenState extends State<HomeScreen>
               });
               if (selectedOrder == 'Ghim') {
                 if (listBottomBar.contains('Order')) {
-                  MySnackBar.showSnackBar(context,
-                      title: 'Order đã tồn tại', color: kredAccent);
+                  MySnackBar.showSnackBar(context, title: 'Order đã tồn tại', color: kredAccent);
                   Navigator.pop(context);
                   return;
                 }
@@ -827,8 +730,7 @@ class HomeScreenState extends State<HomeScreen>
                 }
                 //saved local
                 PreferenceUtils.setString('listBottomBar', '$listBottomBar');
-                MySnackBar.showSnackBar(context,
-                    title: 'Ghim Order thành công', color: kThemeApp);
+                MySnackBar.showSnackBar(context, title: 'Ghim Order thành công', color: kThemeApp);
                 Navigator.pop(context);
               } else {
                 //handle get index and remove
@@ -836,15 +738,13 @@ class HomeScreenState extends State<HomeScreen>
                 // if (isAgent) {
                 int index = listBottomBar.indexOf('Order');
                 if (index == -1) {
-                  MySnackBar.showSnackBar(context,
-                      title: 'Order chưa được ghim', color: kredAccent);
+                  MySnackBar.showSnackBar(context, title: 'Order chưa được ghim', color: kredAccent);
                   Navigator.pop(context);
                   return;
                 }
                 setState(() => listBottomBar.removeAt(index));
                 PreferenceUtils.setString('listBottomBar', '$listBottomBar');
-                MySnackBar.showSnackBar(context,
-                    title: 'Ẩn Order thành công', color: kThemeApp);
+                MySnackBar.showSnackBar(context, title: 'Ẩn Order thành công', color: kThemeApp);
                 Navigator.pop(context);
                 // } else {}
               }
@@ -855,19 +755,14 @@ class HomeScreenState extends State<HomeScreen>
     );
   }
 
-  InkWell buildButtonCustomBottomBar(
-      {Widget icon = const SizedBox(),
-      String title = '',
-      VoidCallback? onTap}) {
+  InkWell buildButtonCustomBottomBar({Widget icon = const SizedBox(), String title = '', VoidCallback? onTap}) {
     return InkWell(
       borderRadius: BorderRadius.circular(14),
       onTap: () {
         onTap!();
       },
       child: Ink(
-        decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(width: 0.5, color: Colors.grey)),
+        decoration: BoxDecoration(borderRadius: BorderRadius.circular(14), border: Border.all(width: 0.5, color: Colors.grey)),
         child: Container(
           padding: EdgeInsets.symmetric(horizontal: 10, vertical: 4),
           child: Row(
@@ -879,8 +774,7 @@ class HomeScreenState extends State<HomeScreen>
     );
   }
 
-  BottomNavigationBarItem buildIconBottom(
-      {String label = '', String pathIcon = '', Function? onLongPress}) {
+  BottomNavigationBarItem buildIconBottom({String label = '', String pathIcon = '', Function? onLongPress}) {
     var width = SizeScreen.safeBlockVertical! * 8;
     var height = SizeScreen.safeBlockHorizontal! * 6;
     return BottomNavigationBarItem(
@@ -888,18 +782,14 @@ class HomeScreenState extends State<HomeScreen>
             onLongPress: () {
               if (kDebugMode) if (onLongPress != null) onLongPress();
             },
-            child: Padding(
-                padding: const EdgeInsets.only(bottom: 5.0),
-                child: Image.asset(pathIcon,
-                    color: kBlueColor, width: width, height: height))),
+            child:
+                Padding(padding: const EdgeInsets.only(bottom: 5.0), child: Image.asset(pathIcon, color: kBlueColor, width: width, height: height))),
         label: label,
         icon: GestureDetector(
             onLongPress: () {
               if (kDebugMode) if (onLongPress != null) onLongPress();
             },
-            child: Padding(
-                padding: const EdgeInsets.only(bottom: 5.0),
-                child: Image.asset(pathIcon, width: width, height: height))));
+            child: Padding(padding: const EdgeInsets.only(bottom: 5.0), child: Image.asset(pathIcon, width: width, height: height))));
   }
 
   //check selected Index in list BottomBar

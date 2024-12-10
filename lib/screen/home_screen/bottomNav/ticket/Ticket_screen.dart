@@ -217,35 +217,35 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                               heroTag: "btn2",
                               backgroundColor: Colors.green,
                               onPressed: () {
-                                MyNavigator.pushScreen(
-                                    context,
-                                    CallingPage(
-                                      backScreen: true,
-                                      isCallOut: false,
-                                      displayName: '',
-                                      extension: '',
-                                      currCall: null,
-                                    ));
-                                // PreferenceUtils.remove('ticketsOff');
-                                // Navigator.pushNamed<String>(context, RoutePaths.screen_createTicket, arguments: ArgNewTicket()).whenComplete(() {
-                                //   if (MyApp.network == NetworkStatus.connect) {
-                                //     clearFilterTime();
-                                //     _cubit.changeTicketFilter(
-                                //         filters: TicketsCubit.valueFilterSelected,
-                                //         id: id,
-                                //         userMap: locator.get<UserLocator>().getUser(),
-                                //         time: _valueTime,
-                                //         status: _valueStatus,
-                                //         assigneeId: idAssigneeSelected,
-                                //         departmentId: (_valueDepartmentSelected != null) ? _valueDepartmentSelected['team_id'].toString() : null,
-                                //         priority: _valuepriority,
-                                //         requesterId: idRequesterSelected);
-                                //   } else {
-                                //     // PreferenceUtils.remove('ticketsOff') ?? "";
-                                //     // PreferenceUtils.remove('ticketOff') ?? "";
-                                //     _cubit.initialPinTicketLocal();
-                                //   }
-                                // });
+                                // MyNavigator.pushScreen(
+                                //     context,
+                                //     CallingPage(
+                                //       backScreen: true,
+                                //       isCallOut: false,
+                                //       displayName: '',
+                                //       extension: '',
+                                //       currCall: null,
+                                //     ));
+                                PreferenceUtils.remove('ticketsOff');
+                                Navigator.pushNamed<String>(context, RoutePaths.screen_createTicket, arguments: ArgNewTicket()).whenComplete(() {
+                                  if (MyApp.network == NetworkStatus.connect) {
+                                    clearFilterTime();
+                                    _cubit.changeTicketFilter(
+                                        filters: TicketsCubit.valueFilterSelected,
+                                        id: id,
+                                        userMap: locator.get<UserLocator>().getUser(),
+                                        time: _valueTime,
+                                        status: _valueStatus,
+                                        assigneeId: idAssigneeSelected,
+                                        departmentId: (_valueDepartmentSelected != null) ? _valueDepartmentSelected['team_id'].toString() : null,
+                                        priority: _valuepriority,
+                                        requesterId: idRequesterSelected);
+                                  } else {
+                                    // PreferenceUtils.remove('ticketsOff') ?? "";
+                                    // PreferenceUtils.remove('ticketOff') ?? "";
+                                    _cubit.initialPinTicketLocal();
+                                  }
+                                });
                               },
                               child: const Icon(Icons.add, color: Colors.white)),
                         ],
@@ -949,19 +949,19 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                               Navigator.pushNamed(context, RoutePaths.screen_ticketDetail, arguments: ArgDetailTicket(id: item.id))
                                                   .whenComplete(() {
                                                 if (MyApp.network == NetworkStatus.connect && !_cubit.isFilterAdvance) {
-                                                  BlocProvider.of<TicketsCubit>(context).changeTicketFilter(
-                                                      refresh: false,
-                                                      filters: TicketsCubit.valueFilterSelected,
-                                                      id: locator.get<UserLocator>().getId(),
-                                                      userMap: locator.get<UserLocator>().getUser(),
-                                                      time: _valueTime,
-                                                      status: _valueStatus,
-                                                      assigneeId: idAssigneeSelected,
-                                                      departmentId:
-                                                          (_valueDepartmentSelected != null) ? _valueDepartmentSelected['team_id'].toString() : null,
-                                                      priority: _valuepriority,
-                                                      requesterId: idRequesterSelected);
-                                                  BlocProvider.of<TicketsCubit>(context).getTotalTicketCubit();
+                                                  // BlocProvider.of<TicketsCubit>(context).changeTicketFilter(
+                                                  //     refresh: false,
+                                                  //     filters: TicketsCubit.valueFilterSelected,
+                                                  //     id: locator.get<UserLocator>().getId(),
+                                                  //     userMap: locator.get<UserLocator>().getUser(),
+                                                  //     time: _valueTime,
+                                                  //     status: _valueStatus,
+                                                  //     assigneeId: idAssigneeSelected,
+                                                  //     departmentId:
+                                                  //         (_valueDepartmentSelected != null) ? _valueDepartmentSelected['team_id'].toString() : null,
+                                                  //     priority: _valuepriority,
+                                                  //     requesterId: idRequesterSelected);
+                                                  // BlocProvider.of<TicketsCubit>(context).getTotalTicketCubit();
                                                 }
                                               });
                                             }
