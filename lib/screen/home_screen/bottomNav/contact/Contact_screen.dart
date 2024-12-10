@@ -26,6 +26,7 @@ import '../../../../main.dart';
 import '../../../../model/home/contacts/contacts.dart';
 import '../../../../service/call_service.dart';
 import '../../../../service/libs/auths/authorize.dart';
+import '../../../../service/libs/dart_sip/src/utils.dart';
 import '../../../../utils/components/item_loading.dart';
 import '../../../../utils/app_string.dart';
 import '../../../../utils/components/widgets/widget_emptydata.dart';
@@ -33,6 +34,7 @@ import '../../../../utils/my_navigator.dart';
 import '../../../../utils/translateError.dart';
 import '../../../call_out/screen_call_out.dart';
 import '../../../navigation/Argument/agrument.dart';
+import '../../../../utils/test2.dart';
 
 class ContactScreen extends StatefulWidget {
   ContactScreen({Key? key, this.scrollController}) : super(key: key);
@@ -176,7 +178,8 @@ class _ContactScreenState extends State<ContactScreen> {
                             child: FloatingActionButton(
                                 backgroundColor: Colors.green,
                                 onPressed: () {
-                                  Navigator.of(context).pushNamed(RoutePaths.screen_NewContact).whenComplete(() => _cubit.fetchContacts());
+                                  MyNavigator.pushScreen(context, ParentWidget());
+                                  // Navigator.of(context).pushNamed(RoutePaths.screen_NewContact).whenComplete(() => _cubit.fetchContacts());
                                 },
                                 child: const Icon(Icons.add)),
                           ),
@@ -403,70 +406,66 @@ class _ContactScreenState extends State<ContactScreen> {
                                                   var index = _controllerSearchMerge.text.isNotEmpty
                                                       ? state.listSearchMerge[item]
                                                       : state.contactsMerge[item];
-                                                  if (_controllerSearchMerge.text.isEmpty) {
-                                                    selectedItem[state.contactsMerge[item]] = selectedItem[state.contactsMerge[item]] ?? false;
-                                                  }
-                                                  return (state.contactsMerge.isEmpty)
-                                                      ? EmptyData()
-                                                      : ClipRect(
-                                                          child: Slidable(
-                                                              enabled: _controllerSearchMerge.text.isEmpty,
-                                                              endActionPane: ActionPane(motion: const ScrollMotion(), extentRatio: 0.3, children: [
-                                                                SlidableAction(
-                                                                    onPressed: (context) async {
-                                                                      var dd =
-                                                                          _cubit.removeMerge(index, isSelectContact ?? const DataContacts.empty());
-                                                                      if (dd) setState(() => isSelectContact = null);
-                                                                      removeItemMerge(state, index, setState);
+                                                  // if (_controllerSearchMerge.text.isEmpty) {
+                                                  //   selectedItem[state.contactsMerge[item]] = selectedItem[state.contactsMerge[item]] ?? false;
+                                                  // }
+                                                  return ClipRect(
+                                                      child: Slidable(
+                                                          enabled: _controllerSearchMerge.text.isEmpty,
+                                                          endActionPane: ActionPane(motion: const ScrollMotion(), extentRatio: 0.3, children: [
+                                                            SlidableAction(
+                                                                onPressed: (context) async {
+                                                                  var dd = _cubit.removeMerge(index, isSelectContact ?? const DataContacts.empty());
+                                                                  if (dd) setState(() => isSelectContact = null);
+                                                                  removeItemMerge(state, index, setState);
+                                                                },
+                                                                backgroundColor: Colors.redAccent,
+                                                                foregroundColor: Colors.white,
+                                                                borderRadius: BorderRadius.circular(14.0),
+                                                                icon: Icons.highlight_remove_rounded,
+                                                                label: translation(context).delete)
+                                                          ]),
+                                                          child: InkWell(
+                                                              onTap: _controllerSearchMerge.text.isNotEmpty
+                                                                  ? () {
+                                                                      handleAddItemMerge(state, index, setState);
+                                                                      _cubit.addItemMerge(index);
+                                                                      setState(() => _controllerSearchMerge.clear());
+                                                                      _cubit.resetMerge();
+                                                                    }
+                                                                  : () {
+                                                                      print("abc");
                                                                     },
-                                                                    backgroundColor: Colors.redAccent,
-                                                                    foregroundColor: Colors.white,
-                                                                    borderRadius: BorderRadius.circular(14.0),
-                                                                    icon: Icons.highlight_remove_rounded,
-                                                                    label: translation(context).delete)
-                                                              ]),
-                                                              child: InkWell(
-                                                                  onTap: _controllerSearchMerge.text.isNotEmpty
-                                                                      ? () {
-                                                                          handleAddItemMerge(state, index, setState);
-                                                                          _cubit.addItemMerge(index);
-                                                                          setState(() => _controllerSearchMerge.clear());
-                                                                          _cubit.resetMerge();
-                                                                        }
-                                                                      : () {
-                                                                          print("abc");
-                                                                        },
-                                                                  child: Padding(
-                                                                      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 10),
-                                                                      child: Row(children: [
-                                                                        CircleAvatar(
-                                                                            child: ClipOval(child: Image.asset('assets/images/userunknow.png'))),
-                                                                        const SizedBox(width: 10),
-                                                                        Expanded(
-                                                                            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                                                                          if (index.fullname.isNotEmpty)
-                                                                            Text(index.fullname,
-                                                                                style: Theme.of(context)
-                                                                                    .textTheme
-                                                                                    .titleMedium
-                                                                                    ?.copyWith(fontWeight: FontWeight.w500)),
-                                                                          if (index.email.isNotEmpty)
-                                                                            Text(index.email, style: Theme.of(context).textTheme.bodyMedium),
-                                                                          if (index.phone.isNotEmpty)
-                                                                            Text(index.phone, style: Theme.of(context).textTheme.bodyMedium)
-                                                                        ])),
-                                                                        Checkbox(
-                                                                            value: isSelectContact == index,
-                                                                            onChanged: (data) {
-                                                                              setState(() => isSelectContact = index);
-                                                                              if (_controllerSearchMerge.text.isNotEmpty) {
-                                                                                handleAddItemMerge(state, index, setState);
-                                                                                _cubit.addItemMerge(index);
-                                                                                setState(() => _controllerSearchMerge.clear());
-                                                                                _cubit.resetMerge();
-                                                                              }
-                                                                            })
-                                                                      ])))));
+                                                              child: Padding(
+                                                                  padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 10),
+                                                                  child: Row(children: [
+                                                                    CircleAvatar(child: ClipOval(child: Image.asset('assets/images/userunknow.png'))),
+                                                                    const SizedBox(width: 10),
+                                                                    Expanded(
+                                                                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                                                                      if (index.fullname.isNotEmpty)
+                                                                        Text(index.fullname,
+                                                                            style: Theme.of(context)
+                                                                                .textTheme
+                                                                                .titleMedium
+                                                                                ?.copyWith(fontWeight: FontWeight.w500)),
+                                                                      if (index.email.isNotEmpty)
+                                                                        Text(index.email, style: Theme.of(context).textTheme.bodyMedium),
+                                                                      if (index.phone.isNotEmpty)
+                                                                        Text(index.phone, style: Theme.of(context).textTheme.bodyMedium)
+                                                                    ])),
+                                                                    Checkbox(
+                                                                        value: isSelectContact == index,
+                                                                        onChanged: (data) {
+                                                                          setState(() => isSelectContact = index);
+                                                                          if (_controllerSearchMerge.text.isNotEmpty) {
+                                                                            handleAddItemMerge(state, index, setState);
+                                                                            _cubit.addItemMerge(index);
+                                                                            setState(() => _controllerSearchMerge.clear());
+                                                                            _cubit.resetMerge();
+                                                                          }
+                                                                        })
+                                                                  ])))));
                                                 })))),
                                 AnimatedOpacity(
                                   duration: const Duration(milliseconds: 400),
