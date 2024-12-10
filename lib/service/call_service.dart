@@ -79,6 +79,7 @@ class CallService {
       'Origin': 'https://$sipProxy',
       'Host': '$sipProxy:$port'
     };
+    settings.sessionTimers = false;
     settings.domain = domain;
     settings.webSocketSettings.extraHeaders = wsExtraHeaders;
     settings.webSocketSettings.allowBadCertificate = true;
