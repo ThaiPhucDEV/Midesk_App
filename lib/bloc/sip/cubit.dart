@@ -57,7 +57,7 @@ class SipCubit extends Cubit<SipState> implements MiFoneHelperListener {
   static List<int> listContextKeyboard = [];
   static CallStateEnum currentCallState = CallStateEnum.NONE;
   static bool getStateCall() {
-    var dd = currentCallState == CallStateEnum.CONFIRMED || currentCallState == CallStateEnum.STREAM;
+    final dd = currentCallState == CallStateEnum.CONFIRMED || currentCallState == CallStateEnum.STREAM;
     print('currentCallState for Ticket Detail :: $dd');
     return dd;
   }
@@ -67,7 +67,7 @@ class SipCubit extends Cubit<SipState> implements MiFoneHelperListener {
   @override
   void callStateChanged(Call call, CallState state) {
     lengthPhone = call.remote_identity!.length;
-    print("Sip Cubit: callStateChanged: ${state.state}");
+    print("Sip Cubit: callStateChanged: ${state.state} lengthPhone $lengthPhone");
     currentCallState = state.state;
     observingCallState(state.state);
     print('CallingPage.isOpening ${CallingPage.isOpening}');
@@ -83,6 +83,12 @@ class SipCubit extends Cubit<SipState> implements MiFoneHelperListener {
     if (state.state == CallStateEnum.ACCEPTED) {
       CallingPageState.isOpenTicket = true;
       Future.delayed(const Duration(milliseconds: 800), () {
+        //for extension call extension
+        if (lengthPhone <= 4) {
+          Navigator.pop(context);
+          cubit.showDragCall('show');
+          return;
+        }
         var dd = SipCubit.listContextKeyboard;
         if (dd.isNotEmpty) {
           for (var item in dd) {
@@ -91,17 +97,16 @@ class SipCubit extends Cubit<SipState> implements MiFoneHelperListener {
           }
           listContextKeyboard = [];
         }
+        //for call in ticket detail
         if (CallingPageState.isOpenTicket && TicketDetailCubit.isClick2Call && lengthPhone > 4) {
           Navigator.pop(context);
           cubit.showDragCall('show');
           return;
         }
         // String dataId = '14249';
+        //for call out , extension call for phone
         String dataId = SocketChat.idTicketCall;
-        print("SocketChat.idTicketCall: ${SocketChat.idTicketCall}");
-        // log('idTicketcall in cubit $dataId ${TicketDetailCubit.isClick2Call}');
         if (dataId.isNotEmpty) {
-          log('idTicketcall isNotEmpty $dataId');
           final seemoreRepo = SeemoreRepository();
           final ticketRepo = TicketRepository();
           final socketChat = SocketChat();
@@ -113,13 +118,14 @@ class SipCubit extends Cubit<SipState> implements MiFoneHelperListener {
             }));
             if (CallingPageState.isOpenTicket && lengthPhone > 4) cubit.showDragCall('show');
           });
-          CallingPageState.callCubit.disposeWave();
+          // CallingPageState.callCubit.disposeWave();
           // if (CallingPageState.isOpenTicket && lengthPhone > 4 && !TicketDetailCubit.isClick2Call) cubit.showDragCall('show')
         }
       });
     }
     if (state.state == CallStateEnum.ENDED) {
       CallingPageState.callCubit.disposeWave();
+
       //  String dataId = '323';
       String dataId = SocketChat.idTicketCall;
       if (listContextTransfer.isNotEmpty || listContextKeyboard.isNotEmpty) {
@@ -133,6 +139,11 @@ class SipCubit extends Cubit<SipState> implements MiFoneHelperListener {
         CallingPage.isOpening = false;
         listContextTransfer = [];
         listContextKeyboard = [];
+        return;
+      }
+      if (lengthPhone <= 4) {
+        cubit.showDragCall('hidden');
+        TicketDetailCubit.isClick2Call = false;
         return;
       }
       if (CallingPageState.isOpenTicket && TicketDetailCubit.isClick2Call) {

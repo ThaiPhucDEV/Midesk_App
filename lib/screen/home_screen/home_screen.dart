@@ -305,7 +305,7 @@ class HomeScreenState extends State<HomeScreen> implements WidgetsBindingObserve
             from: "HOME PUSHER",
             // currCall: locator.get<CallCubit>().currCall,
             isFromPusher: isIncomingFromPusher,
-            extension: PreferenceUtils.getString(PrefKey.prevCallNum) ?? "Incoming call",
+            extension: phoneContact ?? "Incoming call",
             displayName: phoneContact ?? "Incoming call",
           ),
         ),
@@ -434,11 +434,12 @@ class HomeScreenState extends State<HomeScreen> implements WidgetsBindingObserve
                     BottomNavigationBarItem(
                         activeIcon: BlocBuilder<NotificationCubit, NotificationState>(
                           builder: (context, state) {
-                            return state.countUnread == 0
-                                ? const SizedBox()
-                                : Padding(
-                                    padding: const EdgeInsets.only(bottom: 5),
-                                    child: Badge(
+                            return Padding(
+                                padding: const EdgeInsets.only(bottom: 5),
+                                child: state.countUnread == 0
+                                    ? Image.asset('assets/images/bell_ring.png',
+                                        width: SizeScreen.safeBlockVertical! * 8, height: SizeScreen.safeBlockHorizontal! * 6)
+                                    : Badge(
                                         alignment: Alignment.topCenter,
                                         offset: const Offset(8, -4),
                                         backgroundColor: kredAccent,

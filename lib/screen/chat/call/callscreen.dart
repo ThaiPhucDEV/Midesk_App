@@ -1,6 +1,4 @@
 import 'dart:async';
-import 'dart:developer';
-
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/widgets.dart';
@@ -8,22 +6,15 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:midesk/bloc/call/cubit.dart';
 import 'package:midesk/bloc/call/state.dart';
-import 'package:midesk/bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
 import 'package:midesk/constants.dart';
-import 'package:midesk/lang/l10n/language_constant.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/export/export_main.dart';
-import 'package:midesk/screen/home_screen/bottomNav/ticket/export/export_new_ticket.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/export/export_ticket_screen.dart';
 import 'package:midesk/utils/my_navigator.dart';
-
 import '../../../bloc/home/home_cubit.dart';
 import '../../../bloc/sip/cubit.dart';
-import '../../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
-import '../../../main.dart';
 import '../../../model/home/contacts/contacts.dart';
 import '../../../repositories/firebase_push_token.dart';
 import '../../../service/libs/dart_sip/src/mifone_helper.dart';
-import '../../../service/socket/socket_service_chat.dart';
 import '../../../utils/date_common.dart';
 import '../../call_out/dialer_phone.dart';
 
@@ -403,7 +394,7 @@ class CallingPageState extends State<CallingPage> with TickerProviderStateMixin,
                             },
                             child: const Row(children: [
                               Icon(Icons.arrow_back_ios_new, color: kWhiteColor),
-                              Text("Trở về phiếu", style: TextStyle(color: Colors.white, fontSize: 18))
+                              Text("Trở về", style: TextStyle(color: Colors.white, fontSize: 18))
                             ])))
                 ]))));
   }

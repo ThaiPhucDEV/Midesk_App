@@ -75,13 +75,14 @@ class CallCubit extends Cubit<AppCallState> implements MiFoneHelperListener {
     this.isCallOut = isCallOut;
     this.remoteTarget = remoteTarget;
     this.currCall = currCall;
+
+    if (!isFromPusher) {
+      emit(AppCallingState(isCallOut ? AppCallingStateEnum.callOut : AppCallingStateEnum.incoming));
+    }
     if (backScreen) {
       // emit(TimerSate(durationString));
       emit(AppCallingState(AppCallingStateEnum.answer));
       return;
-    }
-    if (!isFromPusher) {
-      emit(AppCallingState(isCallOut ? AppCallingStateEnum.callOut : AppCallingStateEnum.incoming));
     }
     countTime = 0;
     isHold = false;
@@ -162,8 +163,8 @@ class CallCubit extends Cubit<AppCallState> implements MiFoneHelperListener {
               }
               if (isEndCallFromSocket) return;
               CallService.registerSip(helper: SipCubit.instance.helper);
-              if (currCall != null) {
-                CallService.handleAcceptCall(call: currCall);
+              if (this.currCall != null) {
+                CallService.handleAcceptCall(call: this.currCall!);
               }
               isAnswerCall = true;
               break;
@@ -180,14 +181,15 @@ class CallCubit extends Cubit<AppCallState> implements MiFoneHelperListener {
                 SipCubit.instance.helper.unregister();
                 return;
               }
-              if (currCall != null) {
-                currCall.hangup({"cause": Causes.BUSY, "status_code": 486});
+              if (this.currCall != null) {
+                this.currCall!.hangup({"cause": Causes.BUSY, "status_code": 486});
               } else {
                 isDeclineCall = true;
               }
               break;
             case CallKeepEventType.callEnded:
-              currCall!.hangup();
+              print('EVENT CALL KEEP');
+              this.currCall!.hangup({'status_code': 603});
               break;
             case CallKeepEventType.callTimedOut:
               CallService.disableFlagIncoming();

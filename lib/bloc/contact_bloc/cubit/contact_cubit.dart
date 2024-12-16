@@ -39,7 +39,7 @@ class ContactsCubit extends Cubit<ContactsState> {
     } else {
       listData.add(id);
     }
-    emit(state.copyWith(contactsMerge: listData));
+    emit(state.copyWith(contactsMerge: listData, status: StateContact.success));
     print('list id contact => ${state.contactsMerge}');
   }
 
@@ -65,10 +65,10 @@ class ContactsCubit extends Cubit<ContactsState> {
   }
 
   bool removeMerge(DataContacts item, DataContacts selected) {
-    var listData = state.contactsMerge.toList();
+    List<DataContacts> listData = state.contactsMerge.toList();
     if (listData.any((element) => element == item)) {
       listData.remove(item);
-      emit(state.copyWith(contactsMerge: listData, status: StateContact.success, updateTime: '${DateTime.now()}'));
+      emit(state.copyWith(contactsMerge: listData, status: StateContact.success, updateTime: "${DateTime.now()}"));
       return (selected == item) ? true : false;
     } else {
       return false;
