@@ -501,7 +501,6 @@ class HomeScreenState extends State<HomeScreen> implements WidgetsBindingObserve
                         builder: (context) => CallingPage(
                             from: 'INCOMING STATE',
                             isCallOut: false,
-                            backScreen: true,
                             currCall: itemCall,
                             extension: itemCall.remote_identity!,
                             displayName: itemCall.remote_identity!))).whenComplete(() => CallingPageState.callCubit.disposeWave());

@@ -1,5 +1,4 @@
 import 'dart:async';
-
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/widgets.dart';
@@ -11,7 +10,6 @@ import 'package:midesk/constants.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/export/export_main.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/export/export_ticket_screen.dart';
 import 'package:midesk/utils/my_navigator.dart';
-
 import '../../../bloc/home/home_cubit.dart';
 import '../../../bloc/sip/cubit.dart';
 import '../../../model/home/contacts/contacts.dart';
@@ -384,7 +382,7 @@ class CallingPageState extends State<CallingPage> with TickerProviderStateMixin,
                           const SizedBox(height: 36)
                         ])
                       ])),
-                  if (isBackScreen || widget.extension.length <= 4)
+                  if (isBackScreen)
                     Positioned(
                         top: 60,
                         left: 10,
