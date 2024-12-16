@@ -305,7 +305,7 @@ class HomeScreenState extends State<HomeScreen> implements WidgetsBindingObserve
             from: "HOME PUSHER",
             // currCall: locator.get<CallCubit>().currCall,
             isFromPusher: isIncomingFromPusher,
-            extension: PreferenceUtils.getString(PrefKey.prevCallNum) ?? "Incoming call",
+            extension: phoneContact ?? "Incoming call",
             displayName: phoneContact ?? "Incoming call",
           ),
         ),

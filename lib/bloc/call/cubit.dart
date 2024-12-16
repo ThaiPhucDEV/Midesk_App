@@ -75,13 +75,14 @@ class CallCubit extends Cubit<AppCallState> implements MiFoneHelperListener {
     this.isCallOut = isCallOut;
     this.remoteTarget = remoteTarget;
     this.currCall = currCall;
+
+    if (!isFromPusher) {
+      emit(AppCallingState(isCallOut ? AppCallingStateEnum.callOut : AppCallingStateEnum.incoming));
+    }
     if (backScreen) {
       // emit(TimerSate(durationString));
       emit(AppCallingState(AppCallingStateEnum.answer));
       return;
-    }
-    if (!isFromPusher) {
-      emit(AppCallingState(isCallOut ? AppCallingStateEnum.callOut : AppCallingStateEnum.incoming));
     }
     countTime = 0;
     isHold = false;
