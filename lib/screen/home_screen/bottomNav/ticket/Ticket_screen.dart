@@ -226,7 +226,7 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                 //       extension: '',
                                 //       currCall: null,
                                 //     ));
-                                PreferenceUtils.remove('ticketsOff');
+                                // PreferenceUtils.remove('ticketsOff');
                                 Navigator.pushNamed<String>(context, RoutePaths.screen_createTicket, arguments: ArgNewTicket()).whenComplete(() {
                                   if (MyApp.network == NetworkStatus.connect) {
                                     clearFilterTime();

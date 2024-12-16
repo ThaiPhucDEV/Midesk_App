@@ -64,7 +64,7 @@ class _ContactScreenState extends State<ContactScreen> {
 
   Icon actionIcon = const Icon(Icons.search, color: Colors.white);
   Widget appBarTitle = Text(locateCurrent == 'vi' ? "Liên hệ" : AppString.textContact);
-  bool? isVisibi;
+  bool enableSearch = false;
   void onSearch() {
     print('get search from keyword: ${_controller.text}');
     widget.scrollController!.animateTo(0.0, duration: 200.ms, curve: Curves.bounceIn);
@@ -113,11 +113,10 @@ class _ContactScreenState extends State<ContactScreen> {
                     setState(() {
                       if (actionIcon.icon == Icons.search) {
                         actionIcon = const Icon(Icons.close);
+                        enableSearch = true;
                         appBarTitle = TextField(
                             focusNode: myFocusNode,
-                            onSubmitted: (value) {
-                              onSearch();
-                            },
+                            onSubmitted: (value) => onSearch(),
                             controller: _controller,
                             style: const TextStyle(color: Colors.white),
                             decoration: InputDecoration(
@@ -137,6 +136,7 @@ class _ContactScreenState extends State<ContactScreen> {
                                 ),
                                 focusedBorder: const UnderlineInputBorder(borderSide: BorderSide(color: Colors.white))));
                       } else {
+                        enableSearch = false;
                         actionIcon = const Icon(Icons.search);
                         appBarTitle = Text(translation(context).contact);
                         _controller.text = "";
@@ -152,9 +152,15 @@ class _ContactScreenState extends State<ContactScreen> {
                       if (state.contactsMerge.length < 2) {
                         MySnackBar.showSnackBar(context, title: 'Vui lòng chọn ít nhất hai liên hệ.', color: kredAccent);
                       } else {
-                        dialogMergeContact(context).whenComplete(() => setState(() {
+                        dialogMergeContact().then((data) => setState(() {
                               isSelectContact = null;
                               _controllerSearchMerge.clear();
+                              if (data) {
+                                setState(() {
+                                  isSelectItem = false;
+                                  selectedItem = {};
+                                });
+                              }
                             }));
                       }
                     }).animate().fadeIn(duration: 500.ms).then(),
@@ -178,8 +184,8 @@ class _ContactScreenState extends State<ContactScreen> {
                             child: FloatingActionButton(
                                 backgroundColor: Colors.green,
                                 onPressed: () {
-                                  MyNavigator.pushScreen(context, ParentWidget());
-                                  // Navigator.of(context).pushNamed(RoutePaths.screen_NewContact).whenComplete(() => _cubit.fetchContacts());
+                                  // MyNavigator.pushScreen(context, MyAnimationWidget());
+                                  Navigator.of(context).pushNamed(RoutePaths.screen_NewContact).whenComplete(() => _cubit.fetchContacts());
                                 },
                                 child: const Icon(Icons.add)),
                           ),
@@ -202,103 +208,17 @@ class _ContactScreenState extends State<ContactScreen> {
                   },
                 );
               }
-              // if (state.status == StateContact.timeOutRequest) {
-              //   // showDialog(
-              //   //     context: context,
-              //   //     builder: (context) => const AlertDialog(
-              //   //           title: Text('tiomout'),
-              //   //         ));
-              // }
             }, builder: (context, state) {
               return SafeArea(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                // Container(
-                //   padding: const EdgeInsets.only(bottom: 5.0),
-                //   color: kAppBar,
-                //   child: Column(
-                //     children: [
-                //       Padding(
-                //         padding: const EdgeInsets.only(bottom: 8.0),
-                //         child: Container(
-                //           height: SizeExtension.safeBlockHorizontal! * 10,
-                //           padding: const EdgeInsets.symmetric(
-                //               horizontal: 20.0, vertical: 2.0),
-                //           child: TextFormField(
-                //             onChanged: (value) {
-                //               if (value.isEmpty) {
-                //                 onSearch();
-                //               }
-                //             },
-                //             controller: _controller,
-                //             cursorColor: Colors.black,
-                //             decoration: InputDecoration(
-                //               hintText: AppString.textSearch,
-                //               hintStyle: const TextStyle(color: kCFCFCF),
-                //               contentPadding:
-                //                   const EdgeInsets.fromLTRB(20.0, 0, 0, 12.0),
-                //               focusedBorder: OutlineInputBorder(
-                //                 borderRadius: BorderRadius.circular(16.0),
-                //                 borderSide: const BorderSide(
-                //                   color: kF6F6F6,
-                //                   width: 2.0,
-                //                 ),
-                //               ),
-                //               suffixIcon: IconButton(
-                //                 onPressed: () {
-                //                   if (_controller.text.isNotEmpty) {
-                //                     onSearch();
-                //                   }
-                //                   return;
-                //                 },
-                //                 icon: const Icon(Icons.search),
-                //                 color: Colors.black,
-                //               ),
-
-                //               enabledBorder: OutlineInputBorder(
-                //                 borderRadius: BorderRadius.circular(16.0),
-                //                 borderSide: const BorderSide(
-                //                   color: kF6F6F6,
-                //                   width: 10.0,
-                //                 ),
-                //               ),
-                //               fillColor: kF6F6F6,
-                //               filled: true,
-                //               // border: OutlineInputBorder(
-                //               //     borderRadius: BorderRadius.circular(15.0)),
-                //             ),
-                //           ),
-                //         ),
-                //       ),
-                //     ],
-                //   ),
-                // ),
                 Expanded(child: BlocBuilder<ContactsCubit, ContactsState>(builder: (context, state) {
                   print('state of contacts ${state.status}');
                   if (state.status == StateContact.loading) {
                     // return ItemLoading();
                     return LoadingShimmer.loadingShimmer(type: TypeLoading.contact);
-                  }
-                  // if (state.status == StateContact.success) {
-                  //   // if (state.status == StateContact.success ||
-                  //   //     state.status == StateContact.handleStatusCode ||
-                  //   //     state.status == StateContact.failure ||
-                  //   //     state.status == StateContact.loadingSearch) {
-                  //   return Text(state.message);
-                  // }
-                  else {
+                  } else {
                     return itemLoaded();
                   }
-                  // }
-                  // return LoadingShimmer.loadingShimmer(type: TypeLoading.contact);
-
-                  //// return Column(
-                  ////   children: [
-                  // //     Expanded(
-                  ////         child: LoadingShimmer.loadingShimmer(
-                  ////             type: TypeLoading.contact)),
-                  ////     Expanded(child: itemLoaded())
-                  ////  ],
-                  //// );
                 }))
               ]));
             }));
@@ -306,184 +226,191 @@ class _ContactScreenState extends State<ContactScreen> {
     );
   }
 
-  Future<dynamic> dialogMergeContact(BuildContext context) {
+  Future<dynamic> dialogMergeContact() {
     return showDialog(
+        barrierDismissible: false,
         context: context,
-        useRootNavigator: false, //Dialog
-        builder: (context) => BlocProvider.value(
-              value: _cubit,
-              child: Center(child: BlocBuilder<ContactsCubit, ContactsState>(
-                builder: (context, state) {
-                  return StatefulBuilder(
-                      builder: (context, setState) => AlertDialog(
-                              actions: [
-                                TextButton(
-                                    child: Text(translation(context).merge),
-                                    onPressed: () {
-                                      if (state.contactsMerge.length < 2 || isSelectContact == null) return;
-                                      showDialog(
-                                          context: context,
-                                          builder: (context) => Container(
-                                              margin: const EdgeInsets.all(14.0),
-                                              child: AlertDialog(
-                                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                                                  title: const Text('Gộp liên hệ'),
-                                                  content: const Text('Bạn có chắc chắn sẽ gộp liên hệ đã chọn không?'),
-                                                  actions: [
-                                                    TextButton(
-                                                        onPressed: () {
-                                                          if (isSelectContact != null) {
-                                                            List<String> idList = [];
-                                                            for (var item in state.contactsMerge) {
-                                                              idList.add("${item.id}");
-                                                            }
-                                                            _cubit.mergeContact(mainID: "${isSelectContact!.id}", subID: idList).then((value) {
-                                                              setState(() {
-                                                                isSelectItem = false;
-                                                                selectedItem = {};
-                                                              });
-                                                              Navigator.pop(context);
-                                                              Navigator.pop(context);
-                                                              if (value == false) return;
-                                                              _cubit.fetchContacts();
-                                                              MySnackBar.showSnackBar(context, title: "Gộp liên hệ thành công !", color: kThemeApp);
-                                                            });
+        // useRootNavigator: false, //Dialog
+        builder: (context) => Center(
+                child: BlocBuilder<ContactsCubit, ContactsState>(
+              bloc: _cubit,
+              builder: (context, state) {
+                return StatefulBuilder(
+                    builder: (context, setState) => AlertDialog(
+                            actions: [
+                              TextButton(
+                                  child: Text(translation(context).merge),
+                                  onPressed: () {
+                                    if (state.contactsMerge.length < 2 || isSelectContact == null) {
+                                      return;
+                                    }
+                                    showDialog(
+                                        context: context,
+                                        builder: (context) => Container(
+                                            margin: const EdgeInsets.all(14.0),
+                                            child: AlertDialog(
+                                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                                                title: const Text('Gộp liên hệ'),
+                                                content: const Text('Bạn có chắc chắn sẽ gộp liên hệ đã chọn không?'),
+                                                actions: [
+                                                  TextButton(
+                                                      onPressed: () {
+                                                        if (isSelectContact != null) {
+                                                          List<String> idList = [];
+                                                          for (var item in state.contactsMerge) {
+                                                            idList.add("${item.id}");
                                                           }
-                                                        },
-                                                        child: const Text("OK")),
-                                                    TextButton(onPressed: () => Navigator.pop(context), child: const Text("CANCEL"))
-                                                  ])));
-                                    }),
-                                TextButton(child: Text(translation(context).cancel), onPressed: () => MyNavigator.pop(context))
+                                                          _cubit.mergeContact(mainID: "${isSelectContact!.id}", subID: idList).then((value) {
+                                                            setState(() {
+                                                              isSelectItem = false;
+                                                              selectedItem = {};
+                                                            });
+                                                            Navigator.pop(context);
+                                                            Navigator.pop(context);
+                                                            if (value == false) return;
+                                                            _cubit.fetchContacts();
+                                                            MySnackBar.showSnackBar(context, title: "Gộp liên hệ thành công !", color: kThemeApp);
+                                                          });
+                                                        }
+                                                      },
+                                                      child: const Text("OK")),
+                                                  TextButton(onPressed: () => Navigator.pop(context), child: Text(translation(context).cancel))
+                                                ])));
+                                  }),
+                              TextButton(
+                                  child: Text(translation(context).cancel),
+                                  onPressed: () {
+                                    if (state.contactsMerge.isEmpty) {
+                                      Navigator.pop(context, true);
+                                    } else {
+                                      Navigator.pop(context, false);
+                                    }
+                                  })
+                            ],
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
+                            title: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                const Text("Gộp liên hệ"),
+                                const SizedBox(height: 15.0),
+                                TextFormField(
+                                  onFieldSubmitted: (data) => _cubit.searchMerge(_controllerSearchMerge.text),
+                                  controller: _controllerSearchMerge,
+                                  decoration: InputDecoration(
+                                      isDense: true,
+                                      suffixIcon: _controllerSearchMerge.text.isNotEmpty
+                                          ? IconButton(
+                                              onPressed: () {
+                                                setState(() => _controllerSearchMerge.text = '');
+                                                _cubit.resetMerge();
+                                              },
+                                              icon: const Icon(Icons.highlight_remove_rounded))
+                                          : null,
+                                      prefixIcon: IconButton(
+                                          splashRadius: 20,
+                                          onPressed: () {
+                                            if (_controllerSearchMerge.text.isNotEmpty) {
+                                              _cubit.searchMerge(_controllerSearchMerge.text);
+                                            }
+                                          },
+                                          icon: const Icon(Icons.search)),
+                                      hintText: translation(context).search,
+                                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(15), borderSide: const BorderSide(width: 0.5))),
+                                )
                               ],
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
-                              title: Column(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  const Text("Gộp liên hệ"),
-                                  const SizedBox(height: 15.0),
-                                  TextFormField(
-                                    onFieldSubmitted: (data) => _cubit.searchMerge(_controllerSearchMerge.text),
-                                    controller: _controllerSearchMerge,
-                                    decoration: InputDecoration(
-                                        isDense: true,
-                                        suffixIcon: _controllerSearchMerge.text.isNotEmpty
-                                            ? IconButton(
-                                                onPressed: () {
-                                                  setState(() => _controllerSearchMerge.text = '');
-                                                  _cubit.resetMerge();
-                                                },
-                                                icon: const Icon(Icons.highlight_remove_rounded))
-                                            : null,
-                                        prefixIcon: IconButton(
-                                            splashRadius: 20,
-                                            onPressed: () {
-                                              if (_controllerSearchMerge.text.isNotEmpty) {
-                                                _cubit.searchMerge(_controllerSearchMerge.text);
-                                              }
-                                            },
-                                            icon: const Icon(Icons.search)),
-                                        hintText: translation(context).search,
-                                        border:
-                                            OutlineInputBorder(borderRadius: BorderRadius.circular(15), borderSide: const BorderSide(width: 0.5))),
-                                  )
-                                ],
+                            ),
+                            content: Column(mainAxisSize: MainAxisSize.min, children: [
+                              Flexible(
+                                  child: SizedBox(
+                                      height: 250,
+                                      width: 300,
+                                      child: Scrollbar(
+                                          controller: mergeScrollController,
+                                          thumbVisibility: true,
+                                          child: ListView.builder(
+                                              controller: mergeScrollController,
+                                              itemCount:
+                                                  _controllerSearchMerge.text.isNotEmpty ? state.listSearchMerge.length : state.contactsMerge.length,
+                                              itemBuilder: (context, item) {
+                                                var index =
+                                                    _controllerSearchMerge.text.isNotEmpty ? state.listSearchMerge[item] : state.contactsMerge[item];
+                                                // if (_controllerSearchMerge.text.isEmpty) {
+                                                //   selectedItem[state.contactsMerge[item]] = selectedItem[state.contactsMerge[item]] ?? false;
+                                                // }
+                                                return ClipRect(
+                                                    child: Slidable(
+                                                        enabled: _controllerSearchMerge.text.isEmpty,
+                                                        endActionPane: ActionPane(motion: const ScrollMotion(), extentRatio: 0.3, children: [
+                                                          SlidableAction(
+                                                              onPressed: (context) async {
+                                                                var dd = _cubit.removeMerge(index, isSelectContact ?? const DataContacts.empty());
+                                                                if (dd) setState(() => isSelectContact = null);
+                                                                removeItemMerge(state, index, setState);
+                                                              },
+                                                              backgroundColor: Colors.redAccent,
+                                                              foregroundColor: Colors.white,
+                                                              borderRadius: BorderRadius.circular(14.0),
+                                                              icon: Icons.highlight_remove_rounded,
+                                                              label: translation(context).delete)
+                                                        ]),
+                                                        child: InkWell(
+                                                            onTap: _controllerSearchMerge.text.isNotEmpty
+                                                                ? () {
+                                                                    handleAddItemMerge(state, index, setState);
+                                                                    _cubit.addItemMerge(index);
+                                                                    setState(() => _controllerSearchMerge.clear());
+                                                                    _cubit.resetMerge();
+                                                                  }
+                                                                : () {
+                                                                    print("abc");
+                                                                  },
+                                                            child: Padding(
+                                                                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 10),
+                                                                child: Row(children: [
+                                                                  CircleAvatar(child: ClipOval(child: Image.asset('assets/images/userunknow.png'))),
+                                                                  const SizedBox(width: 10),
+                                                                  Expanded(
+                                                                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                                                                    if (index.fullname.isNotEmpty)
+                                                                      Text(index.fullname,
+                                                                          style: Theme.of(context)
+                                                                              .textTheme
+                                                                              .titleMedium
+                                                                              ?.copyWith(fontWeight: FontWeight.w500)),
+                                                                    if (index.email.isNotEmpty)
+                                                                      Text(index.email, style: Theme.of(context).textTheme.bodyMedium),
+                                                                    if (index.phone.isNotEmpty)
+                                                                      Text(index.phone, style: Theme.of(context).textTheme.bodyMedium)
+                                                                  ])),
+                                                                  Checkbox(
+                                                                      value: isSelectContact == index,
+                                                                      onChanged: (data) {
+                                                                        setState(() => isSelectContact = index);
+                                                                        if (_controllerSearchMerge.text.isNotEmpty) {
+                                                                          handleAddItemMerge(state, index, setState);
+                                                                          _cubit.addItemMerge(index);
+                                                                          setState(() => _controllerSearchMerge.clear());
+                                                                          _cubit.resetMerge();
+                                                                        }
+                                                                      })
+                                                                ])))));
+                                              })))),
+                              AnimatedOpacity(
+                                duration: const Duration(milliseconds: 400),
+                                opacity: isSelectContact == null ? 1.0 : 0.0,
+                                child: const Align(
+                                    alignment: Alignment.centerLeft,
+                                    child: Text("*Vui lòng chọn liên hệ chính", style: TextStyle(fontSize: 12, color: Colors.red))),
                               ),
-                              content: Column(mainAxisSize: MainAxisSize.min, children: [
-                                Flexible(
-                                    child: SizedBox(
-                                        height: 250,
-                                        width: 300,
-                                        child: Scrollbar(
-                                            controller: mergeScrollController,
-                                            thumbVisibility: true,
-                                            child: ListView.builder(
-                                                controller: mergeScrollController,
-                                                itemCount: _controllerSearchMerge.text.isNotEmpty
-                                                    ? state.listSearchMerge.length
-                                                    : state.contactsMerge.length,
-                                                itemBuilder: (context, item) {
-                                                  var index = _controllerSearchMerge.text.isNotEmpty
-                                                      ? state.listSearchMerge[item]
-                                                      : state.contactsMerge[item];
-                                                  // if (_controllerSearchMerge.text.isEmpty) {
-                                                  //   selectedItem[state.contactsMerge[item]] = selectedItem[state.contactsMerge[item]] ?? false;
-                                                  // }
-                                                  return ClipRect(
-                                                      child: Slidable(
-                                                          enabled: _controllerSearchMerge.text.isEmpty,
-                                                          endActionPane: ActionPane(motion: const ScrollMotion(), extentRatio: 0.3, children: [
-                                                            SlidableAction(
-                                                                onPressed: (context) async {
-                                                                  var dd = _cubit.removeMerge(index, isSelectContact ?? const DataContacts.empty());
-                                                                  if (dd) setState(() => isSelectContact = null);
-                                                                  removeItemMerge(state, index, setState);
-                                                                },
-                                                                backgroundColor: Colors.redAccent,
-                                                                foregroundColor: Colors.white,
-                                                                borderRadius: BorderRadius.circular(14.0),
-                                                                icon: Icons.highlight_remove_rounded,
-                                                                label: translation(context).delete)
-                                                          ]),
-                                                          child: InkWell(
-                                                              onTap: _controllerSearchMerge.text.isNotEmpty
-                                                                  ? () {
-                                                                      handleAddItemMerge(state, index, setState);
-                                                                      _cubit.addItemMerge(index);
-                                                                      setState(() => _controllerSearchMerge.clear());
-                                                                      _cubit.resetMerge();
-                                                                    }
-                                                                  : () {
-                                                                      print("abc");
-                                                                    },
-                                                              child: Padding(
-                                                                  padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 10),
-                                                                  child: Row(children: [
-                                                                    CircleAvatar(child: ClipOval(child: Image.asset('assets/images/userunknow.png'))),
-                                                                    const SizedBox(width: 10),
-                                                                    Expanded(
-                                                                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                                                                      if (index.fullname.isNotEmpty)
-                                                                        Text(index.fullname,
-                                                                            style: Theme.of(context)
-                                                                                .textTheme
-                                                                                .titleMedium
-                                                                                ?.copyWith(fontWeight: FontWeight.w500)),
-                                                                      if (index.email.isNotEmpty)
-                                                                        Text(index.email, style: Theme.of(context).textTheme.bodyMedium),
-                                                                      if (index.phone.isNotEmpty)
-                                                                        Text(index.phone, style: Theme.of(context).textTheme.bodyMedium)
-                                                                    ])),
-                                                                    Checkbox(
-                                                                        value: isSelectContact == index,
-                                                                        onChanged: (data) {
-                                                                          setState(() => isSelectContact = index);
-                                                                          if (_controllerSearchMerge.text.isNotEmpty) {
-                                                                            handleAddItemMerge(state, index, setState);
-                                                                            _cubit.addItemMerge(index);
-                                                                            setState(() => _controllerSearchMerge.clear());
-                                                                            _cubit.resetMerge();
-                                                                          }
-                                                                        })
-                                                                  ])))));
-                                                })))),
-                                AnimatedOpacity(
+                              AnimatedOpacity(
                                   duration: const Duration(milliseconds: 400),
-                                  opacity: isSelectContact == null ? 1.0 : 0.0,
+                                  opacity: state.contactsMerge.length < 2 ? 1.0 : 0.0,
                                   child: const Align(
                                       alignment: Alignment.centerLeft,
-                                      child: Text("*Vui lòng chọn liên hệ chính", style: TextStyle(fontSize: 12, color: Colors.red))),
-                                ),
-                                AnimatedOpacity(
-                                    duration: const Duration(milliseconds: 400),
-                                    opacity: state.contactsMerge.length < 2 ? 1.0 : 0.0,
-                                    child: const Align(
-                                        alignment: Alignment.centerLeft,
-                                        child: Text("*Vui lòng chọn ít nhất 2 liên hệ", style: TextStyle(fontSize: 12, color: Colors.red))))
-                              ])));
-                },
-              )),
-            ));
+                                      child: Text("*Vui lòng chọn ít nhất 2 liên hệ", style: TextStyle(fontSize: 12, color: Colors.red))))
+                            ])));
+              },
+            )));
   }
 
   void handleAddItemMerge(ContactsState state, DataContacts index, StateSetter setState) {
@@ -511,6 +438,12 @@ class _ContactScreenState extends State<ContactScreen> {
       return Stack(children: [
         RefreshIndicator(
             onRefresh: () async {
+              if (enableSearch) {
+                if (_controller.text.isEmpty) return;
+                print('enableSearch');
+                _cubit.searchContactsCubit(data: _controller.text);
+                return;
+              }
               _cubit.fetchContacts(refresh: true);
               setState(() {
                 _controller.clear();

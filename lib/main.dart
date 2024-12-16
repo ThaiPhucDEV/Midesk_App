@@ -253,14 +253,14 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver implements Ob
   Offset _offset = const Offset(100, 100); // Vị trí ban đầu
 
   var overlayEntry;
-  void showGlobalOverlay(BuildContext context, String timer) {
+  void showGlobalOverlay(BuildContext context) {
     final overlay = Overlay.of(context);
     overlayEntry = OverlayEntry(
       builder: (context) => Positioned(
         left: _offset.dx,
         top: _offset.dy,
         child: Draggable(
-          feedback: _buildMovableWidget(context, timer),
+          feedback: _buildMovableWidget(context),
           childWhenDragging: Container(),
           onDragEnd: (details) {
             final screenSize = MediaQuery.of(context).size;
@@ -276,7 +276,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver implements Ob
               overlayEntry?.markNeedsBuild();
             });
           },
-          child: _buildMovableWidget(context, timer),
+          child: _buildMovableWidget(context),
         ),
       ),
     );
@@ -284,11 +284,15 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver implements Ob
   }
 
   void _removeOverlay() {
-    overlayEntry?.remove();
-    overlayEntry = null;
+    if (overlayEntry != null) {
+      print('overplay !=null');
+      overlayEntry!.remove();
+    } else {
+      print('overplay null');
+    }
   }
 
-  Widget _buildMovableWidget(BuildContext context, String timer) {
+  Widget _buildMovableWidget(BuildContext context) {
     bool isEnableSpeaker = CallingPageState.callCubit.isEnableSpeaker;
     return DefaultTextStyle(
       style: const TextStyle(),
@@ -312,7 +316,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver implements Ob
                           context,
                           MaterialPageRoute(
                               builder: (context) => CallingPage(
-                                  durationString: timer,
+                                  durationString: timerDuration,
                                   backScreen: true,
                                   from: "DRAG",
                                   isCallOut: callCubit.isCallOut,
@@ -339,7 +343,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver implements Ob
                 children: [
                   Text(MyApp.displayNameDrag, style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w600), maxLines: 1),
                   const SizedBox(height: 5.0),
-                  Text(timer, style: const TextStyle(color: Colors.white, fontSize: 12.0)),
+                  Text(timerDuration, style: const TextStyle(color: Colors.white, fontSize: 12.0)),
                 ],
               ),
             ),
@@ -528,10 +532,10 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver implements Ob
             locale: _locale,
             home: BlocConsumer<HomeCubit, HomeState>(
               listener: (context, state) {
-                print('state drag ${state.message}');
-                (state.message == 'show') ? showGlobalOverlay(context, state.timerDuration) : _removeOverlay(); // if (state.message == 'hidden')
+                (state.message == 'show') ? showGlobalOverlay(context) : _removeOverlay(); // if (state.message == 'hidden')
+                // if (state.message == 'hidden')
               },
-              listenWhen: (previous, current) => current.status == StatusHome.loaded,
+              // listenWhen: (previous, current) => current.status == StatusHome.loaded,
               builder: (context, state) {
                 // print('state builder ${state.status}');
                 bool keyButton = PreferenceUtils.getBool('addButtonCall') ?? false;
@@ -555,17 +559,19 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver implements Ob
 
   @override
   void onDurationTimer(String timer) {
-    setState(() {
-      // timerDuration = timer;
-    });
+    // setState(() {
+    //   // timerDuration = timer;
+    // });
   }
 
   @override
   void callStateChanged(Call call, CallState state) {
     print("call in main:: ${state.state}");
+    var naviKey = locator<NavigationService>().navigatorKey.currentContext;
     if (state.state == CallStateEnum.ACCEPTED) {
+      startTimer();
     } else if (state.state == CallStateEnum.ENDED) {
-      BlocProvider.of<HomeCubit>(context).startTimer(stop: true);
+      startTimer(stop: true);
       // SipCubit.instance.helper.removeMiFoneHelperListener(this);
     }
     // TODO: implement callStateChanged
@@ -579,6 +585,29 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver implements Ob
   @override
   void onNewNotify(Notify ntf) {
     // TODO: implement onNewNotify
+  }
+  String timerDuration = '00:00';
+  int countTime = 0;
+  Timer? _timer;
+  void startTimer({bool stop = false}) {
+    if (stop) {
+      setState(() {
+        timerDuration = '00:00';
+        countTime = 0;
+        _timer?.cancel();
+      });
+      print('stop:: $stop $timerDuration countTime:: $countTime');
+      return;
+    }
+
+    _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      countTime++;
+      int m = countTime ~/ 60;
+      int s = countTime % 60;
+      String durationString = '${(m < 10) ? '0$m' : m}:${(s < 10) ? '0$s' : s}';
+      setState(() => timerDuration = durationString);
+      print('timerDuration $timerDuration');
+    });
   }
 
   @override
