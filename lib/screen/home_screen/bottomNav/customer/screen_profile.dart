@@ -669,6 +669,8 @@ class _ScreenProfileState extends State<ScreenProfile> {
 
   void validateAndCall(String phone, String name) {
     if (SipCubit.instance.helper.registered) {
+      final callState = SipCubit.getStateCall();
+      if (callState) return;
       var arg = ArgCallingPage(displayName: name, isCallOut: true, extension: phone);
       CallingPageState.isOpenTicket = true;
       Navigator.pushNamed(context, RoutePaths.screen_callingPage, arguments: arg).whenComplete(() {

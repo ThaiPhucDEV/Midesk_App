@@ -47,10 +47,6 @@ class _ScreenTicketDetailState extends State<ScreenTicketDetail> {
   final txtSearchCategory = TextEditingController();
   final txtSewPhoneController = TextEditingController();
   //declare variable
-  final ValueNotifier<List<Datas2>> merges = ValueNotifier<List<Datas2>>([]);
-  final ValueNotifier<Datas2> selected = ValueNotifier<Datas2>(const Datas2.empty());
-  final ValueNotifier<List<Datas2>> links = ValueNotifier<List<Datas2>>([]);
-  final ValueNotifier<Datas2> selectedLink = ValueNotifier<Datas2>(const Datas2.empty());
 
   List<dynamic>? dataImages;
   FocusNode focusNode = FocusNode();
@@ -59,7 +55,7 @@ class _ScreenTicketDetailState extends State<ScreenTicketDetail> {
   final ImagePicker imagePicker = ImagePicker();
   Object? selectedRadioStatus;
   XFile? provider;
-  var isPdf;
+  bool isPdf = false;
   bool visibility = true;
   Object? selectedRadioPriority;
   final key = GlobalKey<ScaffoldState>();
@@ -173,13 +169,10 @@ class _ScreenTicketDetailState extends State<ScreenTicketDetail> {
     return !_numberOnlyRegex.hasMatch(text);
   }
 
-  initFirstItemMerge(TicketDetailState state) {
+  void initFirstItemMerge(TicketDetailState state) {
     if (state.checkItemMergeFirst == false) {
       for (var item in state.tickets.data.toList()) {
-        if (item.id == widget.id) {
-          selected.value = item;
-          merges.value.add(item);
-        }
+        if (item.id == widget.id) {}
         _cubit.alertSelectMerge(true);
         _cubit.refreshChangeFistItemMerge(data: true);
       }
@@ -214,7 +207,7 @@ class _ScreenTicketDetailState extends State<ScreenTicketDetail> {
       }
       return Stack(children: [
         PopScope(
-          canPop: !callState,
+          canPop: SipCubit.lengthPhone <= 4 ? true : !callState,
           child: Scaffold(
               resizeToAvoidBottomInset: true,
               backgroundColor: kWhiteColor,
@@ -224,10 +217,14 @@ class _ScreenTicketDetailState extends State<ScreenTicketDetail> {
                 leading: IconButton(
                     icon: const Icon(Icons.keyboard_backspace_rounded),
                     onPressed: () {
-                      if (SipCubit.getStateCall()) {
-                        warningNavigator(context);
+                      if (SipCubit.lengthPhone <= 4) {
+                        Navigator.of(context).pop();
                       } else {
-                        state.isSend ? FunctionCommon().dialogChangeData() : Navigator.of(context).pop();
+                        if (SipCubit.getStateCall()) {
+                          warningNavigator(context);
+                        } else {
+                          state.isSend ? FunctionCommon().dialogChangeData() : Navigator.of(context).pop();
+                        }
                       }
                     }),
                 title: _buildAppbar(context),
@@ -490,7 +487,9 @@ class _ScreenTicketDetailState extends State<ScreenTicketDetail> {
     });
   }
 
+  //show notify call
   void warningNavigator(BuildContext context) {
+    ScaffoldMessenger.of(context).hideCurrentSnackBar();
     MySnackBar.showSnackBar(context, title: translation(context).endCalltoSwitch, color: kredAccent);
   }
 
@@ -1078,41 +1077,6 @@ class _ScreenTicketDetailState extends State<ScreenTicketDetail> {
         });
   }
 
-  onTapInputLink(ValueNotifier<List<Datas2>> dataInt, Datas2 indexs, List<Datas2> value, TicketDetailState state) {
-    var list = dataInt.value.toList();
-    if (value.contains(indexs)) {
-      list.remove(indexs);
-      print('ID select remove ${indexs}');
-    }
-    if (list.isEmpty) {
-      _cubit.alertSelectMerge(false);
-    }
-    dataInt.value = list;
-  }
-
-  handleActionLink(ValueNotifier<List<Datas2>> dataInt, Datas2 indexs, List<Datas2> value, TicketDetailState state) {
-    var list = dataInt.value.toList();
-
-    if (value.contains(indexs)) {
-      list.remove(indexs);
-      if (selectedLink.value == indexs) {
-        selectedLink.value = const Datas2.empty();
-        // _cubit.alertSelectMerge(false);
-      }
-      print('ID select remove ${indexs}');
-    } else {
-      list.add(indexs); //selected.value=indexs;
-      selectedLink.value = indexs;
-      _cubit.alertSelectMerge(true);
-      print('ID select add ${indexs}');
-    }
-    if (list.isEmpty) {
-      _cubit.alertSelectMerge(false);
-    }
-    dataInt.value = list;
-    print("ID list $list");
-  }
-
   dialogSubject(BuildContext context, TicketDetailState state) {
     showDialog(
         context: context,
@@ -1311,7 +1275,6 @@ class _ScreenTicketDetailState extends State<ScreenTicketDetail> {
                                           id: widget.id.toString(),
                                         ));
                                   }).then((value) {
-                                onResetLink();
                                 // _cubit.fetchTicket(refresh: false, id: widget.id.toString());
                                 print("reload");
                               });
@@ -1496,13 +1459,6 @@ class _ScreenTicketDetailState extends State<ScreenTicketDetail> {
   void onResetMerge() {
     _cubit.alertSelectMerge(false);
     _cubit.changeSizeTicketMerge(true);
-    merges.value = [];
-    selected.value = const Datas2.empty();
-  }
-
-  void onResetLink() {
-    links.value = [];
-    selectedLink.value = const Datas2.empty();
   }
 
   Future loadingImage() async {

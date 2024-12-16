@@ -638,6 +638,8 @@ class _SettingScreenState extends State<SettingScreen> with SipListener {
                 Switch(
                     value: checkRegister,
                     onChanged: (value) {
+                      final callState = SipCubit.getStateCall();
+                      if (callState) return;
                       handleEvent(value);
                     },
                     inactiveTrackColor: checkRegister ? Colors.green : Colors.grey,
@@ -823,6 +825,8 @@ class _SettingScreenState extends State<SettingScreen> with SipListener {
                   style: ElevatedButton.styleFrom(
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.0)), backgroundColor: Colors.red[400]),
                   onPressed: () async {
+                    final callState = SipCubit.getStateCall();
+                    if (callState) return;
                     await removeToken();
                     ChatCubit.chatsOriginal = [];
                   },

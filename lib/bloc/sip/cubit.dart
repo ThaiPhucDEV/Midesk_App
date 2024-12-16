@@ -57,7 +57,7 @@ class SipCubit extends Cubit<SipState> implements MiFoneHelperListener {
   static List<int> listContextKeyboard = [];
   static CallStateEnum currentCallState = CallStateEnum.NONE;
   static bool getStateCall() {
-    var dd = currentCallState == CallStateEnum.CONFIRMED || currentCallState == CallStateEnum.STREAM;
+    final dd = currentCallState == CallStateEnum.CONFIRMED || currentCallState == CallStateEnum.STREAM;
     print('currentCallState for Ticket Detail :: $dd');
     return dd;
   }
@@ -67,7 +67,7 @@ class SipCubit extends Cubit<SipState> implements MiFoneHelperListener {
   @override
   void callStateChanged(Call call, CallState state) {
     lengthPhone = call.remote_identity!.length;
-    print("Sip Cubit: callStateChanged: ${state.state}");
+    print("Sip Cubit: callStateChanged: ${state.state} lengthPhone $lengthPhone");
     currentCallState = state.state;
     observingCallState(state.state);
     print('CallingPage.isOpening ${CallingPage.isOpening}');

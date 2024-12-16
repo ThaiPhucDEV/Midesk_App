@@ -193,6 +193,8 @@ class _ScreenCallOutState extends State<ScreenCallOut> {
   }
 
   void validateAndCall(String phone, String name) async {
+    final callState = SipCubit.getStateCall();
+    if (callState) return;
     if (SipCubit.instance.helper.registered) {
       CallingPageState.isOpenTicket = true;
       var arg = ArgCallingPage(displayName: name, isCallOut: true, extension: phone);
