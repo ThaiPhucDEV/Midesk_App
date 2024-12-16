@@ -83,11 +83,6 @@ class SipCubit extends Cubit<SipState> implements MiFoneHelperListener {
     if (state.state == CallStateEnum.ACCEPTED) {
       CallingPageState.isOpenTicket = true;
       Future.delayed(const Duration(milliseconds: 800), () {
-        if (lengthPhone <= 4) {
-          Navigator.pop(context);
-          cubit.showDragCall('show');
-          return;
-        }
         var dd = SipCubit.listContextKeyboard;
         if (dd.isNotEmpty) {
           for (var item in dd) {
