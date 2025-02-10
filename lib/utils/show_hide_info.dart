@@ -22,7 +22,7 @@ class ShowHideInfo {
     RegExp regex = RegExp(r'\d{7,11}');
     // Hàm replaceAllMapped để thay thế số điện thoại hợp lệ bằng ***
     ContactHide data = Authorize().hideInformation('config_hide');
-    if (data.phone.start == -1 && data.phone.start == -1) {
+    if (data.phone.start == -1 && data.phone.replace == -1) {
       return input;
     } else {
       return input.replaceAllMapped(regex, (match) {
@@ -30,7 +30,7 @@ class ShowHideInfo {
         print("phone numberr $phoneNumber");
         // Kiểm tra số điện thoại có hợp lệ không
         if (isValidPhoneNumber(phoneNumber ?? "")) {
-          return phoneNumber = phoneNumber?.replaceRange(data.email.start, phoneNumber.length - 2, '*' * (phoneNumber.length - 4)) ?? "";
+          return phoneNumber = phoneNumber?.replaceRange(data.phone.start, phoneNumber.length - 2, '*' * (phoneNumber.length - 4)) ?? "";
         }
         return phoneNumber ?? "";
       });
@@ -42,14 +42,14 @@ class ShowHideInfo {
     RegExp regex = RegExp(r'(\d{7,11})|([\w-\.]+@([\w-]+\.)+[\w-]{2,4})');
     // Hàm replaceAllMapped để thay thế số điện thoại hợp lệ bằng ***
     ContactHide data = Authorize().hideInformation('config_hide');
-    if (data.phone.start == -1 && data.phone.start == -1) {
+    if (data.phone.start == -1 && data.phone.replace == -1 || data.email.start == -1 && data.email.replace == -1) {
       return input;
     } else {
       return input.replaceAllMapped(regex, (match) {
         String phoneNumber = match.group(0)!;
         // Kiểm tra số điện thoại có hợp lệ không
         if (isValidPhoneNumber(phoneNumber) || isValidEmail(phoneNumber)) {
-          return phoneNumber = phoneNumber.replaceRange(data.email.start, phoneNumber.length - 2, '*' * (phoneNumber.length - 4));
+          return phoneNumber = phoneNumber.replaceRange(data.phone.start, phoneNumber.length - 2, '*' * (phoneNumber.length - 4));
         }
         return phoneNumber;
       });

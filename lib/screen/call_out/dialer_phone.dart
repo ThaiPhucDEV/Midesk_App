@@ -1,7 +1,5 @@
 import 'package:clipboard/clipboard.dart';
 import 'package:flutter/material.dart';
-import 'package:get/route_manager.dart';
-import 'package:midesk/bloc/home/home_cubit.dart';
 import 'package:midesk/bloc/sip/cubit.dart';
 import 'package:midesk/screen/call_out/screen_call_out.dart';
 

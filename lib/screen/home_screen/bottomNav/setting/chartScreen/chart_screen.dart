@@ -154,7 +154,7 @@ class _ChartScreenMainState extends State<ChartScreenMain> {
                                           ),
                                     hint: Text(
                                       translation(context).allDepartments,
-                                      style: TextStyle(fontWeight: FontWeight.w500, color: Colors.grey, fontSize: 14),
+                                      style: const TextStyle(fontWeight: FontWeight.w500, color: Colors.grey, fontSize: 14),
                                     ),
                                     dropdownDecoration: BoxDecoration(
                                       borderRadius: BorderRadius.circular(12),
@@ -231,7 +231,7 @@ class _ChartScreenMainState extends State<ChartScreenMain> {
                                         ),
                                   hint: Text(
                                     translation(context).allAgents,
-                                    style: TextStyle(fontWeight: FontWeight.w500, color: Colors.grey, fontSize: 14),
+                                    style: const TextStyle(fontWeight: FontWeight.w500, color: Colors.grey, fontSize: 14),
                                   ),
                                   dropdownDecoration: BoxDecoration(
                                     borderRadius: BorderRadius.circular(12),
@@ -405,7 +405,7 @@ class _ChartScreenMainState extends State<ChartScreenMain> {
                         const SizedBox(height: 20)
                       ])),
                   Expanded(
-                      child: ListView(padding: EdgeInsets.only(left: 15, top: 15), children: [
+                      child: ListView(padding: const EdgeInsets.only(left: 15, top: 15), children: [
                     // const SizedBox(height: 20),
                     LegendDefault(
                       listData: state.chartSla,

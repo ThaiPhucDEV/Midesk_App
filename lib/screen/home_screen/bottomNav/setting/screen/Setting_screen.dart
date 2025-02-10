@@ -180,8 +180,15 @@ class _SettingScreenState extends State<SettingScreen> with SipListener {
     String deviceId = await _getId();
     // case 1: remove token -> logout
     if (MyApp.network == NetworkStatus.connect) {
-      FirebaseMessaging.instance.unsubscribeFromTopic('midesk-uat_2').then((value) {
-        print('Đã cancel đăng ký vào topic "chat"');
+      String keyDomain = PreferenceUtils.getString('keyDomain') ?? "";
+      User profileUser = locator.get<UserLocator>().getUser();
+      String idGr = profileUser.data_user.groupId.toString();
+
+      String key = keyDomain + "_$idGr";
+      print('key Scribe $key');
+
+      FirebaseMessaging.instance.unsubscribeFromTopic(key).then((value) {
+        print('Đã cancel đăng ký vào topic "$key"');
       }).catchError((e) {
         print('Lỗi khi cancel đăng ký vào topic: $e');
       });

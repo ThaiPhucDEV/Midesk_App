@@ -3,7 +3,6 @@ import 'dart:ui';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:midesk/bloc/call/cubit.dart';
 
 import '../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import '../../screen/home_screen/export_home.dart';
@@ -63,8 +62,14 @@ class HomeScreenState extends State<HomeScreen> implements WidgetsBindingObserve
 
   void subScribeTopicChat() {
     //subscribe to listen update from fcm
-    FirebaseMessaging.instance.subscribeToTopic('midesk-uat_2').then((value) {
-      print('Đã đăng ký vào topic "chat"');
+    String keyDomain = PreferenceUtils.getString('keyDomain') ?? "";
+    User profileUser = locator.get<UserLocator>().getUser();
+    String idGr = profileUser.data_user.groupId.toString();
+
+    String key = keyDomain + "_$idGr";
+    print('key Scribe $key');
+    FirebaseMessaging.instance.subscribeToTopic(key).then((value) {
+      print('Đã đăng ký vào topic "$key"');
     }).catchError((e) {
       print('Lỗi khi đăng ký vào topic: $e');
     });
@@ -259,6 +264,9 @@ class HomeScreenState extends State<HomeScreen> implements WidgetsBindingObserve
       print("AppLifecycleState:  $state] openFile ${SipCubit.instance.isOpenInFile}");
       if (state == AppLifecycleState.hidden && !SipCubit.instance.isOpenInFile) {
         CallService.closeApp();
+        // if ((SipCubit.instance.helper.registered || SipCubit.instance.helper.connecting)) {
+        //   SipCubit.instance.unregister(isFromMinimizeState: true);
+        // }
       } else if (state == AppLifecycleState.resumed) {
         if (SipCubit.instance.isOpenInFile) {
           SipCubit.instance.isOpenInFile = false;
@@ -577,12 +585,12 @@ class HomeScreenState extends State<HomeScreen> implements WidgetsBindingObserve
                       Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
                         Expanded(
                             child: Container(
-                                margin: EdgeInsets.symmetric(horizontal: 20),
+                                margin: const EdgeInsets.symmetric(horizontal: 20),
                                 child: Card(
                                     color: '4D4D4D'.HexToColor(),
                                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                                     child: Container(
-                                        padding: EdgeInsets.all(8.0),
+                                        padding: const EdgeInsets.all(8.0),
                                         child: const Row(children: [
                                           SizedBox(width: 10),
                                           Icon(Icons.settings_suggest_sharp, color: Colors.white),
@@ -765,7 +773,7 @@ class HomeScreenState extends State<HomeScreen> implements WidgetsBindingObserve
       child: Ink(
         decoration: BoxDecoration(borderRadius: BorderRadius.circular(14), border: Border.all(width: 0.5, color: Colors.grey)),
         child: Container(
-          padding: EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [icon, const SizedBox(width: 8), Text(title)],

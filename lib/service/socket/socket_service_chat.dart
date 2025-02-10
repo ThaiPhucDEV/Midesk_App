@@ -3,8 +3,6 @@ import 'dart:core';
 import 'dart:developer';
 import 'dart:io';
 import 'dart:typed_data';
-
-import 'package:archive/archive.dart';
 import 'package:dio/dio.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:midesk/bloc/chat_bloc/chat_cubit.dart';

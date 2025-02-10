@@ -21,7 +21,7 @@ class SingletonService {
     locator.registerLazySingleton(() => SocketChat());
     locator.registerSingleton<Authorize>(Authorize());
     locator.registerSingleton<DioHttpProvider>(DioHttpProvider());
-    locator.registerSingleton<UserLocator>(UserLocator());
+    locator.registerLazySingleton(() => UserLocator()); //<UserLocator>(UserLocator());
     locator.registerSingletonAsync<SharedPreferencesManager>(() => SharedPreferencesManager.getInstance());
     await locator.allReady();
     //add route .key,pushname,class

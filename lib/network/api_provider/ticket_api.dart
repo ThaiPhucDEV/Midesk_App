@@ -545,11 +545,13 @@ class TicketAPI {
         "status": status,
         'category': category,
         "private": classifys?.index, //interal = 1// public =0
-        data: idRequester,
-        'assign_agent': idAgent,
-        'file[]': files
+        if (idRequester != 0) data: idRequester,
+        if (idAgent != 0) 'assign_agent': idAgent,
+        if (files.isNotEmpty) 'file[]': files
         // 'file[]': dataImage,
       });
+      formData;
+      print("formData ${formData.fields}");
       var result = await _apiDioHttpProvider.dioPostRequest('${ConstantBase.updateTicketAPI}$idTicket', body: formData);
       print('KET QUA $result');
       return result;
