@@ -53,12 +53,11 @@ class LoginFormState extends State<LoginForm> {
   // ignore: non_constant_identifier_names
   final Passkeys = TextEditingController();
   final customDomainController = TextEditingController();
+
   final _formKey = GlobalKey<FormState>();
   late bool? _isUserError = false;
   late bool? _isPassError = false;
-  String dropdownvalue = 'Việt Nam';
   var scrollController = ScrollController();
-  var items = ["Việt Nam", "English"];
   int? languageIndex;
   String version = '';
 
@@ -71,22 +70,16 @@ class LoginFormState extends State<LoginForm> {
     _initPackageInfo();
     String keyDomain = PreferenceUtils.getString('keyDomain') ?? "";
     valueVersion = keyDomain;
+    initDomainKey(keyDomain);
+    //import
+    _loadUserEmailPassword();
+  }
+
+  void initDomainKey(String keyDomain) {
     customDomainController.text = keyDomain;
     if (customDomainController.text != '') {
       isCustomDomain = true;
     }
-    //import
-    _loadUserEmailPassword();
-    //language
-    getLocale().then((value) {
-      if (value.languageCode == 'vi') {
-        languageIndex = 1;
-        dropdownvalue = "Việt Nam";
-      } else {
-        languageIndex = 0;
-        dropdownvalue = "English";
-      }
-    });
   }
 
   actionClearKey() {
@@ -236,7 +229,9 @@ class LoginFormState extends State<LoginForm> {
         _isPassError = false;
       }
       if (!_isUserError! && !_isPassError!) {
-        BlocProvider.of<LoginBloc>(context).add(LoginButtonPressed(username: Urtext.text, password: Passkeys.text, key: valueVersion));
+        if (_formKey.currentState!.validate()) {
+          BlocProvider.of<LoginBloc>(context).add(LoginButtonPressed(username: Urtext.text, password: Passkeys.text, key: valueVersion));
+        }
       }
       setState(() {
         firstClickLogin = true;
@@ -330,13 +325,6 @@ class LoginFormState extends State<LoginForm> {
                             TextField(
                               onChanged: (value) {
                                 PreferenceUtils.setString("password", value);
-                                // var _remeberMe =
-                                //     PreferenceUtils.getBool("remember_me") ?? false;
-                                // if (_remeberMe) {
-                                //   setState(() {
-                                //     _isChecked = true;
-                                //   });
-                                // }
                               },
                               controller: Passkeys,
                               obscureText: showpassword,
@@ -347,229 +335,35 @@ class LoginFormState extends State<LoginForm> {
                             ),
                             TextButton(
                                 onPressed: () {
-                                  setState(() {
-                                    showpassword = !showpassword;
-                                  });
+                                  setState(() => showpassword = !showpassword);
                                 },
-                                child: Icon(
-                                  showpassword ? Icons.visibility : Icons.visibility_off,
-                                  color: const Color.fromARGB(255, 11, 147, 115),
-                                  size: 25,
-                                )),
+                                child: Icon(showpassword ? Icons.visibility : Icons.visibility_off,
+                                    color: const Color.fromARGB(255, 11, 147, 115), size: 25)),
                           ],
                         ),
                       ),
-
-                      /////////////AUTHEN FIELD
-                      // Visibility(
-                      //   visible: isCustomDomain,
-                      //   child: Padding(
-                      //     padding: const EdgeInsets.fromLTRB(10.0, 20.0, 10.0, 10),
-                      //     child: Stack(
-                      //       alignment: AlignmentDirectional.centerEnd,
-                      //       children: <Widget>[
-                      //         Row(
-                      //           children: [
-                      //             Text('Version:'),
-                      //             SizedBox(width: 20),
-                      //             DropdownButton2<String>(
-                      //                 items: <String>['Midesk Portal', 'Midesk Omni', 'Midesk Omni v3'].map((String value) {
-                      //                   return DropdownMenuItem<String>(
-                      //                     value: value,
-                      //                     child: Text(value),
-                      //                   );
-                      //                 }).toList(),
-                      //                 onChanged: (data) {
-                      //                   setState(() {
-                      //                     valueVersion = data!;
-                      //                   });
-                      //                 },
-                      //                 isDense: true,
-                      //                 style: TextStyle(fontSize: 12, color: Colors.black),
-                      //                 value: valueVersion,
-                      //                 offset: Offset(0, 0),
-                      //                 dropdownPadding: EdgeInsets.zero,
-                      //                 buttonDecoration:
-                      //                     BoxDecoration(borderRadius: BorderRadius.circular(8), border: Border.all(width: 0.2, color: Colors.grey)),
-                      //                 dropdownDecoration: BoxDecoration(borderRadius: BorderRadius.circular(12)),
-                      //                 underline: SizedBox()),
-                      //           ],
-                      //         )
-                      //
                       Padding(
                         padding: const EdgeInsets.fromLTRB(10.0, 10.0, 10.0, 0),
-                        child: TextField(
+                        child: TextFormField(
                           controller: customDomainController,
+                          validator: (value) {
+                            if (value == null || value.isEmpty) {
+                              return translation(context).pleaseEnterKey;
+                            }
+                            return null;
+                          },
                           onChanged: (value) {
-                            setState(() {
-                              valueVersion = value;
-                            });
+                            setState(() => valueVersion = value);
                             print('key valueVersion:: $valueVersion');
                           },
-                          decoration: InputDecoration(
+                          decoration: const InputDecoration(
                             labelText: 'Domain',
                             // labelText: translation(context).customDomain,
-                            hintText: translation(context).pleaseEnterKey,
+                            hintText: "Key",
                             // suffixIcon: Icon(Icons.key)
                           ),
                         ),
                       ),
-                      //       ],
-                      //     ),
-                      //   ),
-                      // ),
-                      // Container(
-                      //     margin: const EdgeInsets.only(top: 20.0, right: 10, left: 10),
-                      //     child: Row(
-                      //       children: [
-                      //         Expanded(
-                      //           child: DropdownButtonHideUnderline(
-                      //               child: DropdownButtonFormField2<VersionKey>(
-                      //                   buttonPadding: EdgeInsets.zero,
-                      //                   itemPadding: EdgeInsets.zero,
-                      //                   offset: const Offset(0.0, -10),
-                      //                   decoration: InputDecoration(
-                      //                     labelText: translation(context).version,
-                      //                     // errorText: valueVersion == '' && firstClickLogin == true ? "" : null,
-                      //                     contentPadding: const EdgeInsets.symmetric(vertical: 4),
-                      //                     isDense: true,
-                      //                     // border: OutlineInputBorder(
-                      //                     //   borderSide: const BorderSide(color: Colors.red, width: 2.0),
-                      //                     //   borderRadius: BorderRadius.circular(10.0),
-                      //                     // ),
-                      //                   ),
-                      //                   dropdownPadding: EdgeInsets.only(left: 10),
-                      //                   dropdownDecoration: BoxDecoration(borderRadius: BorderRadius.circular(10), color: kF4F4F4),
-                      //                   // dropdownPadding: EdgeInsets.only(left: 10),
-                      //                   hint: Text("${translation(context).choose} ${translation(context).version.toLowerCase()}",
-                      //                       style: TextStyle(color: Colors.grey.shade500)),
-                      //                   value: valueSelected,
-                      //                   icon: const Padding(
-                      //                       padding: EdgeInsets.only(right: 0.0), child: Icon(Icons.keyboard_arrow_down, color: kBlackColor)),
-                      //                   items: keyDatas.map((VersionKey data) {
-                      //                     return DropdownMenuItem(value: data, child: Row(children: [Text(data.name)]));
-                      //                   }).toList(),
-                      //                   onChanged: (VersionKey? newValue) {
-                      //                     switch (newValue!.name) {
-                      //                       case "Midesk Portal":
-                      //                         valueVersion = 'midesk-portal';
-                      //                       case "Midesk Uat":
-                      //                         valueVersion = 'midesk-uat';
-                      //                       case "Midesk Omni":
-                      //                         valueVersion = 'midesk-omni';
-                      //                       case "Midesk Omni v3":
-                      //                         valueVersion = 'midesk-omni-v3';
-                      //                     }
-                      //                     setState(() {
-                      //                       valueVersion;
-                      //                     });
-                      //                     print('data select version:: $valueVersion');
-                      //                   })),
-                      //         ),
-                      //         // if (kDebugMode)
-                      //         //   IconButton(
-                      //         //     icon: Icon(Icons.highlight_remove_sharp, color: kredAccent),
-                      //         //     onPressed: () {
-                      //         //       actionClearKey();
-                      //         //     },
-                      //         //   ),
-                      //       ],
-                      //     )),
-
-                      // Visibility(
-                      //   visible: isCustomDomain,
-                      //   child: Padding(
-                      //     padding: const EdgeInsets.fromLTRB(10.0, 20.0, 10.0, 10),
-                      //     child: Stack(
-                      //       alignment: AlignmentDirectional.centerEnd,
-                      //       children: <Widget>[
-                      //         Row(
-                      //           children: [
-                      //             Text('Ngôn ngữ:'),
-                      //             SizedBox(width: 10),
-                      //             DropdownButton2<String>(
-                      //                 items: <String>['Việt nam', 'English'].map((String value) {
-                      //                   return DropdownMenuItem<String>(
-                      //                     value: value,
-                      //                     child: Text(value),
-                      //                   );
-                      //                 }).toList(),
-                      //                 onChanged: (data) {
-                      //                   setState(() {
-                      //                     valueVersion2 = data!;
-                      //                   });
-                      //                 },
-                      //                 isDense: true,
-                      //                 style: TextStyle(fontSize: 12, color: Colors.black),
-                      //                 value: valueVersion2,
-                      //                 offset: Offset(0, 0),
-                      //                 dropdownPadding: EdgeInsets.zero,
-                      //                 buttonDecoration:
-                      //                     BoxDecoration(borderRadius: BorderRadius.circular(8), border: Border.all(width: 0.2, color: Colors.grey)),
-                      //                 dropdownDecoration: BoxDecoration(borderRadius: BorderRadius.circular(12)),
-                      //                 underline: SizedBox()),
-                      //           ],
-                      //         )
-                      //
-                      // TextField(
-                      //   controller: customDomainController,
-                      //   decoration: const InputDecoration(
-                      //     labelText: "Version",
-                      //     hintText: "Version",
-                      //     // suffixIcon: Icon(Icons.key)
-                      //   ),
-                      // ),
-                      //       ],
-                      //     ),
-                      //   ),
-                      // ),
-                      // Container(
-                      //     margin: const EdgeInsets.only(top: 20.0, right: 0),
-                      //     child: DropdownButtonHideUnderline(
-                      //         child: DropdownButtonFormField2(
-                      //             buttonPadding: EdgeInsets.zero,
-                      //             offset: const Offset(0.0, -10),
-                      //             decoration: InputDecoration(
-                      //               labelText: translation(context).selectLanguage,
-                      //               contentPadding: const EdgeInsets.all(8.0),
-                      //               isDense: true,
-                      //               border: OutlineInputBorder(
-                      //                 borderSide: const BorderSide(color: Colors.red, width: 2.0),
-                      //                 borderRadius: BorderRadius.circular(10.0),
-                      //               ),
-                      //             ),
-                      //             dropdownDecoration: BoxDecoration(
-                      //               borderRadius: BorderRadius.circular(10),
-                      //               color: kF4F4F4,
-                      //             ),
-                      //             value: dropdownvalue,
-                      //             icon: const Padding(
-                      //               padding: EdgeInsets.only(right: 0.0),
-                      //               child: Icon(Icons.keyboard_arrow_down, color: kBlackColor),
-                      //             ),
-                      //             items: items.map((String data) {
-                      //               return DropdownMenuItem(
-                      //                 value: data,
-                      //                 child: Row(
-                      //                   children: [
-                      //                     Text(data),
-                      //                     // Checkbox(
-                      //                     //   value: newValueLanguage == dropdownvalue,
-                      //                     //   onChanged: (data) {},
-                      //                     //   tristate: true,
-                      //                     // )
-                      //                   ],
-                      //                 ),
-                      //               );
-                      //             }).toList(),
-                      //             onChanged: (String? newValue) {
-                      //               if (newValue == "Việt Nam") {
-                      //                 changeLanguages(1, "vi");
-                      //               } else {
-                      //                 changeLanguages(2, "en");
-                      //               }
-                      //             }))),
-
                       Padding(
                         padding: const EdgeInsets.fromLTRB(10.0, 20.0, 10.0, 10.0),
                         child: Column(
@@ -627,55 +421,6 @@ class LoginFormState extends State<LoginForm> {
                                 child: const Text("Forgot password", style: TextStyle(color: Colors.blue)))
                         ],
                       ),
-
-                      // Row(
-                      //   crossAxisAlignment: CrossAxisAlignment.center,
-                      //   children: [
-                      //     Checkbox(
-                      //       checkColor: Colors.white,
-                      //       value: isCustomDomain,
-                      //       shape: const CircleBorder(),
-                      //       onChanged: (value) {
-                      //         if (value != null) {
-                      //           setState(() {
-                      //             isCustomDomain = value;
-                      //             initDomain();
-                      //           });
-                      //           // scrollBottom();
-                      //           BlocProvider.of<LoginBloc>(context).add(ToggleCustomDomainEvent(value));
-                      //         }
-                      //       },
-                      //     ),
-                      //     Text(translation(context).customDomain)
-                      //   ],
-                      // ),
-                      // Padding(
-                      //   padding: EdgeInsets.all(8.0),
-                      //   child: SizedBox(
-                      //     width: double.infinity,
-                      //     child: Center(
-                      //         child: Text(
-                      //       translation(context).iHaveAccount,
-                      //     )),
-                      //   ),
-                      // ),
-                      // SizedBox(
-                      //     width: double.infinity,
-                      //     child: Row(
-                      //       mainAxisAlignment: MainAxisAlignment.center,
-                      //       children: [
-                      //         Image.asset(
-                      //           unnamed,
-                      //           width: 30,
-                      //           height: 30,
-                      //         ),
-                      //         TextButton(
-                      //             onPressed: () {
-                      //               Navigator.push(context, CupertinoPageRoute(builder: (context) => QRViewExample()));
-                      //             },
-                      //             child: Text(translation(context).loginByQR))
-                      //       ],
-                      //     )),
                     ],
                   ),
                 )),

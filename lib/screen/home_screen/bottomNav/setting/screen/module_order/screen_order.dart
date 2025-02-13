@@ -81,7 +81,10 @@ class _ScreenOrderState extends State<ScreenOrder> {
         body: BlocBuilder<OrderCubit, OrderState>(
           builder: (context, state) {
             switch (state.status) {
-              case OrderStatus.loaded || OrderStatus.loadMore || OrderStatus.empty || OrderStatus.searching:
+              case OrderStatus.loaded:
+              case OrderStatus.empty:
+              case OrderStatus.searching:
+              case OrderStatus.loadMore:
                 listKey = List.generate(state.orders?.length ?? 0, (index) => GlobalKey());
                 return Stack(children: [
                   Column(children: [
@@ -95,32 +98,34 @@ class _ScreenOrderState extends State<ScreenOrder> {
                     Expanded(
                         child: Stack(
                       children: [
-                        ListView.builder(
-                            physics: const AlwaysScrollableScrollPhysics(),
-                            controller: widget.scrollController,
-                            padding: const EdgeInsets.only(top: 10.0),
-                            itemBuilder: (context, index) {
-                              if (index < state.orders!.length) {
-                                return _buildItemOrder(index, state.orders![index]);
-                              } else {
-                                if (state.loadMore == true) {
-                                  return const Center(child: SizedBox.square(dimension: 20.0, child: CircularProgressIndicator(color: kThemeApp)));
-                                } else if (state.loadMore == false) {
-                                  return Container(
-                                      alignment: Alignment.center,
-                                      margin: const EdgeInsets.only(top: 5),
-                                      child: const Text('No data to load!', style: TextStyle(color: kGreyText, fontStyle: FontStyle.italic)));
-                                } else if (state.loadMore == null) {
-                                  return const SizedBox();
-                                }
-                              }
-                            },
-                            itemCount: state.orders!.length + 1),
+                        state.orders!.isNotEmpty
+                            ? ListView.builder(
+                                physics: const AlwaysScrollableScrollPhysics(),
+                                controller: widget.scrollController,
+                                padding: const EdgeInsets.only(top: 10.0),
+                                itemBuilder: (context, index) {
+                                  if (index < state.orders!.length) {
+                                    return _buildItemOrder(index, state.orders![index]);
+                                  } else {
+                                    if (state.loadMore == true) {
+                                      return const Center(
+                                          child: SizedBox.square(dimension: 20.0, child: CircularProgressIndicator(color: kThemeApp)));
+                                    } else if (state.loadMore == false) {
+                                      return Container(
+                                          alignment: Alignment.center,
+                                          margin: const EdgeInsets.only(top: 5),
+                                          child: const Text('No data to load!', style: TextStyle(color: kGreyText, fontStyle: FontStyle.italic)));
+                                    } else if (state.loadMore == null) {
+                                      return const SizedBox();
+                                    }
+                                  }
+                                },
+                                itemCount: state.orders!.length + 1)
+                            : EmptyData(),
                         if (state.status == OrderStatus.searching) LoadingWidget(title: translation(context).loading)
                       ],
                     )),
                   ]),
-                  if (state.status == OrderStatus.empty) EmptyData()
                 ]);
               case OrderStatus.loading:
                 return EmptyData();
@@ -128,6 +133,8 @@ class _ScreenOrderState extends State<ScreenOrder> {
                 return const Center(child: CircularProgressIndicator());
               case OrderStatus.failure:
                 return EmptyData();
+              default:
+                return const Center(child: Text('Vui lòng liên hệ với Quản lý để được giải quyết'));
             }
           },
         ),
@@ -223,7 +230,7 @@ class _ScreenOrderState extends State<ScreenOrder> {
             ? Flexible(
                 child: Container(
                     decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(12), border: Border.all(width: 0.1, color: kGreyText), color: _buildColor(input)),
+                        borderRadius: BorderRadius.circular(6), border: Border.all(width: 0.1, color: kGreyText), color: _buildColor(input)),
                     child: Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 4.0, vertical: 2.0),
                         child: Text(maxLines: 1, input, style: const TextStyle(overflow: TextOverflow.ellipsis, fontSize: 10, color: kWhiteColor)))))
@@ -291,11 +298,11 @@ class _ScreenOrderState extends State<ScreenOrder> {
             const SizedBox(width: 10.0),
             Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              _buildText("Tổng tiền:", order.formattedTotal(int.parse(order.ordRestOfTotal ?? ""))),
-              _buildText("Ghi chú:", order.ordDescription!.isNotEmpty ? order.ordDescription! : 'Trống'),
+              _buildText("Trạng thái:", '${order.ordStatusValue}', enableBorder: true),
               _buildText("Ngày tạo:", handleTime("${order.createdAt}"), fontSize: 10),
               _buildText("Cập nhật:", handleTime("${order.updatedAt}"), fontSize: 10),
-              _buildText("Trạng thái:", '${order.ordStatusValue}', enableBorder: true),
+              _buildText("Ghi chú:", order.ordDescription!.isNotEmpty ? order.ordDescription! : 'Trống'),
+              _buildText("Tổng tiền:", order.formattedTotal(int.parse(order.ordRestOfTotal ?? ""))),
             ]))
           ])),
     );

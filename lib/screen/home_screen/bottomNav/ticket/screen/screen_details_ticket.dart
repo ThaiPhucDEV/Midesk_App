@@ -328,11 +328,11 @@ class _ScreenTicketDetailState extends State<ScreenTicketDetail> {
                                             child: Visibility(
                                                 visible: !state.isVisible,
                                                 child: InkWell(
-                                                    onTap: () {
+                                                    onTap: () async {
                                                       // setState(() {
                                                       //   isVisible = !isVisible;
                                                       // });
-                                                      _cubit.openCollapse(payload: !state.isVisible);
+                                                      await _cubit.openCollapse(payload: !state.isVisible);
                                                     },
                                                     child: Stack(alignment: AlignmentDirectional.centerStart, children: [
                                                       Container(
@@ -408,9 +408,9 @@ class _ScreenTicketDetailState extends State<ScreenTicketDetail> {
                               right: 0.1,
                               child: Row(mainAxisAlignment: MainAxisAlignment.end, children: [
                                 GestureDetector(
-                                    onTap: () {
+                                    onTap: () async {
                                       print('data visible ${state.isVisible}');
-                                      _cubit.openCollapse(payload: !state.isVisible);
+                                      await _cubit.openCollapse(payload: !state.isVisible);
                                     },
                                     child: Container(
                                         padding: const EdgeInsets.only(bottom: 8.0, right: 12.0),
@@ -426,9 +426,10 @@ class _ScreenTicketDetailState extends State<ScreenTicketDetail> {
                                                   size: 18.0,
                                                 ),
                                               ),
-                                            ).animate(
-                                              effects: [FadeEffect(duration: 1000.milliseconds)],
                                             )
+                                            //     .animate(
+                                            //   effects: [FadeEffect(duration: 1000.milliseconds)],
+                                            // )
                                           ],
                                         )))
                               ]))

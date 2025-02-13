@@ -1661,6 +1661,8 @@ class _ScreenProfileState extends State<ScreenProfile> {
           BottomSheetAction(
               title: Text(translation(context).callByPhone, style: const TextStyle(color: Colors.blue, fontSize: 18)),
               onPressed: (context) async {
+                final callState = SipCubit.getStateCall();
+                if (callState) return;
                 final url = 'tel:$phone';
                 if (await canLaunch(url)) {
                   await launch(url);
@@ -1686,11 +1688,13 @@ class _ScreenProfileState extends State<ScreenProfile> {
         androidBorderRadius: 30,
         actions: <BottomSheetAction>[
           BottomSheetAction(
-              title: Text(
-                translation(context).callByPhone,
-                style: const TextStyle(color: Colors.blue, fontSize: 18),
-              ),
+              title: Text(translation(context).callByPhone, style: const TextStyle(color: Colors.blue, fontSize: 18)),
               onPressed: (context) async {
+                final callState = SipCubit.getStateCall();
+                if (callState) {
+                  Navigator.of(context).pop();
+                  return;
+                }
                 final url = 'tel:$phone';
                 if (await canLaunch(url)) {
                   await launch(url);

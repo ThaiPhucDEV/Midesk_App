@@ -1,7 +1,7 @@
 import 'dart:convert';
+import 'dart:io';
 import 'package:midesk/service/file_local_txt/readwrite_service.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:universal_io/io.dart';
 import '../../model/home/ticket/ticket/category.dart';
 
 class CategorySerivce implements ReadWriteService<NestedCategoryItem> {

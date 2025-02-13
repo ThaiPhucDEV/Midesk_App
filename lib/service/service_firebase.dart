@@ -1,10 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 import 'package:device_info_plus/device_info_plus.dart';
-import 'package:html_unescape/html_unescape.dart';
 import 'package:logger/logger.dart';
-import 'package:midesk/screen/chat/chat_screen.dart';
-import 'package:path_provider/path_provider.dart';
 import '../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import '../model/chat/ChatMessage.dart';
 import '../model/user/user_locator.dart';

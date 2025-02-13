@@ -1,6 +1,6 @@
 import 'dart:convert';
+import 'dart:io';
 import 'package:path_provider/path_provider.dart';
-import 'package:universal_io/io.dart';
 import '../../utils/components/widgets/nested_menu_dialog.dart';
 import 'readwrite_service.dart';
 
@@ -32,6 +32,7 @@ class LabelSerivce implements ReadWriteService<NestedMenuItem> {
 
       final content = await file.readAsString();
       final json = jsonDecode(content) as List;
+      print('jsonFile $json');
       return json.map((e) => NestedMenuItem.fromJson(e)).toList();
     } catch (e) {
       return [];

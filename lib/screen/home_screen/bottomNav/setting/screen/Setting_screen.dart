@@ -2,7 +2,6 @@
 
 import 'dart:developer';
 
-import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/cupertino.dart';
@@ -93,10 +92,6 @@ class _SettingScreenState extends State<SettingScreen> with SipListener {
     _initPackageInfo();
   }
 
-  Future<void> _updateConnectionStatus(ConnectivityResult result) async {
-    // setStateinitsate(() {});
-  }
-
   // bool notificationsEnabled = true;
   String language = "English";
 
@@ -180,8 +175,15 @@ class _SettingScreenState extends State<SettingScreen> with SipListener {
     String deviceId = await _getId();
     // case 1: remove token -> logout
     if (MyApp.network == NetworkStatus.connect) {
-      FirebaseMessaging.instance.unsubscribeFromTopic('midesk-uat_2').then((value) {
-        print('Đã cancel đăng ký vào topic "chat"');
+      String keyDomain = PreferenceUtils.getString('keyDomain') ?? "";
+      User profileUser = locator.get<UserLocator>().getUser();
+      String idGr = profileUser.data_user.groupId.toString();
+
+      String key = keyDomain + "_$idGr";
+      print('key Scribe $key');
+
+      FirebaseMessaging.instance.unsubscribeFromTopic(key).then((value) {
+        print('Đã cancel đăng ký vào topic "$key"');
       }).catchError((e) {
         print('Lỗi khi cancel đăng ký vào topic: $e');
       });

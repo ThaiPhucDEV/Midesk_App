@@ -30,7 +30,7 @@ class OrderCubit extends Cubit<OrderState> {
       await repository.fetchListOrder(search: search, page: page).then((value) {
         final listOrder = (value['data']['data'] as List).map((e) => Order.fromJson(e)).toList();
         if (listOrder.isEmpty) {
-          emit(state.copyWith(orders: [], status: OrderStatus.empty, loadMore: null));
+          emit(state.copyWith(orders: [], status: OrderStatus.loaded, loadMore: null));
           return;
         }
         if (search != null) {

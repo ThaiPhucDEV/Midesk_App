@@ -90,7 +90,7 @@ class _NestedMenuPageState extends State<NestedMenuPage> {
                     updateMenu(item.children);
                   } else {
                     if (widget.cubit is TicketNewState) {
-                      bloc.changeLabel(idLabel: item.id.toString(), data: item.name);
+                      bloc.changeLabel(idLabel: item.id.toString(), userData: item.name);
                       Navigator.of(context).pop();
                     } else {
                       bloc.updateLabelTicketCubit(

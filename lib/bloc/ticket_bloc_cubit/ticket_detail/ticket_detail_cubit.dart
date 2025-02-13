@@ -110,19 +110,21 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
     //listen event called ,when called -> fetch api update ticket detail + local
     socketChat.handleUpdate(
       (data) {
+        if (_isDisposed) return;
         var input = jsonDecode(data[0]['content']);
         log('data[0] ${data[0]}');
         ticketId = data[0]['ticket_id'];
 
         if (input['from'] == null) {
-          var rs = Content.fromJson(input);
-          String idAccount = "${locator.get<UserLocator>().getId()}";
+          // var rs = Content.fromJson(input);
+          // String idAccount = "${locator.get<UserLocator>().getId()}";
+          //
+          // print('type id :: ${rs.createby.id is int}');
+          // String getIdRequester = rs.createby.id is int ? "${rs.createby.id}" : "${rs.createby.id}";
+          // print('getID:: $getIdRequester change $idAccount ');
 
-          print('type id :: ${rs.createby.id is int}');
-          String getIdRequester = rs.createby.id is int ? "${rs.createby.id}" : "${rs.createby.id}";
-          print('getID:: $getIdRequester change $idAccount ');
-
-          if (ticketId == state.ticket.id && getIdRequester != idAccount) {
+          if (ticketId == state.ticket.id && !updateByMySelf) {
+            //&& getIdRequester != idAccount
             emit(state.copyWith(checkLoad: true, ticketStatus: StatusDetail.success));
           }
         } else {
@@ -802,7 +804,7 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
   }
 
 //change visible,open ,close Collapse
-  openCollapse({bool payload = false}) {
+  Future openCollapse({bool payload = false}) async {
     emit(state.copyWith(isVisible: payload));
   }
 
@@ -955,6 +957,11 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
     emit(state.copyWith(classify: classifys, ticketStatus: StatusDetail.success));
   }
 
+  printTime() {
+    print("Time current:: ${DateTime.now().millisecondsSinceEpoch}");
+  }
+
+  bool updateByMySelf = false;
 //handle update ticket
   Future updateTicketAll(
       {String? title,
@@ -973,6 +980,7 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
     db = dataImage;
     emit(state.copyWith(ticketStatus: StatusDetail.loadingImage));
     try {
+      updateByMySelf = true;
       await ticketRepo
           .updateTicket(
               files: db,
@@ -997,6 +1005,8 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
       });
     } on AppException catch (e) {
       tryCatchError(e);
+    } finally {
+      Future.delayed(const Duration(milliseconds: 1500), () => updateByMySelf = false);
     }
   }
 
