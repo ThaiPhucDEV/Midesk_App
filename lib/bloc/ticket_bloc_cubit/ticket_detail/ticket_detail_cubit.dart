@@ -804,7 +804,7 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
   }
 
 //change visible,open ,close Collapse
-  openCollapse({bool payload = false}) {
+  Future openCollapse({bool payload = false}) async {
     emit(state.copyWith(isVisible: payload));
   }
 

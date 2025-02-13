@@ -2,7 +2,6 @@
 
 import 'dart:developer';
 
-import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/cupertino.dart';
@@ -91,10 +90,6 @@ class _SettingScreenState extends State<SettingScreen> with SipListener {
     cubit = context.read<SettingCubit>();
     cubit2 = context.read<NotificationCubit>();
     _initPackageInfo();
-  }
-
-  Future<void> _updateConnectionStatus(ConnectivityResult result) async {
-    // setStateinitsate(() {});
   }
 
   // bool notificationsEnabled = true;
