@@ -822,7 +822,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                     : SvgPicture.asset('assets/icon/unsend_icon.svg', height: 20.0, color: kWhiteColor, width: 20.0),
               ),
               onPressed: () async {
-                await logicSubmit(context, state);
+                await handleSubmit(context, state);
               }),
           if (state.isSend == true)
             Positioned(
@@ -834,7 +834,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
     });
   }
 
-  Future<void> logicSubmit(BuildContext context, TicketNewState state) async {
+  Future<void> handleSubmit(BuildContext context, TicketNewState state) async {
     if (state.request != 'Requester' && state.department != '') {
       if (widget.newScreen == NewScreen.parentChild) {
         if (_formKey2.currentState!.validate()) {
@@ -1918,17 +1918,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                   callbacks: Callbacks(onBeforeCommand: (String? currentHtml) {
                                     print('html before change is $currentHtml');
                                   }),
-                                  plugins: [
-                                    SummernoteAtMention(
-                                        getSuggestionsMobile: (String value) {
-                                          var mentions = <String>['test1', 'test2', 'test3'];
-                                          return mentions.where((element) => element.contains(value)).toList();
-                                        },
-                                        mentionsWeb: ['test1', 'test2', 'test3'],
-                                        onSelect: (String value) {
-                                          print(value);
-                                        })
-                                  ]),
+                                  plugins: []),
                               // TextButton(
                               //   style: TextButton.styleFrom(
                               //       backgroundColor: Theme.of(context)
@@ -2116,7 +2106,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                   child: Stack(children: [
                     IconButton(
                         onPressed: () async {
-                          await logicSubmit(context, state);
+                          await handleSubmit(context, state);
                         },
                         icon: SvgPicture.asset(AppString.sendIcon,
                             height: 22.0, width: 22.0, color: (state.isSend == true) ? Colors.blue : kGreyTextColor)),

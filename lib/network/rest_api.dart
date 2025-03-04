@@ -8,14 +8,12 @@ import 'package:dio/dio.dart';
 import 'package:midesk/model/user/User.dart';
 import 'package:midesk/utils/preference_utils.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-
-import '../main.dart';
 import '../utils/funtion_common.dart';
 import 'app_exception.dart';
 
 class DioHttpProvider {
   String url = '';
-  String? token;
+  late String token;
   Dio? dio;
 
   void setBaseUrl(String vla) {
@@ -25,6 +23,7 @@ class DioHttpProvider {
     // url;
   }
 
+  bool _isLoading = false;
   DioHttpProvider() {
     // url = AppEnvironment.getApiURL();
     dio = Dio(BaseOptions(
@@ -39,14 +38,14 @@ class DioHttpProvider {
     dio!.interceptors.add(
       InterceptorsWrapper(
         onRequest: (options, handler) async {
-          String tokenExpired =
-              "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJodHRwOlwvXC9hcGktZGV2MjAyMS5taWRlc2sudm5cL2FwaVwvdjNcL2F1dGhcL2xvZ2luIiwiaWF0IjoxNjkxNzQ3MTQ4LCJleHAiOjE2OTE3NjUxNDgsIm5iZiI6MTY5MTc0NzE0OCwianRpIjoibmRpckVZUktyVUE1SEV5cyIsInN1YiI6MTAzNCwicHJ2IjoiMjNiZDVjODk0OWY2MDBhZGIzOWU3MDFjNDAwODcyZGI3YTU5NzZmNyJ9.TKMQxIk7SNLnq8M09gHfuaRuV7r-UZ9gzmmvLZneVA0";
+          // String tokenExpired =
+          //     "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJodHRwOlwvXC9hcGktZGV2MjAyMS5taWRlc2sudm5cL2FwaVwvdjNcL2F1dGhcL2xvZ2luIiwiaWF0IjoxNjkxNzQ3MTQ4LCJleHAiOjE2OTE3NjUxNDgsIm5iZiI6MTY5MTc0NzE0OCwianRpIjoibmRpckVZUktyVUE1SEV5cyIsInN1YiI6MTAzNCwicHJ2IjoiMjNiZDVjODk0OWY2MDBhZGIzOWU3MDFjNDAwODcyZGI3YTU5NzZmNyJ9.TKMQxIk7SNLnq8M09gHfuaRuV7r-UZ9gzmmvLZneVA0";
           try {
-            SharedPreferences storage = await SharedPreferences.getInstance();
+            final storage = await SharedPreferences.getInstance();
             token = storage.getString('token') ?? '';
-            if (token!.isNotEmpty) {
-              // print('shared preferences token api result : $token');
+            if (token.isNotEmpty) {
               options.headers['Authorization'] = 'Bearer $token';
+              print('Bearer token:: $token');
             }
             return handler.next(options);
           } catch (e, stackTrace) {
@@ -56,11 +55,14 @@ class DioHttpProvider {
         onError: (DioException error, handler) async {
           if (error.response?.statusCode == 401) {
             SharedPreferences storage = await SharedPreferences.getInstance();
-            await refreshToken();
-            token = storage.getString('token') ?? '';
-            if (token!.isNotEmpty) {
-              error.requestOptions.headers['Authorization'] = 'Bearer $token';
-            }
+            if (_isLoading) return;
+            refreshToken().then((value) async {
+              if (value.isNotEmpty) {
+                token = storage.getString('token') ?? '';
+                error.requestOptions.headers['Authorization'] = 'Bearer $token';
+                print('shared preferences:: token api result => $token');
+              }
+            });
             return handler.resolve(await _retry(error.requestOptions));
           }
           return handler.next(error);
@@ -283,8 +285,9 @@ class DioHttpProvider {
     return dio!.request<dynamic>(requestOptions.path, data: requestOptions.data, queryParameters: requestOptions.queryParameters, options: options);
   }
 
-  Future<bool> refreshToken() async {
+  Future<String> refreshToken() async {
     try {
+      _isLoading = true;
       SharedPreferences sharedPre = await SharedPreferences.getInstance();
       Map<String, dynamic>? userMap = jsonDecode(PreferenceUtils.getString("profile")!);
 
@@ -292,19 +295,22 @@ class DioHttpProvider {
       var id = user.data_user.agent_id;
 
       Response response = await dio!.post('${url}v3/auth/refresh/$id');
-      log('respone refreshToken : $response');
+      log('response refreshToken : $response');
       var jsonInput = jsonDecode(response.toString());
       if (response.statusCode == 200 || response.statusCode == 201) {
-        await sharedPre.setString('token', jsonInput['data']['original']['access_token']);
-        return true;
+        final newToken = jsonInput['data']['original']['access_token'];
+        await sharedPre.setString('token', newToken);
+        return newToken;
       } else {
         FunctionCommon().showMyDialog(message: "Login expired! Please log in again");
-        return false;
+        return '';
       }
     } catch (e) {
       print('----catch refreshToken----');
       print(e.toString());
-      return false;
+      return '';
+    } finally {
+      Future.delayed(const Duration(seconds: 1), () => _isLoading = false);
     }
   }
 

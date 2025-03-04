@@ -34,10 +34,6 @@ class TicketAPI {
       FilterTicketStatus filterTicketStatus = FilterTicketStatus.statusDefault,
       required int id}) async {
     try {
-      // String date = filterTimeFilter.time;
-      // if (date == '') {
-      //   return null;
-      // }
       var param = {
         'page': page,
         'order_by': "id:desc",
@@ -62,7 +58,7 @@ class TicketAPI {
 
   fetchIdFollow(int id) async {
     try {
-      dynamic res = (await _apiDioHttpProvider.dioGetRequest('v2/ticket/follow-id-list/$id'));
+      dynamic res = await _apiDioHttpProvider.dioGetRequest('v2/ticket/follow-id-list/$id');
       print('api called fetchIdFollow: $res');
       return res;
     } on AppException catch (error) {

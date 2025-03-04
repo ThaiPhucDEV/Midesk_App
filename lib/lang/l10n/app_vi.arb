@@ -376,6 +376,15 @@
             }
         }
     },
+    "alertNotifyVersion": "Đã có bản cập nhật mới {data} Vui lòng cập nhật",
+    "@alertNotifyVersion": {
+        "description": "A message with a single parameter",
+        "placeholders": {
+            "data": {
+                "type": "String"
+            }
+        }
+    },
     "alertPined": "Bạn đã ghim phiếu {data} ",
     "@alertPined": {
         "description": "A message with a single parameter",
@@ -429,5 +438,6 @@
     "alertSearchIdOrRequester":"Vui lòng tìm kiếm id hoặc người yêu cầu",
     "noInternetCreate":"Bạn bị ngắt kết nối, dữ liệu sẽ được lưu cục bộ và sẽ được đồng bộ khi có kết nối mạng trở lại",
     "errorImage":"Đường dẫn bị sai, hãy kiểm tra lại!",
-    "alertBlockSendFB":"Đã hơn 24h khách hàng này không tương tác với trang. Theo chính sách mới của Facebook, trong vòng 7 ngày kể từ thời điểm khách hàng tương tác lần cuối, nhân viên tư vấn có thể gửi tin nhắn để phản hồi yêu cầu trước đó của khách hàng. Tin nhắn không chứa quảng cáo hay khuyến mãi."
+    "alertBlockSendFB":"Đã hơn 24h khách hàng này không tương tác với trang. Theo chính sách mới của Facebook, trong vòng 7 ngày kể từ thời điểm khách hàng tương tác lần cuối, nhân viên tư vấn có thể gửi tin nhắn để phản hồi yêu cầu trước đó của khách hàng. Tin nhắn không chứa quảng cáo hay khuyến mãi.",
+    "updateStoreError":"Lỗi cập nhật, Vui lòng kiểm tra lại ứng dụng cửa hàng"
 }

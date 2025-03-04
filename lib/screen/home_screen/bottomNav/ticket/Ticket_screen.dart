@@ -7,6 +7,7 @@ import 'package:midesk/service/call_service.dart';
 import 'package:midesk/utils/my_navigator.dart';
 import 'package:midesk/utils/show_hide_info.dart';
 import 'package:simple_ripple_animation/simple_ripple_animation.dart';
+import 'package:upgrader/upgrader.dart';
 import '../../../../bloc/home/home_state.dart';
 import '../../../../bloc/sip/cubit.dart';
 import '../../../../service/libs/auths/authorize.dart';
@@ -112,7 +113,6 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
     //call this function if connected with internet
     if (isConnected) {
       _cubit.initialData(id);
-      _cubit.fetchAgentByName("");
       _cubit.initialTicketLocal();
       _cubit.addItemMergesAndClear(isClearMerges: true);
     }

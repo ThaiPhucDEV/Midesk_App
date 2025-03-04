@@ -493,9 +493,37 @@ class TicketsCubit extends Cubit<TicketsState> {
     // await getDataFromLocal();
     changeTicketFilter(
         refresh: false, userMap: locator.get<UserLocator>().getUser(), assigneeId: id.toString(), filters: TicketsFilter.yourUnresolved);
-    fetchDepartmentsCubit();
+
+    if (await shouldCallApi()) {
+      fetchDepartmentsCubit();
+      fetchAgentByName("");
+      await saveApiCallTime(); // Cập nhật thời gian mới nhất
+    } else {
+      print('Chưa đến 2 phút, không gọi API.');
+    }
     fetchIdFollow();
     await getTotalTicketCubit();
+  }
+
+  Future<void> saveApiCallTime() async {
+    final currentTime = DateTime.now().millisecondsSinceEpoch; // epoch time (ms)
+    await PreferenceUtils.setInt('lastApiCallTicketScreen', currentTime);
+    print('Saved time: $currentTime');
+  }
+
+  Future<bool> shouldCallApi() async {
+    print('shouldCallApi');
+    final lastCallTime = PreferenceUtils.getInt('lastApiCallTicketScreen');
+
+    if (lastCallTime == null) {
+      print("Chưa từng gọi API ");
+      return true; // Chưa từng gọi API -> gọi lần đầu
+    }
+    final currentTime = DateTime.now().millisecondsSinceEpoch;
+    final timeDiff = currentTime - lastCallTime; // Khoảng cách thời gian (ms)
+
+    // 2 phút = 2 * 60 * 1000 ms
+    return timeDiff >= 1 * 60 * 1000;
   }
 
   static List<int> idFollows = [];
@@ -553,10 +581,7 @@ class TicketsCubit extends Cubit<TicketsState> {
             priority: priority,
             requesterId: requesterId);
         socketEvent = false;
-      }
-      List<int> idAssignTeam = [];
-      for (var i in userMap.departments) {
-        idAssignTeam.add(i.id);
+        return;
       }
       fetchTickets(
           refresh: refresh ?? false,
@@ -685,12 +710,14 @@ class TicketsCubit extends Cubit<TicketsState> {
       var data = locator.get<UserLocator>().getUser();
       var idUser = data.data_user.agent_id;
       var result = await repository.fetchIdFollow(idUser);
-      List<DataChannel> channels = await repository.fetchChannels();
+      if (await shouldCallApi()) {
+        List<DataChannel> channels = await repository.fetchChannels();
+        emit(state.copyWith(channels: channels));
+      }
       idFollows.clear();
       for (var i in result['data']) {
         idFollows.add(i);
       }
-      emit(state.copyWith(channels: channels));
     } on AppException catch (e) {
       tryCatchError(e);
       // if (e is TimeOutException) {
@@ -999,11 +1026,9 @@ class TicketsCubit extends Cubit<TicketsState> {
     if (state.ticketMerges.contains(item)) {
       newData = state.ticketMerges.toList();
       newData.remove(item);
-      print('ds Xoa: ${newData.length}');
     } else {
       newData = state.ticketMerges.toList();
       newData.add(item);
-      print('ds Add: ${newData.length}');
     }
     emit(state.copyWith(
       status: StateStatus.success,
