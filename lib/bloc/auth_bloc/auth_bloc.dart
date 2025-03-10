@@ -27,9 +27,9 @@ class AuthenticationBloc extends Bloc<AuthenticationEvent, AuthenticationState> 
   bool isCustomDomain = false;
 //initial data for screen , logic when start app
   Future initial(AuthenticationInited event, Emitter<AuthenticationState> emit) async {
-    SharedPreferences shref = await SharedPreferences.getInstance();
-    var keyFirstLogin = shref.getBool('keyIsFirstLaunch');
-    var token = shref.getString('token');
+    SharedPreferences sharef = await SharedPreferences.getInstance();
+    var keyFirstLogin = sharef.getBool('keyIsFirstLaunch');
+    var token = sharef.getString('token');
     if (keyFirstLogin == null || keyFirstLogin == true) {
       emit(state.copyWith(page: AuthenticationPage.intro));
     } else {
@@ -39,10 +39,6 @@ class AuthenticationBloc extends Bloc<AuthenticationEvent, AuthenticationState> 
         emit(state.copyWith(page: AuthenticationPage.main));
       }
     }
-  }
-
-  aa() {
-    emit(state.copyWith(page: AuthenticationPage.main, mess: 'alert'));
   }
 
 //handle logout action

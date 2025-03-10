@@ -3,10 +3,12 @@ import 'dart:developer';
 import 'package:flutter/foundation.dart';
 import 'package:isar/isar.dart';
 import 'package:midesk/bloc/home/home_cubit.dart';
+import 'package:midesk/screen/home_screen/bottomNav/ticket/screen/screen_details_ticket.dart';
 import 'package:midesk/service/call_service.dart';
 import 'package:midesk/utils/my_navigator.dart';
 import 'package:midesk/utils/show_hide_info.dart';
 import 'package:simple_ripple_animation/simple_ripple_animation.dart';
+import 'package:upgrader/upgrader.dart';
 import '../../../../bloc/home/home_state.dart';
 import '../../../../bloc/sip/cubit.dart';
 import '../../../../service/libs/auths/authorize.dart';
@@ -112,7 +114,6 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
     //call this function if connected with internet
     if (isConnected) {
       _cubit.initialData(id);
-      _cubit.fetchAgentByName("");
       _cubit.initialTicketLocal();
       _cubit.addItemMergesAndClear(isClearMerges: true);
     }
@@ -2254,5 +2255,129 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
               },
               child: Container(margin: const EdgeInsets.only(right: 12), child: const Icon(Icons.highlight_remove_outlined))))
     ]));
+  }
+}
+
+class SwipeShrinkPage<T> extends Page<T> {
+  final Widget child;
+
+  const SwipeShrinkPage({
+    required this.child,
+    super.key,
+    super.name,
+    super.arguments,
+  });
+
+  @override
+  Route<T> createRoute(BuildContext context) {
+    return SwipeShrinkPageRoute<T>(page: this);
+  }
+}
+
+class SwipeShrinkPageRoute<T> extends PageRoute<T> {
+  final SwipeShrinkPage<T> _page;
+
+  SwipeShrinkPageRoute({required SwipeShrinkPage<T> page})
+      : _page = page,
+        super(settings: page);
+
+  @override
+  Widget buildPage(
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+  ) {
+    return _SwipeBackGesture(child: _page.child);
+  }
+
+  @override
+  Color? get barrierColor => Colors.black12;
+
+  @override
+  bool get opaque => false;
+
+  @override
+  bool get maintainState => true;
+
+  @override
+  Duration get transitionDuration => const Duration(milliseconds: 300);
+
+  @override
+  String? get barrierLabel => null;
+}
+
+class _SwipeBackGesture extends StatefulWidget {
+  final Widget child;
+
+  const _SwipeBackGesture({required this.child});
+
+  @override
+  State<_SwipeBackGesture> createState() => _SwipeBackGestureState();
+}
+
+class _SwipeBackGestureState extends State<_SwipeBackGesture> with SingleTickerProviderStateMixin {
+  double _dragStartX = 0.0;
+  double _dragStartY = 0.0;
+  double _currentDragX = 0.0;
+  double _currentDragY = 0.0;
+  bool _isDragging = false;
+
+  @override
+  void initState() {
+    super.initState();
+  }
+
+  void _onDragStart(DragStartDetails details) {
+    if (details.globalPosition.dx < 50) {
+      setState(() {
+        _isDragging = true;
+        _dragStartX = details.globalPosition.dx;
+        _dragStartY = details.globalPosition.dy;
+      });
+    }
+  }
+
+  void _onDragUpdate(DragUpdateDetails details) {
+    if (!_isDragging) return;
+    setState(() {
+      _currentDragX = (details.globalPosition.dx - _dragStartX).clamp(0.0, double.maxFinite);
+      _currentDragY = details.globalPosition.dy - _dragStartY;
+    });
+  }
+
+  void _onDragEnd(DragEndDetails details) {
+    if (!_isDragging) return;
+    _isDragging = false;
+
+    if (_currentDragX > 100) {
+      Navigator.of(context).pop();
+    } else {
+      setState(() {
+        _currentDragX = 0;
+        _currentDragY = 0;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    double progress = (_currentDragX / 300).clamp(0, 1);
+    double scale = (1 - (progress * 0.2)).clamp(0.7, 1);
+    double translationX = _currentDragX;
+    double translationY = _currentDragY * .7;
+
+    return GestureDetector(
+      onHorizontalDragStart: _onDragStart,
+      onHorizontalDragUpdate: _onDragUpdate,
+      onHorizontalDragEnd: _onDragEnd,
+      behavior: HitTestBehavior.opaque,
+      child: Transform.translate(
+        offset: Offset(translationX, translationY),
+        child: Transform.scale(
+          scale: scale,
+          child: widget.child,
+        ),
+      ),
+    );
   }
 }

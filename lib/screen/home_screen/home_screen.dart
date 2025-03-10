@@ -3,9 +3,12 @@ import 'dart:ui';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:logger/logger.dart';
+import 'package:upgrader/upgrader.dart';
 
 import '../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import '../../screen/home_screen/export_home.dart';
+import 'bottomNav/ticket/export/export_ticket_detail.dart';
 
 bool mountedSocket = false;
 
@@ -28,18 +31,14 @@ class HomeScreenState extends State<HomeScreen> implements WidgetsBindingObserve
   final RouteObserver<PageRoute> routeObserver = RouteObserver<PageRoute>();
   TicketAPI api = TicketAPI();
   bool isIncomingFlag = false;
-
   List<String> listBottomBar = [];
-
+  late String lateURL;
+  late String packageInfo;
+  bool isOldVersion = false;
   @override
   void dispose() {
     super.dispose();
     scrollController.dispose();
-  }
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
   }
 
   @override
@@ -57,16 +56,56 @@ class HomeScreenState extends State<HomeScreen> implements WidgetsBindingObserve
     context.read<TicketNewCubit>().fetchRequester();
     fetchNotify();
     _handleBottomBar();
+    checkForVersion();
     log('listBottomBars $listBottomBar');
+  }
+
+  Future<void> launchUpdateUrl() async {
+    if (lateURL.isNotEmpty && await canLaunchUrl(Uri.parse(lateURL!))) {
+      await launchUrl(Uri.parse(lateURL));
+    } else {
+      displayNotifyVersion(success: false);
+      log('Không thể mở link cập nhật.');
+    }
+  }
+
+  Future<void> checkForVersion() async {
+    final upgrade = Upgrader();
+    await upgrade.initialize();
+    packageInfo = upgrade.currentAppStoreVersion ?? "";
+    setState(() {
+      isOldVersion = upgrade.isUpdateAvailable();
+      lateURL = upgrade.currentAppStoreListingURL ?? "null";
+    });
+    if (isOldVersion) {
+      displayNotifyVersion(version: packageInfo);
+    } else {
+      log("new Version");
+    }
+  }
+
+//show snack bar notify
+  void displayNotifyVersion({bool success = true, String version = ''}) {
+    String hasVersion = translation(context).alertNotifyVersion(version);
+    String errorVersion = translation(context).updateStoreError;
+
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.0)),
+        backgroundColor: success ? Colors.green.shade400 : Colors.red,
+        duration: const Duration(seconds: 10),
+        behavior: SnackBarBehavior.floating,
+        action: SnackBarAction(
+            textColor: Colors.white, label: success ? translation(context).update : '', onPressed: success ? () => launchUpdateUrl() : () => null),
+        content: Text(success ? hasVersion : errorVersion)));
   }
 
   void subScribeTopicChat() {
     //subscribe to listen update from fcm
     String keyDomain = PreferenceUtils.getString('keyDomain') ?? "";
     User profileUser = locator.get<UserLocator>().getUser();
-    String idGr = profileUser.data_user.groupId.toString();
+    String idAgent = profileUser.data_user.agent_id.toString();
 
-    String key = keyDomain + "_$idGr";
+    String key = keyDomain + "_$idAgent";
     print('key Scribe $key');
     FirebaseMessaging.instance.subscribeToTopic(key).then((value) {
       print('Đã đăng ký vào topic "$key"');
@@ -241,7 +280,10 @@ class HomeScreenState extends State<HomeScreen> implements WidgetsBindingObserve
         switch (status) {
           case InternetConnectionStatus.connected:
             print('có internet initNetWork'); //function call api create ticket
-            setState(() => {MyApp.network = NetworkStatus.connect, handleCreateTicket()});
+            setState(() {
+              MyApp.network = NetworkStatus.connect;
+              handleCreateTicket();
+            });
             // ScaffoldMessenger.of(locator<NavigationService>().navigatorKey.currentContext!)
             //     .showSnackBar(SnackBar(content: Text('Calling API!')));
             // handleCreateTicket();
@@ -841,6 +883,7 @@ class HomeScreenState extends State<HomeScreen> implements WidgetsBindingObserve
   void didChangeAccessibilityFeatures() {
     // TODO: implement didChangeAccessibilityFeatures
   }
+
   Future<void> checkMicroPermission() async {
     var isStatusMicGranted = await Permission.microphone.isGranted;
     if (!isStatusMicGranted) {

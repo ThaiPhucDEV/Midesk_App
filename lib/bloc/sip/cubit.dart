@@ -110,6 +110,7 @@ class SipCubit extends Cubit<SipState> implements MiFoneHelperListener {
           final seemoreRepo = SeemoreRepository();
           final ticketRepo = TicketRepository();
           final socketChat = SocketChat();
+
           Navigator.pop(context);
           Future.delayed(const Duration(seconds: 1), () {
             Navigator.push(context, MaterialPageRoute(builder: (context) {

@@ -376,6 +376,15 @@
             }
         }
     },
+    "alertNotifyVersion": "A new update is available {data} Please update",
+    "@alertNotifyVersion": {
+        "description": "A message with a single parameter",
+        "placeholders": {
+            "data": {
+                "type": "String"
+            }
+        }
+    },
     "alertPined": "You've pinned ticket {data}",
     "@alertPined": {
         "description": "A message with a single parameter",
@@ -430,5 +439,6 @@
     "alertSearchIdOrRequester":"Please search by id or requester",
     "noInternetCreate":"You have been disconnected, data will be saved locally and will sync when internet connection is restored",
     "errorImage":"The link is incorrect, please try again!",
-    "alertBlockSendFB":"This customer has not interacted with the page for more than 24 hours. According to Facebook's new policy, within 7 days from the time the customer last interacted, the consultant can send a message to respond. respond to the customer's previous request. The message does not contain advertising or promotions"
+    "alertBlockSendFB":"This customer has not interacted with the page for more than 24 hours. According to Facebook's new policy, within 7 days from the time the customer last interacted, the consultant can send a message to respond. respond to the customer's previous request. The message does not contain advertising or promotions",
+    "updateStoreError":"Update error, Please check the store app again"
 }

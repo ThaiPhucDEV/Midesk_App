@@ -923,13 +923,15 @@ class _ScreenTicketDetailState extends State<ScreenTicketDetail> {
                             tag: state.ticket.tags);
                         Navigator.pushNamed(context, RoutePaths.screen_ticketSeemore, arguments: argument).then((data) {
                           data as List;
+                          //update by my self = false
+                          TicketDetailCubit.updateByMySelf = false;
                           if (data.contains(true)) {
                             _cubit.fetchTicket(id: widget.id.toString());
                             // _cubit.isSend(reset: true);
                             // clearMacros(state);
                             handleClearAllState(state);
                           }
-                          print('state tag ${state.changeTag}');
+                          print('state tag ${state.changeTag} ${TicketDetailCubit.updateByMySelf}');
                         });
                       }
                     })

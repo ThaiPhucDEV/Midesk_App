@@ -410,8 +410,9 @@ class SocketChat {
       }
       log("=============== sendMessage =================== + $formData");
       (typeChat == 'liveChat' || chats.channel == 'chat' && typeChat == 'inbox')
-          ? _socket.emit('SEND_MESSAGE_LIVE_CHAT', formData)
-          : _socket.emit('SEND_MESSAGE_SOCIAL', formData);
+          ? _socket.emit('SEND_MESSAGE_LIVE_CHAT', formData) //livehcat
+          : _socket.emit('SEND_MESSAGE_SOCIAL', formData); //fb , zalo
+
       // _socket.emit('SEND_MESSAGE_LIVE_CHAT', formData); //SEND_MESSAGE_LIVE_CHAT//SEND_MESSAGE_SOCIAL
       log('url socket chat $urls');
     } catch (e) {

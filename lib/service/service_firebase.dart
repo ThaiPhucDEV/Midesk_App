@@ -15,30 +15,9 @@ import 'local_notification_service.dart';
 class FireBaseService {
   FireBaseService();
 
-  File? _logFile;
-  Future<void> writeLog(String message) async {
-    if (_logFile != null) {
-      final logMessage = "${DateTime.now()}: $message\n";
-      await _logFile!.writeAsString(logMessage, mode: FileMode.append);
-      logger.i(logMessage); // In ra log nếu cần debug trong lúc phát triển
-    }
-  }
-
-  Future<void> initLogFile() async {
-    // final directory = await getApplicationDocumentsDirectory();
-    // _logFile = File('${directory.path}/app_log_fcm.txt');
-    // logger.d('_logFile $_logFile');
-    // print('_logFile $_logFile');
-    // if (!(await _logFile!.exists())) {
-    //   await _logFile!.create();
-    // }
-  }
-
-  var logger = Logger();
   init() async {
-    initLogFile();
     //run when kill
-    await LocalNotificationService().intialize();
+    await LocalNotificationService().initialize();
     FirebaseMessaging.instance.getInitialMessage().then((message) {
       if (message != null) {
         var naviKey = locator<NavigationService>().navigatorKey;
@@ -67,25 +46,19 @@ class FireBaseService {
         }
         bool isLogout = message.data['logoutAccount'] == '1';
         if (isLogout) {
-          var context =
-              locator<NavigationService>().navigatorKey.currentContext!;
+          var context = locator<NavigationService>().navigatorKey.currentContext!;
           //case 2 : no remove token and logout
-          logger.d("Logging to file in release mode");
           _resetData(context);
           return;
         }
         var route = message.data['screen'];
         var dataId = message.data["code"];
         if (route != null) {
-          locator<NavigationService>()
-              .navigatorKey
-              .currentState
-              ?.pushNamed('/$route',
-                  arguments: ArgDetailTicket(
-                    id: int.parse(dataId),
-                  ));
+          locator<NavigationService>().navigatorKey.currentState?.pushNamed('/$route',
+              arguments: ArgDetailTicket(
+                id: int.parse(dataId),
+              ));
         }
-        logger.d('run when kill 2');
         handleFetchNotify();
       }
     }); // get UniqueDevice
@@ -119,8 +92,7 @@ class FireBaseService {
         bool isLogout = message.data['logoutAccount'] == '1';
         print('Message also contained a notification: ${message.notification}');
         if (isLogout) {
-          var context =
-              locator<NavigationService>().navigatorKey.currentContext!;
+          var context = locator<NavigationService>().navigatorKey.currentContext!;
           //case 2 : no remove token and logout
           print("####==deleteToken==######");
           _resetData(context);
@@ -177,10 +149,7 @@ class FireBaseService {
     });
   }
 
-  void listenToNotification() => LocalNotificationService()
-      .onNotificationClick
-      .stream
-      .listen(onNotifyListener);
+  void listenToNotification() => LocalNotificationService().onNotificationClick.stream.listen(onNotifyListener);
 
   void onNotifyListener(String? payload) {
     if (payload != null && payload.isNotEmpty) {
