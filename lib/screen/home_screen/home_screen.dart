@@ -103,9 +103,9 @@ class HomeScreenState extends State<HomeScreen> implements WidgetsBindingObserve
     //subscribe to listen update from fcm
     String keyDomain = PreferenceUtils.getString('keyDomain') ?? "";
     User profileUser = locator.get<UserLocator>().getUser();
-    String idGr = profileUser.data_user.groupId.toString();
+    String idAgent = profileUser.data_user.agent_id.toString();
 
-    String key = keyDomain + "_$idGr";
+    String key = keyDomain + "_$idAgent";
     print('key Scribe $key');
     FirebaseMessaging.instance.subscribeToTopic(key).then((value) {
       print('Đã đăng ký vào topic "$key"');

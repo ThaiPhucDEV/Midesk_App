@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:developer';
 import 'package:bloc/bloc.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:midesk/bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
 import 'package:midesk/main.dart';
 import 'package:midesk/model/home/ticket/ticket/category.dart';
 import 'package:midesk/model/user/user_locator.dart';
@@ -373,6 +374,7 @@ class TicketNewCubit extends Cubit<TicketNewState> {
             idTag: idTag,
             idLabel: idLabel)
         .then((value) {
+      TicketDetailCubit.updateByMySelf = true;
       socket.connect();
       socket.sendInsertTicket(
           idAssigne: idAssign.toString(),
@@ -380,6 +382,8 @@ class TicketNewCubit extends Cubit<TicketNewState> {
           groupid: locator.get<UserLocator>().getGroupId(),
           requester: idRequester);
       emit(state.copyWith(idTicket: value['data']['id'], state: StateStatus.submitted));
+
+      Future.delayed(const Duration(seconds: 1), () => TicketDetailCubit.updateByMySelf = false);
       print('id created takeme ${state.idTicket}');
     }).onError((AppException error, stackTrace) async {
       if (error.errorCode != 200) {
@@ -447,7 +451,7 @@ class TicketNewCubit extends Cubit<TicketNewState> {
   }
 
 //update label
-  changeLabel({required String data, String? idLabel}) {
+  changeLabel({String? idLabel, required String data}) {
     emit(state.copyWith(label: data, state: StateStatus.success, idLabel: idLabel));
   }
 

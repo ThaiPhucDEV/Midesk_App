@@ -282,41 +282,41 @@ class _MessageViewState extends State<MessageView> {
                     maxRadius: 15.0,
                     backgroundColor: Colors.blue,
                     child: Text('+${chat.image.length - 1}', style: const TextStyle(color: kWhiteColor, fontSize: 12))))
-        ])
+        ]),
+        if (isPin)
+          RotationTransition(
+              turns: const AlwaysStoppedAnimation(45 / 360),
+              child: InkResponse(
+                  radius: 18,
+                  onTap: () {
+                    showDialog(
+                        context: context,
+                        builder: (context) => Center(
+                                child: CupertinoAlertDialog(
+                                    content: const Text(
+                                      'Bạn có muốn ghim tin này không',
+                                      style: TextStyle(fontSize: 16),
+                                    ),
+                                    actions: [
+                                  TextButton(
+                                      onPressed: () {
+                                        setState(() {
+                                          isPin = !isPin;
+                                        });
+                                        widget.onTap!();
+                                        Navigator.of(context).pop();
+                                      },
+                                      child: const Text("OK")),
+                                  TextButton(
+                                      onPressed: () {
+                                        Navigator.of(context).pop();
+                                      },
+                                      child: const Text("Cancel"))
+                                ])));
+                  },
+                  child: const Icon(FontAwesomeIcons.thumbtack, color: Colors.redAccent, size: 18.0))),
       ]),
       const SizedBox(width: 10.0),
-      if (isPin)
-        RotationTransition(
-            turns: const AlwaysStoppedAnimation(45 / 360),
-            child: InkResponse(
-                radius: 18,
-                onTap: () {
-                  showDialog(
-                      context: context,
-                      builder: (context) => Center(
-                              child: CupertinoAlertDialog(
-                                  content: const Text(
-                                    'Bạn có muốn ghim tin này không',
-                                    style: TextStyle(fontSize: 16),
-                                  ),
-                                  actions: [
-                                TextButton(
-                                    onPressed: () {
-                                      setState(() {
-                                        isPin = !isPin;
-                                      });
-                                      widget.onTap!();
-                                      Navigator.of(context).pop();
-                                    },
-                                    child: const Text("OK")),
-                                TextButton(
-                                    onPressed: () {
-                                      Navigator.of(context).pop();
-                                    },
-                                    child: const Text("Cancel"))
-                              ])));
-                },
-                child: const Icon(FontAwesomeIcons.thumbtack, color: Colors.redAccent, size: 18.0))),
       if (checkTypeChat())
         Container(
             padding: const EdgeInsets.only(left: 20, top: 10.0, bottom: 10.0),

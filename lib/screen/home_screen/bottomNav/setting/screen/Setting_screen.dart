@@ -177,9 +177,9 @@ class _SettingScreenState extends State<SettingScreen> with SipListener {
     if (MyApp.network == NetworkStatus.connect) {
       String keyDomain = PreferenceUtils.getString('keyDomain') ?? "";
       User profileUser = locator.get<UserLocator>().getUser();
-      String idGr = profileUser.data_user.groupId.toString();
+      String idAgent = profileUser.data_user.agent_id.toString();
 
-      String key = keyDomain + "_$idGr";
+      String key = keyDomain + "_$idAgent";
       print('key Scribe $key');
 
       FirebaseMessaging.instance.unsubscribeFromTopic(key).then((value) {

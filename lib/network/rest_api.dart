@@ -1,5 +1,6 @@
 // ignore_for_file: unused_local_variable, unused_element, avoid_print, prefer_typing_uninitialized_variables
 
+import 'dart:async';
 import 'dart:convert';
 import 'dart:developer';
 import 'dart:io';
@@ -35,43 +36,20 @@ class DioHttpProvider {
       baseUrl: url,
     ));
     dio!.interceptors.clear();
-    dio!.interceptors.add(
-      InterceptorsWrapper(
-        onRequest: (options, handler) async {
-          // String tokenExpired =
-          //     "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJodHRwOlwvXC9hcGktZGV2MjAyMS5taWRlc2sudm5cL2FwaVwvdjNcL2F1dGhcL2xvZ2luIiwiaWF0IjoxNjkxNzQ3MTQ4LCJleHAiOjE2OTE3NjUxNDgsIm5iZiI6MTY5MTc0NzE0OCwianRpIjoibmRpckVZUktyVUE1SEV5cyIsInN1YiI6MTAzNCwicHJ2IjoiMjNiZDVjODk0OWY2MDBhZGIzOWU3MDFjNDAwODcyZGI3YTU5NzZmNyJ9.TKMQxIk7SNLnq8M09gHfuaRuV7r-UZ9gzmmvLZneVA0";
-          try {
-            final storage = await SharedPreferences.getInstance();
-            token = storage.getString('token') ?? '';
-            if (token.isNotEmpty) {
-              options.headers['Authorization'] = 'Bearer $token';
-              print('Bearer token:: $token');
-            }
-            return handler.next(options);
-          } catch (e, stackTrace) {
-            print(' bug from onRequest $e $stackTrace');
-          }
-        },
-        onError: (DioException error, handler) async {
-          if (error.response?.statusCode == 401) {
-            SharedPreferences storage = await SharedPreferences.getInstance();
-            if (_isLoading) return;
-            refreshToken().then((value) async {
-              if (value.isNotEmpty) {
-                token = storage.getString('token') ?? '';
-                error.requestOptions.headers['Authorization'] = 'Bearer $token';
-                print('shared preferences:: token api result => $token');
-              }
-            });
-            return handler.resolve(await _retry(error.requestOptions));
-          }
-          return handler.next(error);
-        },
-        onResponse: (response, handler) {
-          return handler.next(response);
-        },
-      ),
-    );
+    dio!.interceptors.add(TokenInterceptor(
+      resolveToken: (data) {
+        return data['data']['original']['access_token'];
+      },
+      tokenKey: 'token',
+      refreshStatusCodes: [401],
+      refreshUrl: () async {
+        Map<String, dynamic>? userMap = jsonDecode(PreferenceUtils.getString("profile")!);
+        var user = User.fromJson(userMap!);
+        var id = user.data_user.agent_id;
+        return '${url}v3/auth/refresh/$id';
+      },
+      dio: dio!,
+    ));
   }
 
   Future<dynamic> dioPutRequest(
@@ -282,6 +260,7 @@ class DioHttpProvider {
       method: requestOptions.method,
       headers: requestOptions.headers,
     );
+    print('call retry');
     return dio!.request<dynamic>(requestOptions.path, data: requestOptions.data, queryParameters: requestOptions.queryParameters, options: options);
   }
 
@@ -336,5 +315,87 @@ class DioHttpProvider {
       }
     }
     return data;
+  }
+}
+
+class TokenInterceptor extends Interceptor {
+  final String tokenKey;
+  final List<int> refreshStatusCodes;
+  final Future<String> Function() refreshUrl;
+  final Dio _dio;
+  bool _isRefreshing = false;
+  String Function(Map<String, dynamic> data) resolveToken;
+  late Completer<void> _refreshCompleter;
+
+  TokenInterceptor({
+    required this.tokenKey,
+    required this.refreshStatusCodes,
+    required this.resolveToken,
+    required this.refreshUrl,
+    required Dio dio,
+  }) : _dio = dio;
+
+  Future<String?> _getToken() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getString(tokenKey);
+  }
+
+  Future<void> _saveToken(String token) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(tokenKey, token);
+  }
+
+  Future<String?> _refreshToken() async {
+    if (_isRefreshing) {
+      await _refreshCompleter.future;
+      return _getToken();
+    }
+
+    _isRefreshing = true;
+    _refreshCompleter = Completer<void>();
+
+    try {
+      final url = await refreshUrl();
+      final response = await _dio.post(url);
+      print('call api refresh ${response.data}');
+      final newToken = resolveToken(response.data);
+
+      await _saveToken(newToken);
+      _refreshCompleter.complete();
+      return newToken;
+    } catch (e) {
+      _refreshCompleter.completeError(e);
+      return null;
+    } finally {
+      _isRefreshing = false;
+    }
+  }
+
+  @override
+  void onRequest(RequestOptions options, RequestInterceptorHandler handler) async {
+    final token = await _getToken();
+    if (token != null) {
+      options.headers['Authorization'] = 'Bearer $token';
+    }
+    super.onRequest(options, handler);
+  }
+
+  @override
+  void onError(DioException err, ErrorInterceptorHandler handler) async {
+    if (refreshStatusCodes.contains(err.response?.statusCode)) {
+      final newToken = await _refreshToken();
+      if (newToken != null) {
+        final newRequest = await _retryRequest(err.requestOptions, newToken);
+        return handler.resolve(newRequest);
+      }
+    }
+    super.onError(err, handler);
+  }
+
+  Future<Response> _retryRequest(RequestOptions requestOptions, String newToken) async {
+    final newOptions = requestOptions.copyWith(
+      headers: {...requestOptions.headers, 'Authorization': 'Bearer $newToken'},
+    );
+    return _dio.fetch(newOptions);
   }
 }

@@ -961,7 +961,7 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
     print("Time current:: ${DateTime.now().millisecondsSinceEpoch}");
   }
 
-  bool updateByMySelf = false;
+  static bool updateByMySelf = false;
 //handle update ticket
   Future updateTicketAll(
       {String? title,
@@ -1325,6 +1325,8 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
       emit(state.copyWith(ticketStatus: StatusDetail.exitsTagLabel, mess: AppString.existsData('label')));
       emit(state.copyWith(ticketStatus: StatusDetail.success, currentTime: "${DateTime.now().millisecondsSinceEpoch}"));
     } else {
+      //update by my self = true
+      updateByMySelf = true;
       await ticketRepo.updateTicketRepo(id: id, data: title, idLabel: idLabel, idRequester: idRequester).then((value) {
         if (value['status'] == true) {
           emit(state.copyWith(

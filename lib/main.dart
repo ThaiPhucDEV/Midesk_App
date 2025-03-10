@@ -201,6 +201,16 @@ Future main() async {
     DeviceOrientation.portraitUp,
     DeviceOrientation.portraitDown,
   ]);
+  ErrorWidget.builder = (details) {
+    return Container(
+      alignment: Alignment.center,
+      child: Text(
+        "${details.exception}",
+        textAlign: TextAlign.center,
+        style: const TextStyle(fontSize: 10),
+      ),
+    );
+  };
   runApp(
     MultiRepositoryProvider(
         providers: [
@@ -212,7 +222,10 @@ Future main() async {
           RepositoryProvider(create: (context) => OrderRepository()),
         ],
         child: MultiBlocProvider(providers: [
-          BlocProvider<TicketsCubit>(create: (context) => TicketsCubit(TicketRepository(), SocketChat()), child: MyApp()),
+          BlocProvider<TicketsCubit>(
+            create: (context) => TicketsCubit(context.read<TicketRepository>(), SocketChat()),
+            child: const MyApp(),
+          ),
           BlocProvider<AuthenticationBloc>(create: (context) {
             // return AuthenticationBloc(
             // userRepository: context.read<UserRepository>());
@@ -247,7 +260,6 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver implements Ob
   final ticketRepo = TicketRepository();
   final socketChat = SocketChat();
   final seemoreRepo = SeemoreRepository();
-  final notifiRepo = NotificationRepo();
   // late TicketsCubit cubitTickets;
 
   Offset _offset = const Offset(100, 100); // Vị trí ban đầu
@@ -496,12 +508,13 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver implements Ob
           BlocProvider<ContactsCubit>(create: (context) => ContactsCubit(customersRepo), child: ContactScreen()),
           BlocProvider<SettingCubit>(create: (context) => SettingCubit(SettingRepo()), child: ContactScreen()),
           // BlocProvider<NotificationCubit>(create: (context) => NotificationCubit(notifiRepo, socketChat)),
-          BlocProvider<NotificationCubit>(create: (context) => NotificationCubit(notifiRepo, socketChat), child: const HomeScreen()),
+          BlocProvider<NotificationCubit>(
+              create: (context) => NotificationCubit(context.read<NotificationRepo>(), socketChat), child: const HomeScreen()),
           BlocProvider<TicketNewCubit>(
-              create: (context) => TicketNewCubit(ticketRepo: ticketRepo, socket: socketChat),
+              create: (context) => TicketNewCubit(ticketRepo: context.read<TicketRepository>(), socket: socketChat),
               child: ScreenNewTicket(newContact: const Contact.empty())),
           BlocProvider<ChatCubit>(create: (context) => ChatCubit(SocketChat()), child: TicketScreen()),
-          BlocProvider<CloseChatCubit>(create: (context) => CloseChatCubit(TicketRepository(), socketChat), child: ScreenCloseChat()),
+          BlocProvider<CloseChatCubit>(create: (context) => CloseChatCubit(ticketRepo, socketChat), child: ScreenCloseChat()),
           BlocProvider<ContactNewCubit>(create: (context) => ContactNewCubit(customersRepo), child: const ScreenNewContact()),
           BlocProvider<ChartCubit>(create: (context) => ChartCubit(SettingRepo())),
           BlocProvider<TicketNewCubit>(create: (context) => TicketNewCubit(ticketRepo: ticketRepo, socket: socketChat), child: const HomeScreen()),
