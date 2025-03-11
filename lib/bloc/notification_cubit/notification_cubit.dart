@@ -36,7 +36,7 @@ class NotificationCubit extends Cubit<NotificationState> {
         } else {
           emit(state.copyWith(state: StateNotifiCation.success, canLoadmore: true));
         }
-        List<DataNotification> newData = (value['data'] as List).map((e) => DataNotification.fromJson(e)).toList();
+        List<DataNotification> newData = parseJsonNotify(value);
 
         emit(state.copyWith(state: StateNotifiCation.success, notifications: newData, countUnread: value['countUnread'] as int));
       }).onError((String error, stackTrace) {
@@ -45,6 +45,11 @@ class NotificationCubit extends Cubit<NotificationState> {
     } on AppException catch (e) {
       tryCatchError(e);
     }
+  }
+
+  List<DataNotification> parseJsonNotify(value) {
+    List<DataNotification> newData = (value['data'] as List).map((e) => DataNotification.fromJson(e)).toList();
+    return newData;
   }
 
 //close,open dialog
@@ -85,7 +90,7 @@ class NotificationCubit extends Cubit<NotificationState> {
       int lengthTotal = value['total'];
       int lengthTo = value['to'] ?? value['total'];
 
-      List<DataNotification> newData = (value['data'] as List).map((e) => DataNotification.fromJson(e)).toList();
+      List<DataNotification> newData = parseJsonNotify(value);
 
       emit(state.copyWith(
           canLoadmore: true,
@@ -128,7 +133,7 @@ class NotificationCubit extends Cubit<NotificationState> {
 // mask read for 1 item
   Future maskReadCubit({required int id, required int idNoti}) async {
     var a = await repo.maskReadRepo(idUser: id, idNoti: idNoti);
-    print("a.toString()" + a.toString());
+    print("maskReadCubit $a");
 
     // emit(state.copyWith(state: StateNotifiCation.loaded));
   }

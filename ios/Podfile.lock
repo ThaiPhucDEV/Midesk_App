@@ -134,7 +134,7 @@ PODS:
     - Flutter
   - just_audio (0.0.1):
     - Flutter
-  - mitek_callkeep (0.3.0):
+  - mitek_callkeep (1.2.2):
     - CryptoSwift
     - Flutter
   - nanopb (2.30910.0):
@@ -313,7 +313,7 @@ SPEC CHECKSUMS:
   image_picker_ios: 99dfe1854b4fa34d0364e74a78448a0151025425
   isar_flutter_libs: b69f437aeab9c521821c3f376198c4371fa21073
   just_audio: baa7252489dbcf47a4c7cc9ca663e9661c99aafa
-  mitek_callkeep: a67381b0e04f5123bbc1961e55d9baeaed46bc9c
+  mitek_callkeep: 321020427decbe36b9735a1a97b40b7a51224493
   nanopb: 438bc412db1928dac798aa6fd75726007be04262
   open_file_plus: 05737718530c14cf02868e3b7754d7fe4df76d8b
   OrderedSet: aaeb196f7fef5a9edf55d89760da9176ad40b93c

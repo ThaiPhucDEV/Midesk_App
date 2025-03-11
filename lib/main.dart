@@ -201,16 +201,8 @@ Future main() async {
     DeviceOrientation.portraitUp,
     DeviceOrientation.portraitDown,
   ]);
-  ErrorWidget.builder = (details) {
-    return Container(
-      alignment: Alignment.center,
-      child: Text(
-        "${details.exception}",
-        textAlign: TextAlign.center,
-        style: const TextStyle(fontSize: 10),
-      ),
-    );
-  };
+  //custom error widget
+  errorWidget();
   runApp(
     MultiRepositoryProvider(
         providers: [
@@ -233,6 +225,17 @@ Future main() async {
           })
         ], child: const MyApp())),
   );
+}
+
+errorWidget() {
+  return ErrorWidget.builder = (details) => Container(
+        alignment: Alignment.center,
+        child: Text(
+          "${details.exception}",
+          textAlign: TextAlign.center,
+          style: const TextStyle(fontSize: 14),
+        ),
+      );
 }
 
 class MyApp extends StatefulWidget {

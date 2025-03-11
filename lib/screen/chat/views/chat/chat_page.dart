@@ -245,9 +245,9 @@ class ChatPageChild extends State<ChatPage> {
                       final indices = itemPositionsListener.itemPositions.value.map((position) => position.index).toList();
                       if (indices.contains(0)) {
                         if (state.chatMessage.first.reply == 0) {
-                          _cubit.resetSentWidget(0, null);
+                          _cubit.resetWidgetSent(0, null);
                         } else {
-                          _cubit.resetSentWidget(1, null);
+                          _cubit.resetWidgetSent(1, null);
                         }
 
                         print('Đã cuộn đến đầu danh sách');
@@ -255,7 +255,7 @@ class ChatPageChild extends State<ChatPage> {
                     } else if (notification.direction == ScrollDirection.reverse) {
                       print("REVERSE");
                       setState(() => onScrollController = true);
-                      _cubit.resetSentWidget(0, false);
+                      _cubit.resetWidgetSent(0, false);
                     }
                     return true;
                   },
@@ -877,7 +877,7 @@ class ChatPageChild extends State<ChatPage> {
                                                                               curve: Curves.easeOut);
                                                                           Navigator.pop(context);
                                                                         }
-                                                                        _cubit.resetSentWidget(0, false);
+                                                                        _cubit.resetWidgetSent(0, false);
                                                                       })
                                                               ])),
                                                         Container(height: 20)

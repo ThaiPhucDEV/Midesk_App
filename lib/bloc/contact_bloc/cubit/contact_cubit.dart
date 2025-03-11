@@ -55,7 +55,7 @@ class ContactsCubit extends Cubit<ContactsState> {
       page = 1;
     }
     await contactsRepo.fetchContacts(search: name, page: page).then((value) {
-      List<DataContacts> data = value['data']['data'] != null ? (value['data']['data'] as List).map((e) => DataContacts.fromJson(e)).toList() : [];
+      List<DataContacts> data = parseContact(value);
       if (isLoadMore) {
         emit(state.copyWith(listSearchMerge: [...state.listSearchMerge, ...data], status: StateContact.success));
       } else {
@@ -454,8 +454,7 @@ class ContactsCubit extends Cubit<ContactsState> {
       if (state.canLoadmore == false) return;
       emit(state.copyWith(page: state.page + 1));
       await contactsRepo.fetchContacts(page: state.page, search: data).then((value) {
-        var newData = value['data']['data'] != null ? (value['data']['data'] as List).map((e) => DataContacts.fromJson(e)).toList() : [];
-
+        List<DataContacts> newData = parseContact(value);
         int lengthTotal = value['data']['total'];
         int lengthTo = value['data']['to'] ?? value['data']['total'];
 
@@ -509,8 +508,7 @@ class ContactsCubit extends Cubit<ContactsState> {
       await contactsRepo.fetchContacts(page: page).then((value) {
         int lengthTotal = value['data']['total'] ?? 0;
         int lengthTo = value['data']['to'] ?? 0;
-        List<DataContacts> data = value['data']['data'] != null ? (value['data']['data'] as List).map((e) => DataContacts.fromJson(e)).toList() : [];
-
+        List<DataContacts> data = parseContact(value);
         dataBackup = data;
 
         (lengthTo == lengthTotal) ? emit(state.copyWith(canLoadmore: false)) : emit(state.copyWith(canLoadmore: true));
@@ -526,6 +524,11 @@ class ContactsCubit extends Cubit<ContactsState> {
     //   Contacts data = await IsarService().getAllContacts();
     //   emit(state.copyWith(status: StateContact.success, contacts: data.data, message: 'success'));
     // }
+  }
+
+  List<DataContacts> parseContact(value) {
+    List<DataContacts> data = value['data']['data'] != null ? (value['data']['data'] as List).map((e) => DataContacts.fromJson(e)).toList() : [];
+    return data;
   }
 
 //close , open dialog
@@ -616,7 +619,7 @@ class ContactsCubit extends Cubit<ContactsState> {
       await contactsRepo.fetchContacts(search: data, page: state.page).then((value) {
         int lengthTo = 0;
         int lengthTotal = 0;
-        var newValue = (value['data']['data'] as List).map((e) => DataContacts.fromJson(e)).toList();
+        List<DataContacts> newValue = parseContact(value);
         if (value['data']['to'] == null || value['data']['total'] == null || value['data'] == null) {
           lengthTo = 0;
           lengthTotal = 0;

@@ -917,22 +917,6 @@ class TicketRepository {
     }
   }
 
-  Future deleteEventRepo(String id) async {
-    try {
-      return await api.deleteEvent(id);
-    } on AppException catch (e) {
-      return Future.error(e);
-    }
-  }
-
-  updateEventRepo(NewEvent data) async {
-    try {
-      await api.updateEvent(data);
-    } on AppException catch (e) {
-      return Future.error(e);
-    }
-  }
-
   Future getContactByPhone(String phone) async {
     try {
       return await api.getContactByPhone(phone);
