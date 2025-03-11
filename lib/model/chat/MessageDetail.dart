@@ -535,6 +535,7 @@ class LinkImages {
   }
 }
 
+//this is model Data , it used to Convert data from key "data" in json from Api
 @Collection()
 class Data {
   final ChatContact chatContact;

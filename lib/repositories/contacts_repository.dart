@@ -2,6 +2,7 @@
 
 import 'dart:async';
 import 'dart:developer';
+import 'package:flutter/foundation.dart';
 import 'package:midesk/model/chat/MessageDetail.dart';
 import 'package:midesk/model/home/contacts/ZaloID.dart';
 import 'package:midesk/model/order/ProfileCustomer.dart';
@@ -94,9 +95,7 @@ class ContactsRepo {
       if (type == TypeContact.fromChat || type == TypeContact.fromMain) {
         return Contact.fromJson(rs['data']);
       } else {
-        var dd = ProfileCustomer.convertChatContact(ProfileCustomer.fromJson(rs['data']));
-        log('dd32 $dd');
-        return dd;
+        return compute(convertChatContact, rs);
       }
     } on AppException catch (e) {
       return Future.error(e);
@@ -112,6 +111,10 @@ class ContactsRepo {
     // } on UnauthorisedException catch (e) {
     //   return Future.error(e.toString());
     // }
+  }
+
+  static Contact convertChatContact(Map<String, dynamic> rs) {
+    return ProfileCustomer.convertChatContact(ProfileCustomer.fromJson(rs['data']));
   }
 
   Future<List<Relation>> getRelationships() async {
