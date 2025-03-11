@@ -46,6 +46,8 @@ class TranslateError {
         return translation(context).contactDontExists;
       case "NoPermission":
         return translation(context).noPermission;
+      case "Create Failed":
+        return translation(context).alertCreateTicketFail;
       default:
         return input;
     }

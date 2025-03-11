@@ -170,6 +170,7 @@ class TicketRepository {
             idTag: idTag,
             idLabel: idLabel)
         .onError((AppException error, stackTrace) {
+      print('error create ticket ${error.message}');
       return Future.error(error);
     });
   }

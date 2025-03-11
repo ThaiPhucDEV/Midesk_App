@@ -44,13 +44,16 @@ class ContactScreen extends StatefulWidget {
   State<ContactScreen> createState() => _ContactScreenState();
 }
 
-class _ContactScreenState extends State<ContactScreen> {
+class _ContactScreenState extends State<ContactScreen> with AutomaticKeepAliveClientMixin {
   late ContactsCubit _cubit;
   final myFocusNode = FocusNode();
   // final Authorize authorize = Authorize();
   TextEditingController _controller = TextEditingController();
   final TextEditingController _controllerSearchMerge = TextEditingController();
   final ScrollController mergeScrollController = ScrollController();
+
+  @override
+  bool get wantKeepAlive => true;
   @override
   void initState() {
     // authorize.init(locator.get<UserLocator>().getUserMap());

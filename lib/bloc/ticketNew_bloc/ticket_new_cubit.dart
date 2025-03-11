@@ -303,7 +303,7 @@ class TicketNewCubit extends Cubit<TicketNewState> {
             idTag: idTag,
             idLabel: idLabel)
         .then((value) {
-      // print('DATA CREATED ${value['data']['id']}');
+      TicketDetailCubit.updateByMySelf = true;
       socket.connect();
       socket.sendInsertTicket(
           idAssigne: idAssign.toString(),
@@ -311,10 +311,13 @@ class TicketNewCubit extends Cubit<TicketNewState> {
           groupid: locator.get<UserLocator>().getGroupId(),
           requester: contact.id);
       emit(state.copyWith(idTicket: value['data']['id'], state: StateStatus.submitted));
-      print('id created ${state.idTicket}');
+      Future.delayed(const Duration(seconds: 1), () => TicketDetailCubit.updateByMySelf = false);
     }).onError((AppException error, stackTrace) async {
+      if (error.errorCode == 500) {
+        emit(state.copyWith(message: "Create Failed", state: StateStatus.appException));
+        return;
+      }
       if (error.errorCode != 200) {
-        var isConnect = await NetWorkService.listenConnect();
         if (MyApp.network == NetworkStatus.connect) {
           emit(state.copyWith(message: 'New creation failed, please try again!', state: StateStatus.failure));
         } else {
