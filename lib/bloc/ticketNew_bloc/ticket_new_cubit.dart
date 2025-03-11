@@ -172,7 +172,7 @@ class TicketNewCubit extends Cubit<TicketNewState> {
   }
 
 //reset data of macros
-  resetMacros() {
+  void resetMacros() {
     emit(state.copyWith(
         state: StateStatus.success,
         title: '',
@@ -185,7 +185,7 @@ class TicketNewCubit extends Cubit<TicketNewState> {
   }
 
 //on upate macros
-  onUpdateMacro(Macros data) async {
+  Future<void> onUpdateMacro(Macros data) async {
     for (var i in state.macros) {
       log("select macro ${state.dataMic.action.type}");
       if (i.macros == data) {
@@ -213,16 +213,6 @@ class TicketNewCubit extends Cubit<TicketNewState> {
   initDropdownMacros() {
     Macros data = Macros(action: ActionMacro(type: 'public_reply', value: ""));
     emit(state.copyWith(state: StateStatus.success, dataMic: data));
-  }
-
-//control send file
-  sendFileToServe(int id) async {
-    var dataImage = state.images;
-    var value = state.files;
-    emit(state.copyWith(state: StateStatus.loadingImage));
-    await ticketRepo.uploadImage(dataImage, id);
-    await ticketRepo.uploadFile(value, id);
-    emit(state.copyWith(state: StateStatus.success));
   }
 
 //handle images after pick
@@ -255,15 +245,13 @@ class TicketNewCubit extends Cubit<TicketNewState> {
   }
 
 //update state send or not send
-  isSend(bool isSend) {
-    emit(state.copyWith(isSend: isSend, state: StateStatus.success));
-  }
+  isSend(bool isSend) => emit(state.copyWith(isSend: isSend, state: StateStatus.success));
 
 //init data for screen
   initialScreen() async {
     try {
       emit(state.copyWith(state: StateStatus.loading));
-      getCategorysCubit();
+      getCategoryCubit();
       getLabelsCubit();
       getTags();
     } on AppException catch (e) {
@@ -272,9 +260,7 @@ class TicketNewCubit extends Cubit<TicketNewState> {
   }
 
   //update kind send , public or private
-  onUpdateKindSend({required bool value}) {
-    emit(state.copyWith(checkKindSend: value));
-  }
+  onUpdateKindSend({required bool value}) => emit(state.copyWith(checkKindSend: value));
 
   //create ticket
   Future createTicket(
@@ -436,40 +422,25 @@ class TicketNewCubit extends Cubit<TicketNewState> {
   }
 
 //update priority
-  onUpdatePriority(String data) {
-    emit(state.copyWith(dbPriority: data, state: StateStatus.success));
-  }
+  onUpdatePriority(String data) => emit(state.copyWith(dbPriority: data, state: StateStatus.success));
 
 //update Label
-  onUpdateIdLabel({String id = ''}) {
-    emit(state.copyWith(idLabel: id));
-  }
-
-//update Label
-  changeIdPriority(int data) {
-    emit(state.copyWith(dbPriorityNumber: data, state: StateStatus.success));
-  }
+  void changeIdPriority(int data) => emit(state.copyWith(dbPriorityNumber: data, state: StateStatus.success));
 
 //update label
-  changeLabel({String? idLabel, required String data}) {
-    emit(state.copyWith(label: data, state: StateStatus.success, idLabel: idLabel));
-  }
+  void changeLabel({String? idLabel, required String data}) => emit(state.copyWith(label: data, state: StateStatus.success, idLabel: idLabel));
 
 //update Tag
-  onUpdateTag({required String data, String? idTag, required String colorTag}) {
-    print(idTag.toString());
-    emit(state.copyWith(tag: data, state: StateStatus.success, idTag: idTag, colorTag: colorTag));
-  }
+  void onUpdateTag({required String data, String? idTag, required String colorTag}) =>
+      emit(state.copyWith(tag: data, state: StateStatus.success, idTag: idTag, colorTag: colorTag));
 
 //update Requester
-  onUpdateRequester({String? requester, String? phone, int? idRequest, String? email, int? parentId}) {
-    emit(state.copyWith(request: requester, parentId: parentId, state: StateStatus.success, phone: phone, email: email, idRequester: idRequest));
-  }
+  void onUpdateRequester({String? requester, String? phone, int? idRequest, String? email, int? parentId}) =>
+      emit(state.copyWith(request: requester, parentId: parentId, state: StateStatus.success, phone: phone, email: email, idRequester: idRequest));
 
 //update Category
-  changeCategory({required String data, String? idcate}) async {
-    emit(state.copyWith(category: data, state: StateStatus.success, idCategory: idcate));
-  }
+  changeCategory({required String data, String? idcate}) async =>
+      emit(state.copyWith(category: data, state: StateStatus.success, idCategory: idcate));
 
 //handle category
   Future onTapCategoryCubit(String data, String id) async {
@@ -481,19 +452,7 @@ class TicketNewCubit extends Cubit<TicketNewState> {
   }
 
 //clear selected category
-  removeSelectedCategories() {
-    emit(state.copyWith(onTapCategory: [], tabLevel: 1));
-  }
-
-  // Future getTags() async {
-  //   await ticketRepo.getTagsRepo().then((value) async {
-  //     emit(state.copyWith(state: StateStatus.loadingData));
-  //     await IsarService().saveTagToLocal(value);
-  //     var data = await IsarService().getAllTag();
-  //     print('DATA SAVE TAGS LOCAL $data');
-  //     emit(state.copyWith(state: StateStatus.success, tags: data));
-  //   });
-  // }
+  void removeSelectedCategories() => emit(state.copyWith(onTapCategory: [], tabLevel: 1));
 
   //get agent by department
   Future fetchAgentByDepartmentsCubit({required int id}) async {
@@ -515,14 +474,7 @@ class TicketNewCubit extends Cubit<TicketNewState> {
   }
 
 //update assignee
-  onUpdateAssign({required String data, int? id}) {
-    emit(state.copyWith(department: data, state: StateStatus.success, idAgentDepartment: id));
-  }
-
-//update IdRequester
-  onUpdateIdRequester({required int idRequest}) {
-    emit(state.copyWith(idRequester: idRequest));
-  }
+  void onUpdateAssign({required String data, int? id}) => emit(state.copyWith(department: data, state: StateStatus.success, idAgentDepartment: id));
 
 //handle action create new requester
   Future createRequester(DataContacts contact) async {
@@ -590,11 +542,11 @@ class TicketNewCubit extends Cubit<TicketNewState> {
   }
 
   // get categories
-  Future getCategorysCubit({int idParent = 0, String data = ''}) async {
+  Future getCategoryCubit({int idParent = 0, String data = ''}) async {
     var readData = await CategorySerivce().readFile();
     print('data read file ${readData}');
     if (readData.isEmpty) {
-      return await ticketRepo.getCategorys(idParent: idParent).then((value) async {
+      return await ticketRepo.getCategory(idParent: idParent).then((value) async {
         List<NestedCategoryItem> data = value;
         await CategorySerivce().writeFile(data);
         var readData = await CategorySerivce().readFile();

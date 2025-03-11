@@ -967,9 +967,9 @@ class _ScreenTicketDetailState extends State<ScreenTicketDetail> {
     return newSt;
   }
 
+// clear Macros
   void clearMacros(TicketDetailState state) async {
     _cubit.resetMacros();
-
     // controller.disable();
     await _cubit.clearHtml().then((value) {
       if (state.dataMic.action.type == 'public_reply_template') {
@@ -1080,6 +1080,7 @@ class _ScreenTicketDetailState extends State<ScreenTicketDetail> {
         });
   }
 
+  //widget dialog subject
   dialogSubject(BuildContext context, TicketDetailState state) {
     showDialog(
         context: context,
@@ -1148,13 +1149,10 @@ class _ScreenTicketDetailState extends State<ScreenTicketDetail> {
         });
   }
 
-  enableEdit() {
-    return Authorize().IsEdit('timeline');
-  }
-
-  checkPerDelete() {
-    return Authorize().IsDelete('timeline');
-  }
+//check permission edit
+  enableEdit() => Authorize().IsEdit('timeline');
+//check permission delete
+  checkPerDelete() => Authorize().IsDelete('timeline');
 
   bool callAPI = false;
   void handleOneTapCategory(TicketDetailState state) async {
@@ -1164,16 +1162,18 @@ class _ScreenTicketDetailState extends State<ScreenTicketDetail> {
         List<NestedCategoryItem> list = await _cubit.getCategorysCubit();
         List<NestedCategoryItem> nestedMenuItems = list;
         // ignore: use_build_context_synchronously
-        showDialog(
-            context: context,
-            builder: (context) {
-              return BlocProvider.value(
-                  value: _cubit,
-                  child: NestedCategoryPage(
-                    menuItems: nestedMenuItems,
-                    state: state,
-                  ));
-            });
+        if (mounted) {
+          showDialog(
+              context: context,
+              builder: (context) {
+                return BlocProvider.value(
+                    value: _cubit,
+                    child: NestedCategoryPage(
+                      menuItems: nestedMenuItems,
+                      state: state,
+                    ));
+              });
+        }
       } catch (e) {
         print(e.toString());
       } finally {
@@ -1493,8 +1493,6 @@ class _ScreenTicketDetailState extends State<ScreenTicketDetail> {
     _cubit.loadingImages(dataImage);
     // return dataImage;
   }
-
-  // print("this is data of image list" + dataImage.toString());
 
   Future getImageFromCamera() async {
     try {
@@ -1975,34 +1973,13 @@ class _ScreenTicketDetailState extends State<ScreenTicketDetail> {
     }
   }
 
-  //
-  // await TicketsCubit.getContactByPhone(phone).then((value) {
-  // var data = (value['data']['data'] as List).map((e) => DataContacts.fromJson(e)).toList();
-  // String nameContact = data.first.fullname;
-  // log('nameContact ${data.first.fullname}');
-  // Navigator.push(
-  // context,
-  // MaterialPageRoute(
-  // builder: (context) => CallingPage(isCallOut: true, extension: phone, displayName: data.isNotEmpty ? nameContact : phone)))
-  //     .whenComplete(() {
-  // CallingPageState.isOpenTicket = false;
-  // CallingPageState.callCubit.disposeWave();
-  // Navigator.of(context).pop();
-  // });
-  // });
   Future validateAndCall(String phone, String name) async {
     if (SipCubit.instance.helper.registered) {
       CallingPageState.isOpenTicket = true;
       // return CallingPage(isCallOut: true, extension: phone, displayName: name);
       var arg = ArgCallingPage(displayName: name, isCallOut: true, extension: phone);
       Navigator.pushNamed(context, RoutePaths.screen_callingPage, arguments: arg).whenComplete(() {
-        // CallingPageState.isOpenTicket = false;
         CallingPageState.callCubit.disposeWave();
-        // if (!SipCubit.isNewScreen) {
-        //   // Navigator.of(context).popUntil((route) => route.isFirst);
-        //   print('newscreen');
-        // }
-        // Navigator.of(context).pop();
       });
     } else {
       Navigator.pop(context);
@@ -2137,13 +2114,7 @@ class _ScreenTicketDetailState extends State<ScreenTicketDetail> {
               print(state.ticket.status);
             },
             builder: (context, state) {
-              print('issend ${state.isSend}');
-              // if (state.ticketstatus == StatusDetail.loadingImage) {
-              //   return buildLoadingImage(context, state);
-              // }
               if (state.ticketStatus == StatusDetail.loading) {
-                // return buildLoading(context, state);
-                // return LoadingShimmer.loadingShimmer(type: TypeLoading.tickdetail);
                 return Scaffold(
                     appBar: AppBar(
                       elevation: 0,

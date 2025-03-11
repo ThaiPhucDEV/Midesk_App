@@ -763,7 +763,7 @@ class TicketRepository {
   }
 
   //get category
-  Future<List<NestedCategoryItem>> getCategorys({int idParent = 0, String name = ''}) async {
+  Future<List<NestedCategoryItem>> getCategory({int idParent = 0, String name = ''}) async {
     try {
       var data = await api.getCategorys(idParent: idParent);
       if (data['status'] == true) {
