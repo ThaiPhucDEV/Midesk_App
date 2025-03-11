@@ -31,21 +31,6 @@ class SettingCubit extends Cubit<SettingState> {
 
 //try catch error
   void tryCatchError(AppException e) {
-    // on TimeOutException {
-    //   return Future.error(AppString.textInternetFail);
-    // } on BadRequestException {
-    //   return Future.error('Data already exists!');
-    // } on ManyRequestException {
-    //   return Future.error('Many requester to server');
-    // } on PageNotFoundException {
-    //   //old pass equal new pass
-    //   return Future.error('Please check old password and new password');
-    // } on UnauthorisedException {
-    //   return Future.error('The new password cannot be the same as the old password');
-    // } on SyntaxRequestException {
-    //   return Future.error(
-    //       'Character length error! Characters must be more than 6');
-    // }
     if (e is TimeOutException) {
       // emit(state.copyWith(status: StatusSetting.updateFailed, message: 'TimeOutException'));
     } else if (e is PageNotFoundException) {

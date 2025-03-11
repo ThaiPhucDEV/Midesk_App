@@ -54,11 +54,6 @@ class TicketsCubit extends Cubit<TicketsState> {
 //Search contact //Call this function when there are incoming and outgoing calls
   static Future getContactByPhone(String phone) async => await TicketRepository().getContactByPhone(phone);
 
-  //add float button call
-  updateButtonCall(bool data) {
-    emit(state.copyWith(addButtonCall: data, status: StateStatus.success));
-  }
-
 //delete multiple tickets
   Future removeMultipleTicket() async {
     try {
@@ -70,11 +65,6 @@ class TicketsCubit extends Cubit<TicketsState> {
           data.removeWhere((e) => e.id.toString() == item);
           IsarService().deleteDetailTicket(int.parse(item));
         }
-        // changeTicketFilter(
-        //     refresh: false,
-        //     userMap: locator.get<UserLocator>().getUser(),
-        //     assigneeId: id.toString(),
-        //     filters: TicketsCubit.valueFilterSelected);
         getTotalTicketCubit();
         emit(state.copyWith(status: StateStatus.success, tickets: data));
         emit(state.copyWith(status: StateStatus.deleteSucces, message: 'delete ticket'));
@@ -85,9 +75,7 @@ class TicketsCubit extends Cubit<TicketsState> {
   }
 
   //reset state of cubit
-  void resetState() {
-    emit(TicketsState());
-  }
+  void resetState() => emit(TicketsState());
 
   //clear and reset Pin //remove  local database
   void resetPin() {
@@ -148,9 +136,7 @@ class TicketsCubit extends Cubit<TicketsState> {
   List dataTotal = [];
 
   /// dispose socket
-  void closeSocketChat() {
-    socket.disposes();
-  }
+  void closeSocketChat() => socket.disposes();
 
   //initial socket
   void initSocket() {
@@ -197,11 +183,6 @@ class TicketsCubit extends Cubit<TicketsState> {
           String idTicket = p0['ticketid'];
           await IsarService().restoreTicket(int.parse(idTicket));
         }
-        // List idTicket = p0['ticketid'] as List;
-        // for (String item in idTicket) {
-        //  await IsarService().restoreTicket(int.parse(item));
-        // }
-
         fetchTickets(
             refresh: false,
             filter: valueFilterSelected,
@@ -278,9 +259,7 @@ class TicketsCubit extends Cubit<TicketsState> {
   }
 
   //hide time
-  void isHideTime(bool data) {
-    emit(state.copyWith(hideTime: data));
-  }
+  void isHideTime(bool data) => emit(state.copyWith(hideTime: data));
 
   //init pin if there is data
   initialPinTicket() {
@@ -449,19 +428,6 @@ class TicketsCubit extends Cubit<TicketsState> {
 
 //insert item to pin
   addItemToPin(Tickets ticket) {
-    // List<Tickets> data = state.tickets.toList();
-    // data.remove(ticket);
-    // data.insert(0, ticket);
-    // state.isPin = true;
-    // Future.delayed(const Duration(seconds: 3), () {
-    //   emit(state.copyWith(isPin: false));
-    // });
-    // emit(state.copyWith(
-    //     tickets: data,
-    //     // isPin: state.isPin,
-    //     isPinTicket: ticket,
-    //     showPin: state.showPin = true,
-    //     status: StateStatus.success));
     PreferenceUtils.setInt('deleteTicket', ticket.isDeleted);
     PreferenceUtils.setString('titleTicketPin', ticket.title);
     PreferenceUtils.setInt('idTicketPin', ticket.id);
@@ -523,8 +489,8 @@ class TicketsCubit extends Cubit<TicketsState> {
     final currentTime = DateTime.now().millisecondsSinceEpoch;
     final timeDiff = currentTime - lastCallTime; // Khoảng cách thời gian (ms)
 
-    // 2 phút = 2 * 60 * 1000 ms
-    return timeDiff >= 1 * 60 * 1000;
+    // 3 phút = 3 * 60 * 1000 ms
+    return timeDiff >= 3 * 60 * 1000;
   }
 
   static List<int> idFollows = [];
@@ -641,14 +607,10 @@ class TicketsCubit extends Cubit<TicketsState> {
     emit(state.copyWith(status: StateStatus.success));
   }
 
-  onUpdateDepartmentName({String? data, String? agentName}) {
-    emit(state.copyWith(status: StateStatus.success, department: data, agent: agentName));
-  }
+  onUpdateDepartmentName({String? data, String? agentName}) => emit(state.copyWith(status: StateStatus.success, department: data, agent: agentName));
 
 //change id contact
-  onUpdateIdContact(int id) {
-    emit(state.copyWith(idcontact: id));
-  }
+  onUpdateIdContact(int id) => emit(state.copyWith(idcontact: id));
 
 //no loading
   Future loadTicketBack({required int id, TicketsFilter? filters}) async {
@@ -658,15 +620,6 @@ class TicketsCubit extends Cubit<TicketsState> {
       var data = (resultTickets['data']['data'] as List).map((e) => Tickets.fromRawJson(e)).toList();
       emit(state.copyWith(tickets: data, status: StateStatus.success, dataTotal: resultTotal['data']['data2']));
     }
-  }
-
-  // get ticket by agent //assign_agent<=>26,assign_team<like>79
-  Future getTicketByAgentCubit({required int idAgent, required int idDepartment}) async {
-    idSelectedAgent = idAgent;
-    emit(state.copyWith(status: StateStatus.loading));
-    var data = await repository.getTicketByAgent(idAgent: idAgent, idDepartment: idDepartment);
-    var value = (data['data']['data'] as List).map((e) => Tickets.fromRawJson(e)).toList();
-    emit(state.copyWith(tickets: value, status: StateStatus.success));
   }
 
 //get agents by department
@@ -721,9 +674,6 @@ class TicketsCubit extends Cubit<TicketsState> {
       }
     } on AppException catch (e) {
       tryCatchError(e);
-      // if (e is TimeOutException) {
-      //   emit(state.copyWith(status: StateStatus.timeOutRequest, message: 'TimeOutException'));
-      // }
     }
   }
 
@@ -895,9 +845,7 @@ class TicketsCubit extends Cubit<TicketsState> {
   }
 
 //notify create ticket when offline
-  void alertCreateTicketOff() {
-    emit(state.copyWith(status: StateStatus.createTicketOff, message: 'createTicketOff'));
-  }
+  void alertCreateTicketOff() => emit(state.copyWith(status: StateStatus.createTicketOff, message: 'createTicketOff'));
 
 //update filter
   changeFilter({FilterTicketStatus? filterTicketStatus, FilterTimeTicketContact? filterTimeTicketContact}) {
@@ -1021,9 +969,7 @@ class TicketsCubit extends Cubit<TicketsState> {
         }
       }
     }
-    if (close) {
-      emit(state.copyWith(status: StateStatus.success, lengthMerge: false));
-    }
+    if (close) emit(state.copyWith(status: StateStatus.success, lengthMerge: false));
   }
 
   List<Tickets> newData = [];
@@ -1049,11 +995,6 @@ class TicketsCubit extends Cubit<TicketsState> {
       ));
     }
   }
-
-//update drop down
-//   void onUpdateDropDown() {
-//     // emit(state.copyWith(status: StateStatus.success));
-//   }
 
 //handle parse json to list ticket
   List<Tickets> parseJsonToList(String jsonString) {

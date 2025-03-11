@@ -41,7 +41,7 @@ class _ItemPriorityState extends State<ItemPriority> {
   Widget item({required String value, required Color color}) {
     return Container(
         decoration: BoxDecoration(
-            borderRadius: const BorderRadius.all(Radius.circular(15.0)), border: Border.all(color: FunctionCommon().colorPriotiry(value))),
+            borderRadius: const BorderRadius.all(Radius.circular(15.0)), border: Border.all(color: FunctionCommon().colorPriority(value))),
         padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 1.0),
         child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 8.0),

@@ -515,6 +515,7 @@ class _InputMessage extends State<ChatTextInput> {
                   ),
                   itemBottomSheet(
                       onData: () {
+                        SipCubit.instance.isOpenInFile = true;
                         getImagePicker().then((data) {
                           if (!data) {
                             Navigator.pop(context);
