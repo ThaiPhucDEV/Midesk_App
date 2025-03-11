@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:developer';
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
+import 'package:flutter/foundation.dart';
 import 'package:midesk/model/home/contacts/contacts.dart';
 import 'package:midesk/model/home/contacts/ticket_contact.dart';
 import 'package:midesk/model/home/ticket/ticket/channel1.dart';
@@ -400,14 +401,14 @@ class TicketsCubit extends Cubit<TicketsState> {
           date: (startDate != null) ? "$startDate<=>$endDate" : null,
           isSelectDateMost: (startDateMost != null) ? "$startDateMost<=>$endDateMost" : null,
           isSelectNoDateMost: (startNoDateMost != null) ? "$startNoDateMost<=>$endNoDateMost" : null);
-      List<Tickets> dataNew = data['data']['data'] != null ? (data['data']['data'] as List).map((e) => Tickets.fromRawJson(e)).toList() : [];
+      List<Tickets> newTickets = parseTicket(data);
       // IsarService().saveAllTickets(dataNew);
 
       int lengthTotal = data['data']['total'] ?? 0;
       int lengthTo = data['data']['to'] ?? lengthTotal;
 
       emit(state.copyWith(
-          canLoadmore: true, page: state.page, tickets: [...state.tickets, ...dataNew], status: StateStatus.success, filter: state.filter));
+          canLoadmore: true, page: state.page, tickets: [...state.tickets, ...newTickets], status: StateStatus.success, filter: state.filter));
       if (lengthTo == lengthTotal) {
         emit(state.copyWith(canLoadmore: false));
       } else {
@@ -832,7 +833,7 @@ class TicketsCubit extends Cubit<TicketsState> {
               isSelectNoDateMost: (isSelectNoDateMost != null) ? "$startNoDateMost<=>$endNoDateMost" : null,
               date: (startDate != null) ? "$startDate<=>$endDate" : null)
           .then((value) {
-        List<Tickets>? data2 = value['data']['data'] != null ? (value['data']['data'] as List).map((e) => Tickets.fromRawJson(e)).toList() : [];
+        List<Tickets>? data2 = parseTicket(value);
         // IsarService().saveAllTickets(data2);
         int lengthTo = value['data']['to'] ?? value['data']['total'];
         int lengthTotal = value['data']['total'] ?? 0;
@@ -865,6 +866,11 @@ class TicketsCubit extends Cubit<TicketsState> {
     } on AppException catch (e) {
       tryCatchError(e, alert: true);
     }
+  }
+
+  static List<Tickets> parseTicket(value) {
+    List<Tickets> dd = value['data']['data'] != null ? (value['data']['data'] as List).map((e) => Tickets.fromRawJson(e)).toList() : [];
+    return dd;
   }
 
 //try catch error

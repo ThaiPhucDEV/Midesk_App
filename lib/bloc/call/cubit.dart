@@ -231,7 +231,7 @@ class CallCubit extends Cubit<AppCallState> implements MiFoneHelperListener {
 
   @override
   Future<void> close() {
-    print("DA DONG CIUBUT");
+    print("DA DONG CUBIT");
     SipCubit.instance.helper.removeMiFoneHelperListener(this);
     return super.close();
   }

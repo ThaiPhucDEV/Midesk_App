@@ -114,7 +114,7 @@ class _NotifiScreenState extends State<NotifiScreen> {
                 color: Colors.black26.withOpacity(0.2),
                 child: CupertinoAlertDialog(
                   title: Text(FunctionCommon.getAlert(state.message)),
-                  actions: [TextButton(onPressed: () => Navigator.pop(context), child: Text("OK"))],
+                  actions: [TextButton(onPressed: () => Navigator.pop(context), child: const Text("OK"))],
                   content: Center(
                       child: Text(
                     TranslateError.changeLanguageError(state.message),
@@ -207,8 +207,7 @@ class _NotifiScreenState extends State<NotifiScreen> {
                                       padding: const EdgeInsets.all(10.0),
                                       alignment: Alignment.center,
                                       child: Text(
-                                        '',
-                                        // translation(context).noNotifiToLoad,
+                                        translation(context).noNotifiToLoad,
                                         style: TextStyle(fontSize: 14.0, color: Colors.black54),
                                       ));
                                 }

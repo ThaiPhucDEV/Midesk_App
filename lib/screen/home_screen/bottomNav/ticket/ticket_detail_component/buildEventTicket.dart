@@ -192,7 +192,7 @@ class _ListEventTicketState extends State<ListEventTicket> {
               RichText(
                   textAlign: TextAlign.center,
                   text: TextSpan(children: <TextSpan>[
-                    TextSpan(text: "${translation(context).alertCloseEvent}", style: const TextStyle(color: Colors.black)),
+                    TextSpan(text: translation(context).alertCloseEvent, style: const TextStyle(color: Colors.black)),
                     TextSpan(text: "${item.eventTitle}?", style: const TextStyle(color: Colors.black, fontSize: 16.0, fontWeight: FontWeight.w500)),
                     // const TextSpan(text: " không?", style: TextStyle(color: Colors.black)),
                   ])),
