@@ -115,7 +115,10 @@ class _ItemSMSState extends State<ItemSMS> {
                                           width: MediaQuery.of(context).size.width * 0.45,
                                           child: DropdownButtonHideUnderline(
                                               child: DropdownButton2<BranchSMS>(
-                                                  // dropdownDecoration: const BoxDecoration(borderRadius: BorderRadius.all(Radius.circular(10.0))),
+                                                  buttonStyleData: ButtonStyleData(
+                                                    decoration: BoxDecoration(
+                                                        border: Border.all(width: 0.2), borderRadius: BorderRadius.all(Radius.circular(10.0))),
+                                                  ),
                                                   isExpanded: true,
                                                   value: state.branch,
                                                   hint: Text(translation(context).branchName),
@@ -141,14 +144,19 @@ class _ItemSMSState extends State<ItemSMS> {
                                           ),
                                         ),
                                         SizedBox(
+                                          height: 45,
                                           width: MediaQuery.of(context).size.width * 0.42,
                                           child: DropdownButtonHideUnderline(
                                               child: DropdownButton2<TypeSend>(
-                                                  // dropdownDecoration: const BoxDecoration(borderRadius: BorderRadius.all(Radius.circular(10.0))),
+                                                  dropdownStyleData: DropdownStyleData(
+                                                    decoration: const BoxDecoration(borderRadius: BorderRadius.all(Radius.circular(10.0))),
+                                                  ),
                                                   isExpanded: true,
                                                   value: state.typeSend,
-                                                  // buttonDecoration: BoxDecoration(
-                                                  //     border: Border.all(width: 0.2), borderRadius: const BorderRadius.all(Radius.circular(5.0))),
+                                                  buttonStyleData: ButtonStyleData(
+                                                    decoration: BoxDecoration(
+                                                        border: Border.all(width: 0.2), borderRadius: const BorderRadius.all(Radius.circular(10.0))),
+                                                  ),
                                                   items: (state.mainSms.typeSends)
                                                       .map((e) => DropdownMenuItem<TypeSend>(
                                                             value: e,
@@ -231,7 +239,10 @@ class _ItemSMSState extends State<ItemSMS> {
                                             child: Text(translation(context).sampleMess, style: const TextStyle(fontWeight: FontWeight.bold))),
                                         DropdownButtonHideUnderline(
                                             child: DropdownButton2<SMS>(
-                                                // dropdownDecoration: const BoxDecoration(borderRadius: BorderRadius.all(Radius.circular(10.0))),
+                                                buttonStyleData: ButtonStyleData(
+                                                    decoration: BoxDecoration(
+                                                        border: Border.all(width: 0.2), borderRadius: BorderRadius.all(Radius.circular(10.0)))),
+                                                // dropdown,
                                                 // offset: const Offset(0.0, 80),
                                                 // dropdownMaxHeight: 200,
                                                 // itemHeight: 60.0,

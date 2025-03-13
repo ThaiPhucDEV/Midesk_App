@@ -160,6 +160,16 @@ class _ScreenOrderTicketState extends State<ScreenOrderTicket> {
                           underline: const SizedBox(),
                           // buttonHeight: 30,
                           isDense: true,
+                          dropdownStyleData: DropdownStyleData(
+                              decoration: BoxDecoration(
+                            border: Border.all(width: 1.0 / 2, color: Colors.grey),
+                            borderRadius: BorderRadius.circular(12),
+                          )),
+                          buttonStyleData: ButtonStyleData(
+                              decoration: BoxDecoration(
+                            border: Border.all(width: 1.0 / 2, color: Colors.grey),
+                            borderRadius: BorderRadius.circular(12),
+                          )),
                           // buttonDecoration:
                           // BoxDecoration(
                           //   border: Border.all(width: 1.0 / 2, color: Colors.grey),
@@ -839,8 +849,10 @@ class _DropDownOrderState extends State<DropDownOrder> {
                         ])
                       : DropdownButtonHideUnderline(
                           child: DropdownButton2<ObjectOrder>(
-                              // buttonDecoration: isProduct ? null : border,
-                              // dropdownDecoration: border,
+                              dropdownStyleData: DropdownStyleData(decoration: border),
+                              buttonStyleData: ButtonStyleData(
+                                decoration: isProduct ? null : border,
+                              ),
                               isExpanded: true,
                               hint: Text(hintDrop, style: TextStyle(fontSize: 14, color: Theme.of(context).hintColor)),
                               items: widget.items

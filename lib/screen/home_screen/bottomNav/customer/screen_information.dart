@@ -293,44 +293,6 @@ class _ScreenInformationState extends State<ScreenInformation> {
     });
   }
 
-  _dialogDelete(BuildContext context) {
-    return showDialog(
-        context: context,
-        builder: (BuildContext context) {
-          return AlertDialog(
-            title: const Text(AppString.textAlertDeleteContract),
-            content: const Text(AppString.textContentAlertDeleteContract),
-            actions: [
-              Padding(
-                padding: const EdgeInsets.only(bottom: 15, right: 25),
-                child: GestureDetector(
-                  onTap: () {
-                    Navigator.pop(context);
-                  },
-                  child: Text(
-                    AppString.textCancel,
-                    style: TextStyle(color: kBlueColor, fontWeight: FontWeight.bold, fontSize: textSmall),
-                  ),
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.only(right: 25, bottom: 15),
-                child: GestureDetector(
-                  onTap: () {
-                    // _onSearchChanged(state, edittitleController.text);
-                    Navigator.pop(context);
-                  },
-                  child: Text(
-                    'OK',
-                    style: TextStyle(color: kBlueColor, fontWeight: FontWeight.bold, fontSize: textSmall),
-                  ),
-                ),
-              )
-            ],
-          );
-        });
-  }
-
   String getTitleItemFilter(String data) {
     switch (data) {
       case "Filter by time":
@@ -385,16 +347,16 @@ class _ScreenInformationState extends State<ScreenInformation> {
                                     width: MediaQuery.of(context).size.width * 0.75,
                                     child: DropdownButtonHideUnderline(
                                         child: DropdownButton2<FilterTimeTicketContact>(
-                                      // buttonDecoration: BoxDecoration(
-                                      //   color: Colors.white,
-                                      //   borderRadius: BorderRadius.circular(14),
-                                      //   border: Border.all(
-                                      //     color: Colors.black26,
-                                      //   ),
-                                      // ),
-                                      // dropdownDecoration: BoxDecoration(
-                                      //   borderRadius: BorderRadius.circular(14),
-                                      // ),
+                                      buttonStyleData: ButtonStyleData(
+                                          decoration: BoxDecoration(
+                                        border: Border.all(
+                                          color: Colors.black26,
+                                        ),
+                                        color: Colors.white,
+                                        borderRadius: BorderRadius.circular(14),
+                                      )),
+                                      dropdownStyleData: DropdownStyleData(decoration: BoxDecoration(borderRadius: BorderRadius.circular(14))),
+
                                       items: FilterTimeTicketContact.values.map((FilterTimeTicketContact item) {
                                         return DropdownMenuItem<FilterTimeTicketContact>(
                                           value: item,
@@ -420,11 +382,16 @@ class _ScreenInformationState extends State<ScreenInformation> {
                                     width: MediaQuery.of(context).size.width * 0.75,
                                     child: DropdownButtonHideUnderline(
                                         child: DropdownButton2<FilterTicketStatus>(
-                                      // buttonDecoration: BoxDecoration(
-                                      //     color: Colors.white,
-                                      //     borderRadius: BorderRadius.circular(14),
-                                      //     border: Border.all(color: Colors.black26)),
-                                      // dropdownDecoration: BoxDecoration(borderRadius: BorderRadius.circular(14)),
+                                      buttonStyleData: ButtonStyleData(
+                                          decoration: BoxDecoration(
+                                        border: Border.all(
+                                          color: Colors.black26,
+                                        ),
+                                        color: Colors.white,
+                                        borderRadius: BorderRadius.circular(14),
+                                      )),
+                                      dropdownStyleData: DropdownStyleData(decoration: BoxDecoration(borderRadius: BorderRadius.circular(14))),
+
                                       items: FilterTicketStatus.values
                                           .map((FilterTicketStatus itemm) => DropdownMenuItem<FilterTicketStatus>(
                                               value: itemm,

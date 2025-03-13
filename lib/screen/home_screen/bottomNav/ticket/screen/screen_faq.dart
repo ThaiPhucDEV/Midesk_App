@@ -237,9 +237,18 @@ class _ShowDetailFAQState extends State<ShowDetailFAQ> {
                                 child: DropdownButton2(
                                   underline: SizedBox(),
                                   // itemPadding: EdgeInsets.only(left: 10),
+                                  buttonStyleData: ButtonStyleData(
+                                    padding: EdgeInsets.only(left: 10),
+                                    width: double.infinity,
+                                    decoration:
+                                        BoxDecoration(border: Border.all(width: 0.5, color: Colors.grey), borderRadius: BorderRadius.circular(12)),
+                                  ),
+                                  dropdownStyleData: DropdownStyleData(
+                                    decoration:
+                                        BoxDecoration(border: Border.all(width: 0.5, color: Colors.grey), borderRadius: BorderRadius.circular(12)),
+                                  ),
+                                  iconStyleData: IconStyleData(icon: const Icon(Icons.keyboard_arrow_down)),
                                   // buttonPadding: EdgeInsets.only(left: 10),
-                                  // dropdownDecoration:
-                                  //     BoxDecoration(border: Border.all(width: 0.5, color: Colors.grey), borderRadius: BorderRadius.circular(12)),
                                   // buttonWidth: double.infinity,
                                   value: selectDM ?? listFAQData.first,
                                   // icon: const Icon(Icons.keyboard_arrow_down),

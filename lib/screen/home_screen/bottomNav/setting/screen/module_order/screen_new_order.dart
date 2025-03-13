@@ -357,8 +357,10 @@ class _ScreenNewOrderState extends State<ScreenNewOrder> {
               height: 45,
               child: DropdownButtonHideUnderline(
                   child: DropdownButton2<Province>(
+                      dropdownStyleData: DropdownStyleData(
+                          decoration: BoxDecoration(borderRadius: BorderRadius.circular(12), border: Border.all(width: 0.5, color: Colors.grey))),
                       // isDense: true,
-                      // buttonDecoration: BoxDecoration(borderRadius: BorderRadius.circular(12), border: Border.all(width: 0.5, color: Colors.grey)),
+                      // buttondecoration: BoxDecoration(borderRadius: BorderRadius.circular(12), border: Border.all(width: 0.5, color: Colors.grey)),
                       isExpanded: true,
                       hint: Text('-Select province-', style: TextStyle(fontSize: 14, color: Theme.of(context).hintColor)),
                       items: provinces
