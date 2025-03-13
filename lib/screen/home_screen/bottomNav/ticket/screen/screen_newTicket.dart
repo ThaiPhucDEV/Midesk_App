@@ -1748,9 +1748,8 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
         color: kF4F4F4,
         child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
           DropdownButton2(
-            // itemPadding: const EdgeInsets.only(left: 10),
-            // iconEnabledColor: Colors.blue,
-            // dropdownDecoration: const BoxDecoration(borderRadius: BorderRadius.all(Radius.circular(10.0))),
+            iconStyleData: IconStyleData(iconEnabledColor: Colors.blue),
+            dropdownStyleData: DropdownStyleData(decoration: const BoxDecoration(borderRadius: BorderRadius.all(Radius.circular(10.0)))),
             hint: Text(translation(context).internal, style: const TextStyle(fontSize: 12, color: Colors.blue)),
             items: items
                 .map((item) => DropdownMenuItem<String>(
@@ -1797,9 +1796,11 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                     children: [
                       DropdownButton2(
                           key: _popupKey,
-                          // dropdownDecoration: const BoxDecoration(borderRadius: BorderRadius.all(Radius.circular(10.0))),
-                          // offset: const Offset(0.0, 100.0),
-                          // dropdownMaxHeight: 150,
+                          dropdownStyleData: const DropdownStyleData(
+                            offset: Offset(0.0, 100.0),
+                            maxHeight: 150,
+                            decoration: BoxDecoration(borderRadius: BorderRadius.all(Radius.circular(10.0))),
+                          ),
                           alignment: AlignmentDirectional.center,
                           // itemPadding: EdgeInsets.zero,
                           hint: state.macros.isEmpty

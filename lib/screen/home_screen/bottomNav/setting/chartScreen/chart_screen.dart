@@ -129,38 +129,16 @@ class _ChartScreenMainState extends State<ChartScreenMain> {
                             height: 38.0,
                             child: DropdownButtonHideUnderline(
                                 child: DropdownButton2(
-                                    // buttonDecoration: BoxDecoration(
-                                    //     color: Colors.white, borderRadius: BorderRadius.circular(14), border: Border.all(color: Colors.black26)),
-                                    // scrollbarAlwaysShow: true,
-                                    // dropdownMaxHeight: 200,
-                                    // // buttonWidth: SizeExtension.maxWidth * 0.3,
-                                    // icon: ((state.selectedDepartment != null))
-                                    //     ? SizedBox(
-                                    //         height: 20,
-                                    //         child: IconButton(
-                                    //             padding: EdgeInsets.zero,
-                                    //             iconSize: 20,
-                                    //             onPressed: () {
-                                    //               cubitChart.loadDataContacts();
-                                    //               cubitChart.handleSelectedDepartment(null);
-                                    //               cubitChart.onUpdateSelectedAgents(null);
-                                    //             },
-                                    //             icon: const Icon(Icons.highlight_remove)))
-                                    //     : const Padding(
-                                    //         padding: EdgeInsets.only(right: 8.0),
-                                    //         child: Icon(
-                                    //           Icons.arrow_drop_down_outlined,
-                                    //           color: Colors.blueGrey,
-                                    //         ),
-                                    //       ),
                                     hint: Text(
                                       translation(context).allDepartments,
                                       style: const TextStyle(fontWeight: FontWeight.w500, color: Colors.grey, fontSize: 14),
                                     ),
-                                    // dropdownDecoration: BoxDecoration(
-                                    //   borderRadius: BorderRadius.circular(12),
-                                    // ),
-                                    isExpanded: false,
+                                    buttonStyleData: ButtonStyleData(
+                                      decoration: BoxDecoration(
+                                        border: Border.all(width: 0.2),
+                                        borderRadius: BorderRadius.circular(12),
+                                      ),
+                                    ),
                                     onChanged: (newValue) {
                                       print('department $newValue');
                                       cubitChart.handleSelectedDepartment(newValue);
@@ -177,6 +155,9 @@ class _ChartScreenMainState extends State<ChartScreenMain> {
                                         }
                                       });
                                     },
+                                    dropdownStyleData: const DropdownStyleData(
+                                      maxHeight: 250,
+                                    ),
                                     value: state.selectedDepartment,
                                     items: state.dataDepartments
                                         .map((e) => DropdownMenuItem<dynamic>(
@@ -204,40 +185,43 @@ class _ChartScreenMainState extends State<ChartScreenMain> {
                           height: 38.0,
                           child: DropdownButtonHideUnderline(
                               child: DropdownButton2<DataContacts>(
-                                  // buttonDecoration: BoxDecoration(
-                                  //   color: Colors.white,
-                                  //   borderRadius: BorderRadius.circular(14),
-                                  //   border: Border.all(color: Colors.black26),
-                                  // ),
-                                  // scrollbarAlwaysShow: true,
-                                  // dropdownMaxHeight: 200,
-                                  // // buttonWidth: 180,
-                                  // icon: (state.selectedAgents != null)
-                                  //     ? SizedBox(
-                                  //         height: 20,
-                                  //         child: IconButton(
-                                  //             iconSize: 20,
-                                  //             padding: EdgeInsets.zero,
-                                  //             onPressed: () {
-                                  //               cubitChart.onUpdateSelectedAgents(null);
-                                  //             },
-                                  //             icon: const Icon(Icons.highlight_remove)),
-                                  //       )
-                                  //     : const Padding(
-                                  //         padding: EdgeInsets.only(right: 8.0),
-                                  //         child: Icon(
-                                  //           Icons.arrow_drop_down_outlined,
-                                  //           color: Colors.blueGrey,
-                                  //         ),
-                                  //       ),
-                                  // hint: Text(
-                                  //   translation(context).allAgents,
-                                  //   style: const TextStyle(fontWeight: FontWeight.w500, color: Colors.grey, fontSize: 14),
-                                  // ),
-                                  // dropdownDecoration: BoxDecoration(
-                                  //   borderRadius: BorderRadius.circular(12),
-                                  // ),
-                                  isExpanded: false,
+                                  hint: Text(
+                                    translation(context).allAgents,
+                                    style: const TextStyle(fontWeight: FontWeight.w500, color: Colors.grey, fontSize: 14),
+                                  ),
+                                  iconStyleData: IconStyleData(
+                                    icon: (state.selectedAgents != null)
+                                        ? SizedBox(
+                                            height: 20,
+                                            child: IconButton(
+                                                iconSize: 20,
+                                                padding: EdgeInsets.zero,
+                                                onPressed: () {
+                                                  cubitChart.onUpdateSelectedAgents(null);
+                                                },
+                                                icon: const Icon(Icons.highlight_remove)),
+                                          )
+                                        : const Padding(
+                                            padding: EdgeInsets.only(right: 0),
+                                            child: Icon(
+                                              Icons.arrow_drop_down_outlined,
+                                              color: Colors.blueGrey,
+                                            ),
+                                          ),
+                                  ),
+                                  dropdownStyleData: DropdownStyleData(
+                                    maxHeight: 250,
+                                    // width: 200,
+                                    decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(12),
+                                    ),
+                                  ),
+                                  buttonStyleData: ButtonStyleData(
+                                    decoration: BoxDecoration(
+                                      border: Border.all(width: 0.2),
+                                      borderRadius: BorderRadius.circular(12),
+                                    ),
+                                  ),
                                   onChanged: (newValue) {
                                     print('agents $newValue');
                                     if (newValue?.groupid == -1) {

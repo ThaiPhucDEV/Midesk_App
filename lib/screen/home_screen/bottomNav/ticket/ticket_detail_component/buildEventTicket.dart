@@ -390,12 +390,12 @@ class _BuildEventTicketState extends State<BuildEventTicket> {
                                                   padding: const EdgeInsets.only(left: 8),
                                                   decoration: BoxDecoration(
                                                     borderRadius: BorderRadius.circular(12),
-                                                    border: Border.all(width: 0.0, color: Colors.black87),
+                                                    border: Border.all(width: 0.5, color: Colors.black87),
                                                   ),
                                                 ),
                                                 dropdownStyleData: DropdownStyleData(
                                                   maxHeight: 150,
-                                                  width: 150,
+                                                  width: 250,
                                                   decoration: BoxDecoration(
                                                     borderRadius: BorderRadius.circular(12),
                                                   ),
@@ -522,6 +522,7 @@ class _BuildEventTicketState extends State<BuildEventTicket> {
                                         height: 48,
                                         hint: translation(context).remindType,
                                         width: double.infinity,
+                                        borderRadius: 8,
                                         items: ["Một lần"],
                                         selectedValue: selectNN,
                                         onChanged: (value) {

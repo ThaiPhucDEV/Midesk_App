@@ -57,6 +57,22 @@ class _ScreenSendOTPState extends State<ScreenSendOTP> {
                         //   color: kF4F4F4,
                         // ),
                         // dropdownPadding: EdgeInsets.only(left: 10),
+                        dropdownStyleData: DropdownStyleData(
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                        ),
+                        buttonStyleData: ButtonStyleData(
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                        ),
+                        iconStyleData: const IconStyleData(
+                          icon: Padding(
+                            padding: EdgeInsets.only(right: 0.0),
+                            child: Icon(Icons.keyboard_arrow_down, color: kBlackColor),
+                          ),
+                        ),
                         hint: Text(
                           "${translation(context).choose} ${translation(context).version.toLowerCase()}",
                           style: TextStyle(color: Colors.grey.shade500),

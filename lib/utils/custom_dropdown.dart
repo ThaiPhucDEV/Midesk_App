@@ -53,18 +53,22 @@ class _CustomDropDownState extends State<CustomDropDown> {
 
   _buildDropdown() {
     // var colorChat = widget.hint == 'All Chat';
-    var border = BoxDecoration(border: Border.all(width: 0.5, color: widget.colorBorder ?? Colors.grey), borderRadius: BorderRadius.circular(10));
+    var border = BoxDecoration(border: Border.all(width: 0.2, color: widget.colorBorder ?? Colors.grey), borderRadius: BorderRadius.circular(10));
     return DropdownButton2(
       // scrollbarRadius: const Radius.circular(40),
       // buttonPadding: const EdgeInsets.only(left: 6.0),
       // buttonHeight: widget.isExpanded ? widget.height : 35.0,
       // itemPadding: const EdgeInsets.only(left: 12),
-      isDense: true,
+      isDense: true, dropdownStyleData: DropdownStyleData(decoration: border),
       isExpanded: widget.isExpanded ? true : false,
       underline: const SizedBox(),
       // selectedItemHighlightColor: Colors.grey.shade200,
       // buttonDecoration: border,
       value: widget.data,
+      buttonStyleData: ButtonStyleData(
+        decoration: border,
+        height: widget.customize! ? 40 : 40,
+      ),
       customButton: widget.customize!
           ? Container(
               height: 40.0,

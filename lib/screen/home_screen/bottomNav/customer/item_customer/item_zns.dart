@@ -83,10 +83,14 @@ class _ItemZNSState extends State<ItemZNS> {
                                       )),
                                   DropdownButtonHideUnderline(
                                       child: DropdownButton2<FieldsOA>(
-                                          // dropdownDecoration: const BoxDecoration(borderRadius: BorderRadius.all(Radius.circular(10.0))),
-                                          // buttonDecoration: BoxDecoration(
-                                          //     border: Border.all(width: 0.2), borderRadius: const BorderRadius.all(Radius.circular(10.0))),
+                                          buttonStyleData: ButtonStyleData(
+                                            decoration:
+                                                BoxDecoration(border: Border.all(width: 0.2), borderRadius: BorderRadius.all(Radius.circular(10.0))),
+                                          ),
                                           value: state.fieldOA,
+                                          iconStyleData: const IconStyleData(
+                                            icon: Icon(Icons.keyboard_arrow_down, size: 18),
+                                          ),
                                           // itemHeight: 60.0,
                                           // icon: const Icon(Icons.keyboard_arrow_down),
                                           items: state.listFieldOA.map((items) {
@@ -116,9 +120,12 @@ class _ItemZNSState extends State<ItemZNS> {
                                       )),
                                   DropdownButtonHideUnderline(
                                       child: DropdownButton2<FieldsZNS>(
+                                          buttonStyleData: ButtonStyleData(
+                                              decoration: BoxDecoration(
+                                                  border: Border.all(width: 0.2), borderRadius: BorderRadius.all(Radius.circular(10.0)))),
                                           // scrollbarAlwaysShow: true,
                                           // icon: const Icon(Icons.keyboard_arrow_down),
-                                          // dropdownDecoration: const BoxDecoration(borderRadius: BorderRadius.all(Radius.circular(10.0))),
+                                          // dropdowndecoration: const BoxDecoration(borderRadius: BorderRadius.all(Radius.circular(10.0))),
                                           // buttonDecoration: BoxDecoration(
                                           //     border: Border.all(width: 0.2), borderRadius: const BorderRadius.all(Radius.circular(10.0))),
                                           // dropdownMaxHeight: 200,
