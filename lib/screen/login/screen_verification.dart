@@ -43,29 +43,29 @@ class _ScreenSendOTPState extends State<ScreenSendOTP> {
                 margin: const EdgeInsets.only(top: 20.0, right: 0, left: 0),
                 child: DropdownButtonHideUnderline(
                     child: DropdownButtonFormField2<VersionKey>(
-                        buttonPadding: EdgeInsets.zero,
-                        itemPadding: EdgeInsets.zero,
-                        offset: const Offset(0.0, -10),
+                        // buttonPadding: EdgeInsets.zero,
+                        // itemPadding: EdgeInsets.zero,
+                        // offset: const Offset(0.0, -10),
                         decoration: InputDecoration(
                           labelText: translation(context).version,
                           contentPadding: const EdgeInsets.symmetric(vertical: 4, horizontal: 1),
                           isDense: true,
                         ),
-                        dropdownPadding: EdgeInsets.only(left: 10),
-                        dropdownDecoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(10),
-                          color: kF4F4F4,
-                        ),
+                        // dropdownPadding: EdgeInsets.only(left: 10),
+                        // dropdownDecoration: BoxDecoration(
+                        //   borderRadius: BorderRadius.circular(10),
+                        //   color: kF4F4F4,
+                        // ),
                         // dropdownPadding: EdgeInsets.only(left: 10),
                         hint: Text(
                           "${translation(context).choose} ${translation(context).version.toLowerCase()}",
                           style: TextStyle(color: Colors.grey.shade500),
                         ),
                         value: valueSelected,
-                        icon: const Padding(
-                          padding: EdgeInsets.only(right: 0.0),
-                          child: Icon(Icons.keyboard_arrow_down, color: kBlackColor),
-                        ),
+                        // icon: const Padding(
+                        //   padding: EdgeInsets.only(right: 0.0),
+                        //   child: Icon(Icons.keyboard_arrow_down, color: kBlackColor),
+                        // ),
                         items: keyDatas.map((VersionKey data) {
                           return DropdownMenuItem(
                             value: data,

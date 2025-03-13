@@ -665,17 +665,17 @@ class HomeScreenState extends State<HomeScreen> implements WidgetsBindingObserve
           width: 130,
           child: DropdownButton2(
             underline: const SizedBox(),
-            buttonDecoration: BoxDecoration(borderRadius: BorderRadius.circular(8), border: Border.all(width: 0.2)),
-            dropdownPadding: EdgeInsets.zero,
-            buttonHeight: 30,
-            dropdownDecoration: BoxDecoration(borderRadius: BorderRadius.circular(8)),
+            // buttonDecoration: BoxDecoration(borderRadius: BorderRadius.circular(8), border: Border.all(width: 0.2)),
+            // dropdownPadding: EdgeInsets.zero,
+            // buttonHeight: 30,
+            // dropdownDecoration: BoxDecoration(borderRadius: BorderRadius.circular(8)),
             hint: Text(
               selectedEvent ?? "-${translation(context).choose}-",
               style: const TextStyle(fontSize: 14),
             ),
             value: selectedEvent,
             isDense: true,
-            icon: const Icon(Icons.keyboard_arrow_down),
+            // icon: const Icon(Icons.keyboard_arrow_down),
             items: listOption.map((String items) {
               return DropdownMenuItem(
                 value: items,
@@ -740,18 +740,18 @@ class HomeScreenState extends State<HomeScreen> implements WidgetsBindingObserve
         SizedBox(
           width: 130,
           child: DropdownButton2(
-            buttonHeight: 30,
+            // buttonHeight: 30,
             underline: const SizedBox(),
-            buttonDecoration: BoxDecoration(borderRadius: BorderRadius.circular(8), border: Border.all(width: 0.2)),
-            dropdownPadding: EdgeInsets.zero,
-            dropdownDecoration: BoxDecoration(borderRadius: BorderRadius.circular(8)),
+            // buttonDecoration: BoxDecoration(borderRadius: BorderRadius.circular(8), border: Border.all(width: 0.2)),
+            // dropdownPadding: EdgeInsets.zero,
+            // dropdownDecoration: BoxDecoration(borderRadius: BorderRadius.circular(8)),
             hint: Text(
               selectedOrder ?? "-${translation(context).choose}-",
               style: const TextStyle(fontSize: 14),
             ),
             value: selectedOrder,
             isDense: true,
-            icon: const Icon(Icons.keyboard_arrow_down),
+            // icon: const Icon(Icons.keyboard_arrow_down),
             items: listOption.map((String items) {
               return DropdownMenuItem(
                 value: items,
@@ -938,5 +938,31 @@ class HomeScreenState extends State<HomeScreen> implements WidgetsBindingObserve
   Future<AppExitResponse> didRequestAppExit() {
     // TODO: implement didRequestAppExit
     throw UnimplementedError();
+  }
+
+  @override
+  void didChangeViewFocus(ViewFocusEvent event) {
+    // TODO: implement didChangeViewFocus
+  }
+
+  @override
+  void handleCancelBackGesture() {
+    // TODO: implement handleCancelBackGesture
+  }
+
+  @override
+  void handleCommitBackGesture() {
+    // TODO: implement handleCommitBackGesture
+  }
+
+  @override
+  bool handleStartBackGesture(PredictiveBackEvent backEvent) {
+    // TODO: implement handleStartBackGesture
+    throw UnimplementedError();
+  }
+
+  @override
+  void handleUpdateBackGestureProgress(PredictiveBackEvent backEvent) {
+    // TODO: implement handleUpdateBackGestureProgress
   }
 }

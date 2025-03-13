@@ -385,65 +385,66 @@ class _ScreenInformationState extends State<ScreenInformation> {
                                     width: MediaQuery.of(context).size.width * 0.75,
                                     child: DropdownButtonHideUnderline(
                                         child: DropdownButton2<FilterTimeTicketContact>(
-                                            buttonDecoration: BoxDecoration(
-                                              color: Colors.white,
-                                              borderRadius: BorderRadius.circular(14),
-                                              border: Border.all(
-                                                color: Colors.black26,
-                                              ),
+                                      // buttonDecoration: BoxDecoration(
+                                      //   color: Colors.white,
+                                      //   borderRadius: BorderRadius.circular(14),
+                                      //   border: Border.all(
+                                      //     color: Colors.black26,
+                                      //   ),
+                                      // ),
+                                      // dropdownDecoration: BoxDecoration(
+                                      //   borderRadius: BorderRadius.circular(14),
+                                      // ),
+                                      items: FilterTimeTicketContact.values.map((FilterTimeTicketContact item) {
+                                        return DropdownMenuItem<FilterTimeTicketContact>(
+                                          value: item,
+                                          child: Padding(
+                                            padding: const EdgeInsets.only(left: 10.0),
+                                            child: Text(
+                                              getTitleItemFilter(item.nameTimeTicketContact),
+                                              maxLines: 3,
+                                              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500),
                                             ),
-                                            dropdownDecoration: BoxDecoration(
-                                              borderRadius: BorderRadius.circular(14),
-                                            ),
-                                            items: FilterTimeTicketContact.values.map((FilterTimeTicketContact item) {
-                                              return DropdownMenuItem<FilterTimeTicketContact>(
-                                                value: item,
-                                                child: Padding(
-                                                  padding: const EdgeInsets.only(left: 10.0),
-                                                  child: Text(
-                                                    getTitleItemFilter(item.nameTimeTicketContact),
-                                                    maxLines: 3,
-                                                    style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500),
-                                                  ),
-                                                ),
-                                              );
-                                            }).toList(),
-                                            value: state.filterTimeTicketContact,
-                                            onChanged: (value) {
-                                              _ticketsCubit.changeFilter(
-                                                  filterTicketStatus: state.filterTicketStatus, filterTimeTicketContact: value);
-                                            },
-                                            itemHeight: 35.0)))),
+                                          ),
+                                        );
+                                      }).toList(),
+                                      value: state.filterTimeTicketContact,
+                                      onChanged: (value) {
+                                        _ticketsCubit.changeFilter(filterTicketStatus: state.filterTicketStatus, filterTimeTicketContact: value);
+                                      },
+                                      // itemHeight: 35.0
+                                    )))),
                             Padding(
                                 padding: const EdgeInsets.symmetric(vertical: 10),
                                 child: SizedBox(
                                     width: MediaQuery.of(context).size.width * 0.75,
                                     child: DropdownButtonHideUnderline(
                                         child: DropdownButton2<FilterTicketStatus>(
-                                            buttonDecoration: BoxDecoration(
-                                                color: Colors.white,
-                                                borderRadius: BorderRadius.circular(14),
-                                                border: Border.all(color: Colors.black26)),
-                                            dropdownDecoration: BoxDecoration(borderRadius: BorderRadius.circular(14)),
-                                            items: FilterTicketStatus.values
-                                                .map((FilterTicketStatus itemm) => DropdownMenuItem<FilterTicketStatus>(
-                                                    value: itemm,
-                                                    child: SizedBox(
-                                                        // width:
-                                                        //     MediaQuery.of(context).size.width * 0.3,
-                                                        child: Padding(
-                                                            padding: const EdgeInsets.only(left: 10.0),
-                                                            child: Text(getTitleItemFilterStatus(itemm.nameStatusTicketContact),
-                                                                maxLines: 1, style: const TextStyle(fontSize: 13.0, fontWeight: FontWeight.w500))))))
-                                                .toList(),
-                                            value: state.filterTicketStatus,
-                                            onChanged: (value) {
-                                              if (value != null) {
-                                                _ticketsCubit.changeFilter(
-                                                    filterTicketStatus: value, filterTimeTicketContact: state.filterTimeTicketContact);
-                                              }
-                                            },
-                                            itemHeight: 35.0)))),
+                                      // buttonDecoration: BoxDecoration(
+                                      //     color: Colors.white,
+                                      //     borderRadius: BorderRadius.circular(14),
+                                      //     border: Border.all(color: Colors.black26)),
+                                      // dropdownDecoration: BoxDecoration(borderRadius: BorderRadius.circular(14)),
+                                      items: FilterTicketStatus.values
+                                          .map((FilterTicketStatus itemm) => DropdownMenuItem<FilterTicketStatus>(
+                                              value: itemm,
+                                              child: SizedBox(
+                                                  // width:
+                                                  //     MediaQuery.of(context).size.width * 0.3,
+                                                  child: Padding(
+                                                      padding: const EdgeInsets.only(left: 10.0),
+                                                      child: Text(getTitleItemFilterStatus(itemm.nameStatusTicketContact),
+                                                          maxLines: 1, style: const TextStyle(fontSize: 13.0, fontWeight: FontWeight.w500))))))
+                                          .toList(),
+                                      value: state.filterTicketStatus,
+                                      onChanged: (value) {
+                                        if (value != null) {
+                                          _ticketsCubit.changeFilter(
+                                              filterTicketStatus: value, filterTimeTicketContact: state.filterTimeTicketContact);
+                                        }
+                                      },
+                                      // itemHeight: 35.0
+                                    )))),
                             Padding(
                                 padding: const EdgeInsets.only(right: 18.0, top: 12.0, bottom: 12.0),
                                 child: Row(mainAxisAlignment: MainAxisAlignment.end, children: [

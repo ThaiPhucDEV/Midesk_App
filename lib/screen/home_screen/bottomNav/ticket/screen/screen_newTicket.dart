@@ -1,3 +1,4 @@
+import 'package:html_editor_enhanced/html_editor.dart';
 import 'package:midesk/model/home/ticket/ticket/macros.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_imagemore.dart';
 import 'package:midesk/utils/validator/custom_validator.dart';
@@ -1747,25 +1748,26 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
         color: kF4F4F4,
         child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
           DropdownButton2(
-              itemPadding: const EdgeInsets.only(left: 10),
-              iconEnabledColor: Colors.blue,
-              dropdownDecoration: const BoxDecoration(borderRadius: BorderRadius.all(Radius.circular(10.0))),
-              hint: Text(translation(context).internal, style: const TextStyle(fontSize: 12, color: Colors.blue)),
-              items: items
-                  .map((item) => DropdownMenuItem<String>(
-                      value: item, child: Text(FunctionCommon.getInternal(item), style: const TextStyle(fontSize: 12.0, color: Colors.blue))))
-                  .toList(),
-              value: selectedValue,
-              onChanged: (value) {
-                int data = (value == "Internal Note") ? 1 : 0;
-                setState(() {
-                  selectedValue = value.toString();
-                  cubit.onUpdatePrivate(data: data);
-                });
-              },
-              offset: const Offset(0.0, 80.0),
-              buttonHeight: 30,
-              itemHeight: 30),
+            // itemPadding: const EdgeInsets.only(left: 10),
+            // iconEnabledColor: Colors.blue,
+            // dropdownDecoration: const BoxDecoration(borderRadius: BorderRadius.all(Radius.circular(10.0))),
+            hint: Text(translation(context).internal, style: const TextStyle(fontSize: 12, color: Colors.blue)),
+            items: items
+                .map((item) => DropdownMenuItem<String>(
+                    value: item, child: Text(FunctionCommon.getInternal(item), style: const TextStyle(fontSize: 12.0, color: Colors.blue))))
+                .toList(),
+            value: selectedValue,
+            onChanged: (value) {
+              int data = (value == "Internal Note") ? 1 : 0;
+              setState(() {
+                selectedValue = value.toString();
+                cubit.onUpdatePrivate(data: data);
+              });
+            },
+            // offset: const Offset(0.0, 80.0),
+            // buttonHeight: 30,
+            // itemHeight: 30
+          ),
           if (Authorize().IsAdd('macro'))
             (state.macros.isEmpty)
                 ? GestureDetector(
@@ -1795,18 +1797,18 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                     children: [
                       DropdownButton2(
                           key: _popupKey,
-                          dropdownDecoration: const BoxDecoration(borderRadius: BorderRadius.all(Radius.circular(10.0))),
-                          offset: const Offset(0.0, 100.0),
-                          dropdownMaxHeight: 150,
+                          // dropdownDecoration: const BoxDecoration(borderRadius: BorderRadius.all(Radius.circular(10.0))),
+                          // offset: const Offset(0.0, 100.0),
+                          // dropdownMaxHeight: 150,
                           alignment: AlignmentDirectional.center,
-                          itemPadding: EdgeInsets.zero,
+                          // itemPadding: EdgeInsets.zero,
                           hint: state.macros.isEmpty
                               ? Text(translation(context).emptyMacros,
                                   style: const TextStyle(fontSize: 14, color: Colors.grey), overflow: TextOverflow.ellipsis)
                               : Text(translation(context).macros,
                                   style: const TextStyle(fontSize: 14, color: Colors.grey), overflow: TextOverflow.ellipsis),
                           value: isSelected,
-                          scrollbarAlwaysShow: true,
+                          // scrollbarAlwaysShow: true,
                           items: <DropdownMenuItem>[
                             for (var i in state.macros)
                               DropdownMenuItem<String>(

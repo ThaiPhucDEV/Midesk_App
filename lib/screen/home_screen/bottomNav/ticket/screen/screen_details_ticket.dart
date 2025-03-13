@@ -1611,12 +1611,12 @@ class _ScreenTicketDetailState extends State<ScreenTicketDetail> {
                                         DropdownButtonHideUnderline(
                                           child: DropdownButton2(
                                               key: _popupKey,
-                                              offset: const Offset(0.0, 100.0),
-                                              dropdownMaxHeight: 150,
-                                              scrollbarAlwaysShow: true,
-                                              dropdownDecoration: const BoxDecoration(borderRadius: BorderRadius.all(Radius.circular(10.0))),
+                                              // offset: const Offset(0.0, 100.0),
+                                              // dropdownMaxHeight: 150,
+                                              // scrollbarAlwaysShow: true,
+                                              // dropdownDecoration: const BoxDecoration(borderRadius: BorderRadius.all(Radius.circular(10.0))),
                                               alignment: AlignmentDirectional.center,
-                                              itemPadding: EdgeInsets.zero,
+                                              // itemPadding: EdgeInsets.zero,
                                               hint: Align(
                                                 alignment: Alignment.centerRight,
                                                 child: state.macros.isEmpty
@@ -2023,10 +2023,10 @@ class _ScreenTicketDetailState extends State<ScreenTicketDetail> {
 
   offsetPopup(ClassifyComment classifyComment, BuildContext context, TicketDetailState state) => DropdownButtonHideUnderline(
         child: DropdownButton2<ClassifyComment>(
-          dropdownDecoration: const BoxDecoration(borderRadius: BorderRadius.all(Radius.circular(10.0))),
-          iconEnabledColor: Colors.blue,
-          itemPadding: const EdgeInsets.only(left: 10),
-          offset: const Offset(0.0, 80.0),
+          // dropdownDecoration: const BoxDecoration(borderRadius: BorderRadius.all(Radius.circular(10.0))),
+          // iconEnabledColor: Colors.blue,
+          // itemPadding: const EdgeInsets.only(left: 10),
+          // offset: const Offset(0.0, 80.0),
           hint: Text(
             FunctionCommon.getInternal("Public Reply"),
             style: const TextStyle(
@@ -2046,9 +2046,9 @@ class _ScreenTicketDetailState extends State<ScreenTicketDetail> {
               }
             }
           },
-          buttonHeight: 30,
+          // buttonHeight: 30,
           //r  buttonWidth: MediaQuery.of(context).size.width * 0.3,
-          itemHeight: 30,
+          // itemHeight: 30,
         ),
       );
   @override
