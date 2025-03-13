@@ -14,6 +14,7 @@ import '../../../../../lang/l10n/language_constant.dart';
 import '../../../../../model/home/contacts/contacts.dart';
 import '../../../../../model/home/contacts/ticket_contact.dart';
 import '../../../../../utils/app_string.dart';
+import '../../../../../utils/common.dart';
 import '../../../../../utils/components/widgets/widget_emptydata.dart';
 import '../item_ticket/item_merge.dart';
 
@@ -161,11 +162,7 @@ class _buildLinkState extends State<buildLink> {
                                                                       child: Text(translation(context).cancel),
                                                                       onPressed: () => Navigator.of(context).pop())
                                                                 ]);
-                                                          }).then((value) {
-// _cubit.alertSelectMerge(false);
-// Navigator.of(context)
-//     .pop();
-                                                      });
+                                                          });
                                                     }
                                                   },
                                                   child: links.value.isNotEmpty
@@ -178,34 +175,21 @@ class _buildLinkState extends State<buildLink> {
                                     Padding(
                                         padding: const EdgeInsets.only(top: 10.0, left: 18.0),
                                         child: Row(children: [
-                                          //dropdown kind search
-                                          Container(
-                                              margin: const EdgeInsets.symmetric(vertical: 5.0),
-                                              decoration: BoxDecoration(
-                                                  border: Border.all(color: Colors.grey, width: 1.0), borderRadius: BorderRadius.circular(8.0)),
-                                              child: DropdownButtonHideUnderline(
-                                                  child: DropdownButton2(
-                                                      dropdownDecoration: BoxDecoration(borderRadius: BorderRadius.circular(10)),
-                                                      hint: Padding(
-                                                          padding: const EdgeInsets.all(10.0),
-                                                          child: Text(AppString.textRequester,
-                                                              style: TextStyle(fontSize: 12.0, color: Theme.of(context).hintColor))),
-                                                      items: itemsRequester
-                                                          .map((itemm) => DropdownMenuItem<String>(
-                                                              value: itemm,
-                                                              child: SizedBox(child: Text(itemm, style: const TextStyle(fontSize: 13.0)))))
-                                                          .toList(),
-                                                      value: selectedRequester,
-                                                      onChanged: (value) {
-                                                        setState(() {
-                                                          selectedRequester = value!;
-                                                        });
-                                                        searchIdController.clear();
-                                                        _cubit.openSearchRequester(false);
-                                                      },
-                                                      buttonHeight: 25.0,
-                                                      itemHeight: 35.0))),
-                                          //dropdown search
+                                          CustomDropdownButton(
+                                            height: 27,
+                                            borderRadius: 8.0,
+                                            hint: AppString.textRequester,
+                                            width: 150,
+                                            items: itemsRequester,
+                                            selectedValue: selectedRequester,
+                                            onChanged: (value) {
+                                              setState(() {
+                                                selectedRequester = value!;
+                                              });
+                                              searchIdController.clear();
+                                              _cubit.openSearchRequester(false);
+                                            },
+                                          ),
                                           !selectedRequester.contains('ID') ? buildSearchRequester(context, state) : buildSearchID(context, state)
                                         ])),
                                     const Divider(indent: 20, endIndent: 20, color: Colors.black),
@@ -416,9 +400,9 @@ class _buildLinkState extends State<buildLink> {
     return Container(
       height: 27,
       padding: const EdgeInsets.only(left: 8.0),
-      width: MediaQuery.of(context).size.width * 0.43,
+      width: MediaQuery.of(context).size.width * 0.40,
       child: TextFormField(
-          style: TextStyle(fontSize: 12),
+          style: const TextStyle(fontSize: 12),
           controller: searchNameController,
           onTap: () {
             _cubit.openSearchRequester(!state.isOpenSearch);
@@ -431,8 +415,10 @@ class _buildLinkState extends State<buildLink> {
           cursorHeight: 12.0,
           decoration: InputDecoration(
             contentPadding: const EdgeInsets.only(left: 8.0),
-            focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(8.0), borderSide: const BorderSide(color: Colors.grey, width: 1.0)),
-            enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(8.0), borderSide: const BorderSide(color: Colors.grey, width: 1.0)),
+            focusedBorder:
+                OutlineInputBorder(borderRadius: BorderRadius.circular(8.0), borderSide: const BorderSide(color: Colors.black87, width: 0.0)),
+            enabledBorder:
+                OutlineInputBorder(borderRadius: BorderRadius.circular(8.0), borderSide: const BorderSide(color: Colors.black87, width: 0.0)),
             suffixIcon: IconButton(
                 padding: EdgeInsets.zero,
                 icon: searchNameController.text.isEmpty ? const Icon(Icons.search) : const Icon(Icons.clear),

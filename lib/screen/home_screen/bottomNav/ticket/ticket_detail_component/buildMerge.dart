@@ -14,6 +14,7 @@ import '../../../../../lang/l10n/language_constant.dart';
 import '../../../../../model/home/contacts/contacts.dart';
 import '../../../../../model/home/contacts/ticket_contact.dart';
 import '../../../../../utils/app_string.dart';
+import '../../../../../utils/common.dart';
 import '../../../../../utils/components/widgets/widget_emptydata.dart';
 import '../item_ticket/item_merge.dart';
 
@@ -127,32 +128,21 @@ class _buildMergeState extends State<buildMerge> {
                                     padding: const EdgeInsets.only(top: 10.0, left: 0.0),
                                     child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                                       //dropdown kind search
-                                      Container(
-                                          margin: const EdgeInsets.symmetric(vertical: 5.0),
-                                          decoration: BoxDecoration(
-                                              border: Border.all(color: Colors.grey, width: 1.0), borderRadius: BorderRadius.circular(8.0)),
-                                          child: DropdownButtonHideUnderline(
-                                              child: DropdownButton2(
-                                                  dropdownDecoration: BoxDecoration(borderRadius: BorderRadius.circular(10)),
-                                                  hint: Padding(
-                                                      padding: const EdgeInsets.only(left: 0.0),
-                                                      child: Text(AppString.textRequester,
-                                                          style: TextStyle(fontSize: 12.0, color: Theme.of(context).hintColor))),
-                                                  items: itemsRequester
-                                                      .map((itemm) => DropdownMenuItem<String>(
-                                                          value: itemm, child: SizedBox(child: Text(itemm, style: const TextStyle(fontSize: 13.0)))))
-                                                      .toList(),
-                                                  value: selectedRequester,
-                                                  onChanged: (value) {
-                                                    setState(() {
-                                                      selectedRequester = value as String;
-                                                    });
-                                                    searchIdController.clear();
-                                                    _cubit.openSearchRequester(false);
-                                                  },
-                                                  buttonHeight: 25.0,
-                                                  itemHeight: 35.0))),
-                                      //dropdown search
+                                      CustomDropdownButton(
+                                        height: 27,
+                                        borderRadius: 8.0,
+                                        hint: AppString.textRequester,
+                                        width: 150,
+                                        items: itemsRequester,
+                                        selectedValue: selectedRequester,
+                                        onChanged: (value) {
+                                          setState(() {
+                                            selectedRequester = value as String;
+                                          });
+                                          searchIdController.clear();
+                                          _cubit.openSearchRequester(false);
+                                        },
+                                      ),
                                       !selectedRequester.contains('ID') ? buildSearchName(context, state) : buildSearchID(context, state)
                                     ])),
                                 const Padding(

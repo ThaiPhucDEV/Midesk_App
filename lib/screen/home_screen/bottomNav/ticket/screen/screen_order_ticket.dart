@@ -145,23 +145,27 @@ class _ScreenOrderTicketState extends State<ScreenOrderTicket> {
                               style: TextStyleCustom.dynamicBoldTextStyle(fontSize: 15, fontWeight: FontWeight.w500)),
                         ),
                         DropdownButton2<String>(
-                            items: listStatus.map((String value) {
-                              return DropdownMenuItem<String>(value: value, child: Text(transStates(value)));
-                            }).toList(),
-                            onChanged: (data) {
-                              setState(() {
-                                selectStatus = data;
-                              });
-                            },
-                            value: selectStatus,
-                            dropdownDecoration: BoxDecoration(borderRadius: BorderRadius.circular(12)),
-                            hint: Text(selectStatus ?? translation(context).choose, style: const TextStyle(fontSize: 13, color: Colors.grey)),
-                            style: const TextStyle(fontSize: 13, color: kBlackColor),
-                            underline: const SizedBox(),
-                            buttonHeight: 30,
-                            isDense: true,
-                            buttonDecoration:
-                                BoxDecoration(border: Border.all(width: 1.0 / 2, color: Colors.grey), borderRadius: BorderRadius.circular(12)))
+                          items: listStatus.map((String value) {
+                            return DropdownMenuItem<String>(value: value, child: Text(transStates(value)));
+                          }).toList(),
+                          onChanged: (data) {
+                            setState(() {
+                              selectStatus = data;
+                            });
+                          },
+                          value: selectStatus,
+                          // dropdownDecoration: BoxDecoration(borderRadius: BorderRadius.circular(12)),
+                          hint: Text(selectStatus ?? translation(context).choose, style: const TextStyle(fontSize: 13, color: Colors.grey)),
+                          style: const TextStyle(fontSize: 13, color: kBlackColor),
+                          underline: const SizedBox(),
+                          // buttonHeight: 30,
+                          isDense: true,
+                          // buttonDecoration:
+                          // BoxDecoration(
+                          //   border: Border.all(width: 1.0 / 2, color: Colors.grey),
+                          //   borderRadius: BorderRadius.circular(12),
+                          // )
+                        )
                       ],
                     ),
                     const SizedBox(height: 14),
@@ -532,7 +536,7 @@ class _ScreenOrderTicketState extends State<ScreenOrderTicket> {
                 child: DropdownButtonHideUnderline(
                     child: DropdownButton2<Province>(
                         // isDense: true,
-                        buttonDecoration: BoxDecoration(borderRadius: BorderRadius.circular(12), border: Border.all(width: 0.5, color: Colors.grey)),
+                        // buttonDecoration: BoxDecoration(borderRadius: BorderRadius.circular(12), border: Border.all(width: 0.5, color: Colors.grey)),
                         isExpanded: true,
                         hint: Text('-Select province-', style: TextStyle(fontSize: 14, color: Theme.of(context).hintColor)),
                         items: state.provinces
@@ -559,7 +563,7 @@ class _ScreenOrderTicketState extends State<ScreenOrderTicket> {
                 height: 45,
                 child: DropdownButtonHideUnderline(
                     child: DropdownButton2<District>(
-                        buttonDecoration: BoxDecoration(borderRadius: BorderRadius.circular(12), border: Border.all(width: 0.5, color: Colors.grey)),
+                        // buttonDecoration: BoxDecoration(borderRadius: BorderRadius.circular(12), border: Border.all(width: 0.5, color: Colors.grey)),
                         isExpanded: true,
                         hint: Text('-Select district-', style: TextStyle(fontSize: 14, color: Theme.of(context).hintColor)),
                         items: state.districts
@@ -835,8 +839,8 @@ class _DropDownOrderState extends State<DropDownOrder> {
                         ])
                       : DropdownButtonHideUnderline(
                           child: DropdownButton2<ObjectOrder>(
-                              buttonDecoration: isProduct ? null : border,
-                              dropdownDecoration: border,
+                              // buttonDecoration: isProduct ? null : border,
+                              // dropdownDecoration: border,
                               isExpanded: true,
                               hint: Text(hintDrop, style: TextStyle(fontSize: 14, color: Theme.of(context).hintColor)),
                               items: widget.items

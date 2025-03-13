@@ -11,6 +11,7 @@ import '../../../../../model/home/ticket/ticket/event_ticket.dart';
 import '../../../../../model/home/ticket/ticket/item_event.dart';
 import '../../../../../utils/accessories/style/HexColor.dart';
 import '../../../../../lang/l10n/language_constant.dart';
+import '../../../../../utils/common.dart';
 import '../../../../../utils/components/widgets/widget_emptydata.dart';
 import '../../../../../utils/date_common.dart';
 import 'elementEvent.dart';
@@ -383,14 +384,22 @@ class _BuildEventTicketState extends State<BuildEventTicket> {
                                           children: [
                                             DropdownButton2<String>(
                                                 underline: const SizedBox(),
-                                                dropdownWidth: 150,
+                                                // dropdownWidth: 150,
                                                 isExpanded: true,
-                                                buttonPadding: const EdgeInsets.only(left: 8),
-                                                dropdownMaxHeight: 150,
-                                                buttonDecoration: BoxDecoration(
-                                                    borderRadius: BorderRadius.circular(12), border: Border.all(width: 0.0, color: Colors.black87)),
-                                                dropdownDecoration: BoxDecoration(borderRadius: BorderRadius.circular(12)),
-                                                scrollbarAlwaysShow: true,
+                                                buttonStyleData: ButtonStyleData(
+                                                  padding: const EdgeInsets.only(left: 8),
+                                                  decoration: BoxDecoration(
+                                                    borderRadius: BorderRadius.circular(12),
+                                                    border: Border.all(width: 0.0, color: Colors.black87),
+                                                  ),
+                                                ),
+                                                dropdownStyleData: DropdownStyleData(
+                                                  maxHeight: 150,
+                                                  width: 150,
+                                                  decoration: BoxDecoration(
+                                                    borderRadius: BorderRadius.circular(12),
+                                                  ),
+                                                ),
                                                 hint: Text(selectPL ?? translation(context).choose),
                                                 items: state.eventForms.map((value) {
                                                   return DropdownMenuItem<String>(value: "${value['id']}", child: Text(value['etype_name']));
@@ -501,7 +510,7 @@ class _BuildEventTicketState extends State<BuildEventTicket> {
                                           ),
                                         ]))
                                   ])),
-                              const SizedBox(height: 18.0),
+                              const SizedBox(height: 8.0),
                               Row(children: [
                                 Expanded(child: SizedBox(height: 18.0)),
                                 Expanded(
@@ -509,30 +518,18 @@ class _BuildEventTicketState extends State<BuildEventTicket> {
                                   child: Column(
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
-                                      DropdownButton2<String>(
-                                          underline: const SizedBox(),
-                                          dropdownWidth: 150,
-                                          isExpanded: true,
-                                          buttonPadding: const EdgeInsets.only(left: 8),
-                                          dropdownMaxHeight: 150,
-                                          buttonDecoration: BoxDecoration(
-                                              borderRadius: BorderRadius.circular(12), border: Border.all(width: 0.0, color: Colors.black87)),
-                                          dropdownDecoration: BoxDecoration(borderRadius: BorderRadius.circular(12)),
-                                          scrollbarAlwaysShow: true,
-                                          hint: Text(translation(context).remindType),
-                                          items: <String>["Một lần"].map((String value) {
-                                            return DropdownMenuItem<String>(
-                                              value: value,
-                                              child: Text(transDropTime(value)),
-                                            );
-                                          }).toList(),
-                                          onChanged: (value) {
-                                            print('onChanged $value');
-                                            setState(() {
-                                              selectNN = value;
-                                            });
-                                          },
-                                          value: selectNN),
+                                      CustomDropdownButton(
+                                        height: 48,
+                                        hint: translation(context).remindType,
+                                        width: double.infinity,
+                                        items: ["Một lần"],
+                                        selectedValue: selectNN,
+                                        onChanged: (value) {
+                                          setState(() {
+                                            selectNN = value;
+                                          });
+                                        },
+                                      ),
                                       if (selectNN == null && isFirstTapSubmit == false)
                                         Padding(
                                           padding: const EdgeInsets.only(top: 6.0, left: 8.0),

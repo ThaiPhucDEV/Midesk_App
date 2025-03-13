@@ -236,13 +236,13 @@ class _ShowDetailFAQState extends State<ShowDetailFAQ> {
                               Expanded(
                                 child: DropdownButton2(
                                   underline: SizedBox(),
-                                  itemPadding: EdgeInsets.only(left: 10),
-                                  buttonPadding: EdgeInsets.only(left: 10),
-                                  dropdownDecoration:
-                                      BoxDecoration(border: Border.all(width: 0.5, color: Colors.grey), borderRadius: BorderRadius.circular(12)),
-                                  buttonWidth: double.infinity,
+                                  // itemPadding: EdgeInsets.only(left: 10),
+                                  // buttonPadding: EdgeInsets.only(left: 10),
+                                  // dropdownDecoration:
+                                  //     BoxDecoration(border: Border.all(width: 0.5, color: Colors.grey), borderRadius: BorderRadius.circular(12)),
+                                  // buttonWidth: double.infinity,
                                   value: selectDM ?? listFAQData.first,
-                                  icon: const Icon(Icons.keyboard_arrow_down),
+                                  // icon: const Icon(Icons.keyboard_arrow_down),
                                   items: listFAQData.map((String items) {
                                     return DropdownMenuItem(
                                         value: items,
@@ -257,10 +257,11 @@ class _ShowDetailFAQState extends State<ShowDetailFAQ> {
                                       selectDM = newValue!;
                                     });
                                   },
-                                  buttonDecoration:
-                                      BoxDecoration(borderRadius: BorderRadius.circular(12), border: Border.all(width: 0.5, color: Colors.grey)),
+                                  //   buttonDecoration:
+                                  //       BoxDecoration(borderRadius: BorderRadius.circular(12), border: Border.all(width: 0.5, color: Colors.grey)),
+                                  // ),
                                 ),
-                              ),
+                              )
                             ],
                           ),
                         ),

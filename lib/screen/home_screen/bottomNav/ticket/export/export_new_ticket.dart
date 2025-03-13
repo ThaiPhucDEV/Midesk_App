@@ -6,7 +6,6 @@ export 'package:flutter/foundation.dart';
 export 'package:flutter/rendering.dart';
 export 'package:flutter_bloc/flutter_bloc.dart';
 export 'package:flutter_svg/flutter_svg.dart';
-export 'package:html_editor_enhanced/html_editor.dart';
 export 'package:midesk/utils/accessories/size/size.dart';
 export 'package:midesk/utils/action/actionStatus.dart';
 export 'package:midesk/main.dart';
