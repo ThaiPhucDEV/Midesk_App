@@ -76,16 +76,11 @@ class _ItemCommentState extends State<ItemComment> {
   //loading check
   bool _isLoading = false;
   bool _isPlaying = false;
-  bool _isValidUrl = false;
-
-  //
-
   // tag_content
   String content1 = "";
   String content2 = "";
   String content3 = "";
   String content4 = "";
-  String content5 = "";
   String content6 = "";
   String wavFilePath = "";
 
@@ -100,9 +95,6 @@ class _ItemCommentState extends State<ItemComment> {
     cubit = context.read<TicketDetailCubit>();
     initPlayer();
   }
-
-  ScrollController horizontalScroll = ScrollController();
-  final ScrollController verticalScroll = ScrollController();
 
   @override
   void dispose() {
@@ -313,30 +305,6 @@ class _ItemCommentState extends State<ItemComment> {
                 height: 10.0,
               ),
               Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                // Container(
-                //   decoration: BoxDecoration(
-                //     borderRadius: BorderRadius.circular(30.0),
-                //     color: const Color.fromARGB(221, 203, 203, 203),
-                //     border: Border.all(color: Colors.white38),
-                //   ),
-                //   width: 30.0,
-                //   height: 30.0,
-                //   child: InkWell(
-                //     onTapDown: (details) {
-                //       player.setPlaybackRate(0.5);
-                //     },
-                //     onTapUp: (details) {
-                //       player.setPlaybackRate(1);
-                //     },
-                //     child: const Center(
-                //       child: Icon(
-                //         Icons.fast_rewind_rounded,
-                //         color: Color.fromARGB(255, 69, 69, 69),
-                //         size: 15,
-                //       ),
-                //     ),
-                //   ),
-                // ),
                 Container(
                   margin: const EdgeInsets.symmetric(horizontal: 20.0),
                   decoration: BoxDecoration(
@@ -353,29 +321,6 @@ class _ItemCommentState extends State<ItemComment> {
                     },
                   ),
                 ),
-                // Container(
-                //   decoration: BoxDecoration(
-                //     borderRadius: BorderRadius.circular(30.0),
-                //     color: const Color.fromARGB(221, 203, 203, 203),
-                //   ),
-                //   width: 30.0,
-                //   height: 30.0,
-                //   child: InkWell(
-                //     onTapDown: (details) {
-                //       player.setPlaybackRate(2);
-                //     },
-                //     onTapUp: (details) {
-                //       player.setPlaybackRate(1);
-                //     },
-                //     child: const Center(
-                //       child: Icon(
-                //         Icons.fast_forward_rounded,
-                //         color: Color.fromARGB(255, 69, 69, 69),
-                //         size: 15,
-                //       ),
-                //     ),
-                //   ),
-                // ),
               ])
             ]))
           ]);
@@ -383,210 +328,160 @@ class _ItemCommentState extends State<ItemComment> {
 
   @override
   Widget build(BuildContext context) {
-    // print("[DEBUG TICKET DETAIL]  ${widget.audio}");
-    // print("[DEBUG TICKET DETAILS]  ${widget.tag_content}");
-    // DateMonthLanguage.getTitle(TranslateMinHours.getMonth(
-    //         DateCommon.formatTime(date))) +
-    //     datee,
-    String date = DateCommon.formatTime(widget.date).substring(3);
-    return InkWell(
-        onTap: () {
-          // cubit.changeVisible(payload: true);
-        },
-        child: Container(
-            decoration: BoxDecoration(
-                color: widget.private != 0 ? kColorCommentPublic : Colors.white,
-                border: Border.all(
-                  width: 0.3,
-                  color: kBorderComment,
-                ),
-                borderRadius: const BorderRadius.all(Radius.circular(17.0))),
-            padding: const EdgeInsets.all(10.0),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    widget.image == ""
-                        ? ClipOval(child: CircleAvatar(child: Image.asset('assets/images/userunknow.png')))
-                        : SizedBox(child: CustomizeAvatar(height: 40.0, image: widget.image, width: 40.0), height: 40.0, width: 40.0),
-                    Container(
-                        padding: const EdgeInsets.only(left: 13.0),
-                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                          Container(
-                              width: MediaQuery.of(context).size.width * 0.5,
-                              padding: const EdgeInsets.only(bottom: 5.0),
-                              child: Text(widget.name.toString() == "Unknow" ? translation(context).unknow : widget.name.toString(),
-                                  maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: textMedium))),
-                          Text("${DateCommon.formatTime(widget.date)}", style: const TextStyle(fontSize: 13.0, color: kDateTime))
-                          // Text(DateMonthLanguage.getTitle(TranslateTime.getMonth()) + date,
-                          //     style: const TextStyle(fontSize: 13.0, color: kDateTime))
-                        ]))
-                  ],
-                ),
-                if (showWebView('<p>') || showWebView('Nội dung chat') || showWebView('<h'))
-                  IconButton(
-                      onPressed: () {
-                        _handleURLButtonPress(widget.title);
-                      },
-                      icon: const Icon(FontAwesomeIcons.upRightAndDownLeftFromCenter, color: Colors.black54, size: 18.0))
-              ]),
-              Padding(
-                  padding: const EdgeInsets.only(top: 10.0, bottom: 5.0),
-                  child: Builder(builder: (context) {
-                    return Platform.isIOS && !widget.audio.contains("null")
-                        ? buildContextIOS(widget.audio, widget.tag_content)
-                        : showWebView('<p>') || /*
-                                widget.title.toString().contains('Nội dung chat') ||*/
-                                showWebView('<h') ||
-                                showWebView('Tổng số tiền phải thanh toán') ||
-                                showWebView('Nội dung chat')
-                            ? SizedBox(
-                                height: 300.0.h,
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
+    return Container(
+        decoration: BoxDecoration(
+            color: widget.private != 0 ? kColorCommentPublic : Colors.white,
+            border: Border.all(
+              width: 0.3,
+              color: kBorderComment,
+            ),
+            borderRadius: const BorderRadius.all(Radius.circular(17.0))),
+        padding: const EdgeInsets.all(10.0),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                widget.image == ""
+                    ? ClipOval(child: CircleAvatar(child: Image.asset('assets/images/userunknow.png')))
+                    : SizedBox(child: CustomizeAvatar(height: 40.0, image: widget.image, width: 40.0), height: 40.0, width: 40.0),
+                Container(
+                    padding: const EdgeInsets.only(left: 13.0),
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Container(
+                          width: MediaQuery.of(context).size.width * 0.5,
+                          padding: const EdgeInsets.only(bottom: 5.0),
+                          child: Text(widget.name.toString() == "Unknow" ? translation(context).unknow : widget.name.toString(),
+                              maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: textMedium))),
+                      Text("${DateCommon.formatTime(widget.date)}", style: const TextStyle(fontSize: 13.0, color: kDateTime))
+                    ]))
+              ],
+            ),
+            if (showWebView('<p>') || showWebView('Nội dung chat') || showWebView('<h'))
+              IconButton(
+                  onPressed: () {
+                    _handleURLButtonPress(widget.title);
+                  },
+                  icon: const Icon(FontAwesomeIcons.upRightAndDownLeftFromCenter, color: Colors.black54, size: 18.0))
+          ]),
+          Padding(
+              padding: const EdgeInsets.only(top: 10.0, bottom: 5.0),
+              child: Builder(builder: (context) {
+                return Platform.isIOS && !widget.audio.contains("null")
+                    ? buildContextIOS(widget.audio, widget.tag_content)
+                    : showWebView('<p>') || /*
+                            widget.title.toString().contains('Nội dung chat') ||*/
+                            showWebView('<h') ||
+                            showWebView('Tổng số tiền phải thanh toán') ||
+                            showWebView('Nội dung chat')
+                        ? SizedBox(
+                            height: 300.0.h,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                   children: [
-                                    Row(
-                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                      children: [
-                                        _buildIconNavigation(const Icon(Icons.arrow_back), () async {
-                                          if (await _webViewController2.canGoBack()) {
-                                            _webViewController2.goBack();
-                                          }
-                                        }),
-                                        _buildIconNavigation(const Icon(Icons.arrow_forward), () async {
-                                          if (await _webViewController2.canGoForward()) {
-                                            _webViewController2.goForward();
-                                          }
-                                        }),
-                                      ],
-                                    ),
-                                    Flexible(
-                                      child: WebView(
-                                          gestureRecognizers: gestureRecognizers,
-                                          key: _key,
-                                          gestureNavigationEnabled: true,
-                                          // zoomEnabled: false,
-                                          initialUrl: '',
-                                          onWebViewCreated: (WebViewController webViewController) {
-                                            _webViewController2 = webViewController;
-                                            _webViewController2.loadHtmlString(ShowHideInfo.maskPhoneAndEmail(widget.title));
-                                          }),
-                                    ),
+                                    _buildIconNavigation(const Icon(Icons.arrow_back), () async {
+                                      if (await _webViewController2.canGoBack()) {
+                                        _webViewController2.goBack();
+                                      }
+                                    }),
+                                    _buildIconNavigation(const Icon(Icons.arrow_forward), () async {
+                                      if (await _webViewController2.canGoForward()) {
+                                        _webViewController2.goForward();
+                                      }
+                                    }),
                                   ],
-                                )
-                                // Zoom(
-                                //     child: Material(
-                                //         child: Container(
-                                //           child: WebView(
-                                //               gestureRecognizers: gestureRecognizers,
-                                //               key: _key,
-                                //               gestureNavigationEnabled: true,
-                                //               zoomEnabled: false,
-                                //               initialUrl: '',
-                                //               onWebViewCreated: (WebViewController webViewController) {
-                                //                 _webViewController2 = webViewController;
-                                //                 _webViewController2.loadHtmlString(widget.title);
-                                //               }),
-                                //         )))
-                                )
-                            // : Text(widget.title + '\naaa');
-                            : HtmlWidget("${ShowHideInfo.maskPhoneAndEmail(widget.title)}".replaceAll('\n', '<br>'), onTapUrl: (p0) {
-                                Navigator.push(context, CupertinoPageRoute(builder: (context) => ScreenWebView(url: p0, title: p0)));
-                                return true;
-                              });
-                  })),
-              widget.file?.length != 0
-                  ? Padding(
-                      padding: const EdgeInsets.only(bottom: 5.0),
-                      child: Text(translation(context).attachments, style: const TextStyle(fontSize: 12.0, fontWeight: FontWeight.w300)))
-                  : const SizedBox(),
-              if (widget.file?.length != 0)
-                SizedBox(
-                    child: Wrap(children: [
-                  for (var i in widget.file ?? [])
-                    InkWell(
-                        // onTap: () async {
-                        //   if (i.link == '') {
-                        //     print("[TEST] openFile offline");
-                        //     Navigator.push(
-                        //         context,
-                        //         MaterialPageRoute(
-                        //             builder: (context) =>
-                        //                 ImageMore(name: i.fileOriginal.toString().split('-').last, src: i.fileOriginal.toString(), offline: true)));
-                        //   } else {
-                        //     try {
-                        //       await openFile(context,
-                        //           name: i.fileName,
-                        //           fileOriginal: i.fileOriginal.toString().split('-').last ?? "",
-                        //           url: i.link.toString(),
-                        //           fileName: i.fileName);
-                        //     } catch (e) {
-                        //       if (mounted) {
-                        //         MySnackBar.showSnackBar(context, title: 'Can not open this file,please try again!', color: kredAccent);
-                        //       }
-                        //     }
-                        //   }
-                        // },
-                        onTap: () async {
-                          if (i.link == '') {
-                            print("[TEST] openFile offline");
-                            await Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                    builder: (context) =>
-                                        ImageMore(name: i.fileOriginal.toString().split('-').last, src: i.fileOriginal.toString(), offline: true)));
-                          } else {
-                            if (isOpening == false) {
-                              setState(() => isOpening = true);
-                              var data = await openFile(context,
-                                  name: i.fileName,
-                                  fileOriginal: i.fileOriginal.toString().split('-').last ?? "",
-                                  url: i.link.toString(),
-                                  fileName: i.fileName,
-                                  onTap: (p0) => setState(() => isOpening = p0));
-                              if (!data) {
-                                if (mounted) MySnackBar.showSnackBar(context, title: 'Can not open this file,please try again!', color: kredAccent);
-                              }
-                            }
+                                ),
+                                Flexible(
+                                  child: WebView(
+                                      gestureRecognizers: gestureRecognizers,
+                                      key: _key,
+                                      gestureNavigationEnabled: true,
+                                      // zoomEnabled: false,
+                                      initialUrl: '',
+                                      onWebViewCreated: (WebViewController webViewController) {
+                                        _webViewController2 = webViewController;
+                                        _webViewController2.loadHtmlString(ShowHideInfo.maskPhoneAndEmail(widget.title));
+                                      }),
+                                ),
+                              ],
+                            ))
+                        : HtmlWidget("${ShowHideInfo.maskPhoneAndEmail(widget.title)}".replaceAll('\n', '<br>'), onTapUrl: (p0) {
+                            Navigator.push(context, CupertinoPageRoute(builder: (context) => ScreenWebView(url: p0, title: p0)));
+                            return true;
+                          });
+              })),
+          widget.file?.length != 0
+              ? Padding(
+                  padding: const EdgeInsets.only(bottom: 5.0),
+                  child: Text(translation(context).attachments, style: const TextStyle(fontSize: 12.0, fontWeight: FontWeight.w300)))
+              : const SizedBox(),
+          if (widget.file?.length != 0)
+            SizedBox(
+                child: Wrap(children: [
+              for (var i in widget.file ?? [])
+                InkWell(
+                    onTap: () async {
+                      if (i.link == '') {
+                        print("[TEST] openFile offline");
+                        await Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                                builder: (context) =>
+                                    ImageMore(name: i.fileOriginal.toString().split('-').last, src: i.fileOriginal.toString(), offline: true)));
+                      } else {
+                        if (isOpening == false) {
+                          setState(() => isOpening = true);
+                          var data = await openFile(context,
+                              name: i.fileName,
+                              fileOriginal: i.fileOriginal.toString().split('-').last ?? "",
+                              url: i.link.toString(),
+                              fileName: i.fileName,
+                              onTap: (p0) => setState(() => isOpening = p0));
+                          if (!data) {
+                            if (mounted) MySnackBar.showSnackBar(context, title: 'Can not open this file,please try again!', color: kredAccent);
                           }
-                        },
-                        child: Hero(
-                            tag: i.link,
-                            child: SingleChildScrollView(
-                                child: Container(
-                                    padding: const EdgeInsets.only(right: 5),
-                                    child: Column(mainAxisSize: MainAxisSize.min, children: [
-                                      i.link == ''
-                                          ? Container(
-                                              height: 80.0,
-                                              width: 80.0,
-                                              decoration: BoxDecoration(
-                                                  borderRadius: BorderRadius.circular(12.0),
-                                                  image: DecorationImage(fit: BoxFit.cover, image: FileImage(File(i.fileOriginal)))),
-                                            )
-                                          : Stack(
-                                              children: [
-                                                FunctionCommon().iconFile(i.fileExtension, i.link ?? ""),
-                                                if (isOpening)
-                                                  const CupertinoActivityIndicator(
-                                                    color: Colors.white,
-                                                  )
-                                              ],
-                                            ),
-                                      Container(
-                                          width: 80,
-                                          padding: const EdgeInsets.symmetric(horizontal: 4.0),
-                                          child: Text(
-                                              i.link == ''
-                                                  ? "${i.fileOriginal}".split('/').toString().split('-').last ?? ""
-                                                  : "${i.fileOriginal}".split('-').last ?? "",
-                                              maxLines: 2,
-                                              style: TextStyle(fontSize: textMiniSmall),
-                                              overflow: TextOverflow.ellipsis))
-                                    ])))))
-                ]))
-            ])));
+                        }
+                      }
+                    },
+                    child: Hero(
+                        tag: i.link,
+                        child: SingleChildScrollView(
+                            child: Container(
+                                padding: const EdgeInsets.only(right: 5),
+                                child: Column(mainAxisSize: MainAxisSize.min, children: [
+                                  i.link == ''
+                                      ? Container(
+                                          height: 80.0,
+                                          width: 80.0,
+                                          decoration: BoxDecoration(
+                                              borderRadius: BorderRadius.circular(12.0),
+                                              image: DecorationImage(fit: BoxFit.cover, image: FileImage(File(i.fileOriginal)))),
+                                        )
+                                      : Stack(
+                                          children: [
+                                            FunctionCommon().iconFile(i.fileExtension, i.link ?? ""),
+                                            if (isOpening)
+                                              const CupertinoActivityIndicator(
+                                                color: Colors.white,
+                                              )
+                                          ],
+                                        ),
+                                  Container(
+                                      width: 80,
+                                      padding: const EdgeInsets.symmetric(horizontal: 4.0),
+                                      child: Text(
+                                          i.link == ''
+                                              ? "${i.fileOriginal}".split('/').toString().split('-').last ?? ""
+                                              : "${i.fileOriginal}".split('-').last ?? "",
+                                          maxLines: 2,
+                                          style: TextStyle(fontSize: textMiniSmall),
+                                          overflow: TextOverflow.ellipsis))
+                                ])))))
+            ]))
+        ]));
   }
 
   TextButton _buildIconNavigation(Icon icon, Function onTap) {
@@ -594,120 +489,104 @@ class _ItemCommentState extends State<ItemComment> {
   }
 
   bool showWebView(String data) => widget.title.toString().contains('$data');
-}
 
-bool isOpening = false;
+  bool isOpening = false;
 
-Future openFile(BuildContext context,
-    {required String name, required String fileOriginal, required String url, String? fileName, Function(bool)? onTap}) async {
-  SipCubit.instance.isOpenInFile = true;
-  var data = await DownLoadService.downloadFile(url, fileName!);
-  try {
-    log('opening closed1 $isOpening');
-    if (name.contains('png') || name.contains('jpg')) {
-      // Navigator.push(context, MaterialPageRoute(builder: (context) => ImageMore(src: url, name: fileOriginal)));
-      if (context.mounted) {
-        Navigator.push(context, CupertinoPageRoute(
-          builder: (context) {
-            return ImageMore(
-              tag: url,
-              src: data.path,
-              name: fileOriginal,
-              offline: true,
-            );
-          },
-        )).then((value) {
-          isOpening = false;
-          return onTap!(isOpening);
-        });
+  Future openFile(BuildContext context,
+      {required String name, required String fileOriginal, required String url, String? fileName, Function(bool)? onTap}) async {
+    SipCubit.instance.isOpenInFile = true;
+    var data = await DownLoadService.downloadFile(url, fileName!);
+    try {
+      log('opening closed1 $isOpening');
+      if (name.contains('png') || name.contains('jpg')) {
+        // Navigator.push(context, MaterialPageRoute(builder: (context) => ImageMore(src: url, name: fileOriginal)));
+        if (context.mounted) {
+          Navigator.push(context, CupertinoPageRoute(
+            builder: (context) {
+              return ImageMore(
+                tag: url,
+                src: data.path,
+                name: fileOriginal,
+                offline: true,
+              );
+            },
+          )).then((value) {
+            isOpening = false;
+            return onTap!(isOpening);
+          });
+        }
+      } else {
+        log('data file $data');
+        if (data != null) {
+          log('Path:${data.path}');
+          OpenFile.open(data.path).then((value) {
+            isOpening = false;
+            return onTap!(isOpening);
+          });
+        }
       }
-    } else {
-      log('data file $data');
-      if (data != null) {
-        log('Path:${data.path}');
-        OpenFile.open(data.path).then((value) {
-          isOpening = false;
-          return onTap!(isOpening);
-        });
+      return true;
+    } catch (e, st) {
+      log('bug when openFIle $e,,,, st $st');
+      return false;
+    }
+  }
+
+  Future<String> convertOggToWav(String oggUrl) async {
+    final Directory tempDir = Directory.systemTemp;
+    final String oggFilePath = '${tempDir.path}/temp_audio.ogg';
+    final String wavFilePaths = '${tempDir.path}/temp_audio.wav';
+    await FFmpegKit.execute('-i $oggUrl $oggFilePath');
+    FFmpegKit.execute('-y -i $oggFilePath -c:a pcm_s16le $wavFilePaths').then((session) async {
+      final returnCode = await session.getReturnCode();
+      if (ReturnCode.isSuccess(returnCode)) {
+        log("[FFmpegKit Success]");
+      } else if (ReturnCode.isCancel(returnCode)) {
+        log('[FFmpegKit] cancel: $wavFilePaths');
+      } else {
+        log('[FFmpegKit] error: $wavFilePaths');
       }
+    });
+    return wavFilePaths;
+  }
+
+  Future<bool> checkUrlIsValid(String url) async {
+    try {
+      final response = await http.head(Uri.parse(url));
+      print("[DEBUG Check URL]  ${response.statusCode.toString()}");
+      return response.statusCode == 200;
+    } catch (e) {
+      print("[DEBUG Check URL]  ${e.toString()}");
+      return false;
     }
-    return true;
-  } catch (e, st) {
-    log('bug when openFIle $e,,,, st $st');
-    return false;
   }
-}
 
-Future<String> convertOggToWav(String oggUrl) async {
-  final Directory tempDir = Directory.systemTemp;
-  final String oggFilePath = '${tempDir.path}/temp_audio.ogg';
-  final String wavFilePaths = '${tempDir.path}/temp_audio.wav';
-  await FFmpegKit.execute('-i $oggUrl $oggFilePath');
-  FFmpegKit.execute('-y -i $oggFilePath -c:a pcm_s16le $wavFilePaths').then((session) async {
-    final returnCode = await session.getReturnCode();
-    if (ReturnCode.isSuccess(returnCode)) {
-      log("[FFmpegKit Success]");
-    } else if (ReturnCode.isCancel(returnCode)) {
-      log('[FFmpegKit] cancel: $wavFilePaths');
-    } else {
-      log('[FFmpegKit] error: $wavFilePaths');
+  String formatDuration(Duration? duration) {
+    if (duration == null) return '00:00';
+    String twoDigits(int n) => n.toString().padLeft(2, '0');
+    String minutes = twoDigits(duration.inMinutes);
+    String seconds = twoDigits(duration.inSeconds % 60);
+    return '$minutes:$seconds';
+  }
+
+  String formatWithInt(double duration) {
+    String twoDigits(int n) => n.toString().padLeft(2, '0');
+
+    int intValue = duration.toInt();
+    String minutes = twoDigits((intValue / 60).floor());
+    String seconds = twoDigits((intValue % 60).floor());
+
+    return '$minutes:$seconds';
+  }
+
+  double getMaxValue(Duration? duration) {
+    if (duration == null) return 100.0;
+    double totalSeconds = duration.inSeconds.toDouble();
+    double maxValue = 100.0;
+    if (totalSeconds > 0) {
+      maxValue = totalSeconds;
     }
-  });
-  return wavFilePaths;
-}
 
-Future<bool> checkUrlIsValid(String url) async {
-  try {
-    final response = await http.head(Uri.parse(url));
-    print("[DEBUG Check URL]  ${response.statusCode.toString()}");
-    return response.statusCode == 200;
-  } catch (e) {
-    print("[DEBUG Check URL]  ${e.toString()}");
-    return false;
-  }
-}
-
-String formatDuration(Duration? duration) {
-  if (duration == null) return '00:00';
-  String twoDigits(int n) => n.toString().padLeft(2, '0');
-  String minutes = twoDigits(duration.inMinutes);
-  String seconds = twoDigits(duration.inSeconds % 60);
-  return '$minutes:$seconds';
-}
-
-String formatWithInt(double duration) {
-  String twoDigits(int n) => n.toString().padLeft(2, '0');
-
-  int intValue = duration.toInt();
-  String minutes = twoDigits((intValue / 60).floor());
-  String seconds = twoDigits((intValue % 60).floor());
-
-  return '$minutes:$seconds';
-}
-
-double getMaxValue(Duration? duration) {
-  if (duration == null) return 100.0;
-  double totalSeconds = duration.inSeconds.toDouble();
-  double maxValue = 100.0;
-  if (totalSeconds > 0) {
-    maxValue = totalSeconds;
-  }
-
-  return maxValue;
-}
-
-Future<File?> downloadFile(String url, String name) async {
-  final appStorage = await getApplicationDocumentsDirectory();
-  final file = File('${appStorage.path}/$name');
-  try {
-    final response = await Dio()
-        .get(url, options: Options(responseType: ResponseType.bytes, followRedirects: false, receiveTimeout: const Duration(milliseconds: 0)));
-    final raf = file.openSync(mode: FileMode.write);
-    raf.writeFromSync(response.data);
-    await raf.close();
-    return file;
-  } catch (e) {
-    print('downfile $e');
-    return null;
+    return maxValue;
   }
 }

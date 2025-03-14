@@ -331,7 +331,7 @@ class _ScreenNewOrderState extends State<ScreenNewOrder> {
               height: 45,
               child: DropdownButtonHideUnderline(
                   child: DropdownButton2<District>(
-                      buttonDecoration: BoxDecoration(borderRadius: BorderRadius.circular(12), border: Border.all(width: 0.5, color: Colors.grey)),
+                      // buttonDecoration: BoxDecoration(borderRadius: BorderRadius.circular(12), border: Border.all(width: 0.5, color: Colors.grey)),
                       isExpanded: true,
                       hint: Text('-Select district-', style: TextStyle(fontSize: 14, color: Theme.of(context).hintColor)),
                       items: provinceSelected?.district
@@ -358,7 +358,7 @@ class _ScreenNewOrderState extends State<ScreenNewOrder> {
               child: DropdownButtonHideUnderline(
                   child: DropdownButton2<Province>(
                       // isDense: true,
-                      buttonDecoration: BoxDecoration(borderRadius: BorderRadius.circular(12), border: Border.all(width: 0.5, color: Colors.grey)),
+                      // buttonDecoration: BoxDecoration(borderRadius: BorderRadius.circular(12), border: Border.all(width: 0.5, color: Colors.grey)),
                       isExpanded: true,
                       hint: Text('-Select province-', style: TextStyle(fontSize: 14, color: Theme.of(context).hintColor)),
                       items: provinces

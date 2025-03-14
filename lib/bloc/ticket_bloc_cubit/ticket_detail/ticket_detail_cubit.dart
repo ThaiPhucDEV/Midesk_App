@@ -960,7 +960,7 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
   Future getCategorysCubit({int idParent = 0, String name = ''}) async {
     var readData = await CategorySerivce().readFile();
     if (readData.isEmpty) {
-      return await ticketRepo.getCategorys(idParent: idParent).then((value) async {
+      return await ticketRepo.getCategory(idParent: idParent).then((value) async {
         List<NestedCategoryItem> data = value;
         await CategorySerivce().writeFile(data);
         var readData = await CategorySerivce().readFile();

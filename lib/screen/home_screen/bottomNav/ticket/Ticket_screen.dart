@@ -585,14 +585,14 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                     ),
                                     DropdownButtonHideUnderline(
                                         child: DropdownButton2(
-                                            itemPadding: EdgeInsets.zero,
+                                            // itemPadding: EdgeInsets.zero,
                                             hint: Text(
                                               translation(context).time,
                                               style: const TextStyle(fontSize: 12, color: Colors.grey),
                                             ),
-                                            dropdownDecoration: BoxDecoration(
-                                              borderRadius: BorderRadius.circular(5),
-                                            ),
+                                            // dropdownDecoration: BoxDecoration(
+                                            //   borderRadius: BorderRadius.circular(5),
+                                            // ),
                                             onChanged: (newValue) {
                                               if (MyApp.network == NetworkStatus.connect) {
                                                 setState(() {
@@ -2230,16 +2230,16 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
         widget: Row(children: [
       DropdownButtonHideUnderline(
           child: DropdownButton2(
-              scrollbarAlwaysShow: true,
-              dropdownMaxHeight: 200,
-              iconSize: 0,
+              // scrollbarAlwaysShow: true,
+              // dropdownMaxHeight: 200,
+              // iconSize: 0,
               hint: Text(
                 hint,
                 style: TextStyle(fontWeight: FontWeight.w500, color: Colors.grey, fontSize: textMini),
               ),
-              dropdownDecoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(5),
-              ),
+              // dropdownDecoration: BoxDecoration(
+              //   borderRadius: BorderRadius.circular(5),
+              // ),
               isExpanded: false,
               onChanged: (newValue) {
                 onChange(newValue);

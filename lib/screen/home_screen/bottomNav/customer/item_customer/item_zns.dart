@@ -83,12 +83,12 @@ class _ItemZNSState extends State<ItemZNS> {
                                       )),
                                   DropdownButtonHideUnderline(
                                       child: DropdownButton2<FieldsOA>(
-                                          dropdownDecoration: const BoxDecoration(borderRadius: BorderRadius.all(Radius.circular(10.0))),
-                                          buttonDecoration: BoxDecoration(
-                                              border: Border.all(width: 0.2), borderRadius: const BorderRadius.all(Radius.circular(10.0))),
+                                          // dropdownDecoration: const BoxDecoration(borderRadius: BorderRadius.all(Radius.circular(10.0))),
+                                          // buttonDecoration: BoxDecoration(
+                                          //     border: Border.all(width: 0.2), borderRadius: const BorderRadius.all(Radius.circular(10.0))),
                                           value: state.fieldOA,
-                                          itemHeight: 60.0,
-                                          icon: const Icon(Icons.keyboard_arrow_down),
+                                          // itemHeight: 60.0,
+                                          // icon: const Icon(Icons.keyboard_arrow_down),
                                           items: state.listFieldOA.map((items) {
                                             return DropdownMenuItem<FieldsOA>(
                                                 value: items,
@@ -116,14 +116,14 @@ class _ItemZNSState extends State<ItemZNS> {
                                       )),
                                   DropdownButtonHideUnderline(
                                       child: DropdownButton2<FieldsZNS>(
-                                          scrollbarAlwaysShow: true,
-                                          icon: const Icon(Icons.keyboard_arrow_down),
-                                          dropdownDecoration: const BoxDecoration(borderRadius: BorderRadius.all(Radius.circular(10.0))),
-                                          buttonDecoration: BoxDecoration(
-                                              border: Border.all(width: 0.2), borderRadius: const BorderRadius.all(Radius.circular(10.0))),
-                                          dropdownMaxHeight: 200,
+                                          // scrollbarAlwaysShow: true,
+                                          // icon: const Icon(Icons.keyboard_arrow_down),
+                                          // dropdownDecoration: const BoxDecoration(borderRadius: BorderRadius.all(Radius.circular(10.0))),
+                                          // buttonDecoration: BoxDecoration(
+                                          //     border: Border.all(width: 0.2), borderRadius: const BorderRadius.all(Radius.circular(10.0))),
+                                          // dropdownMaxHeight: 200,
                                           // itemPadding: EdgeInsets.all(18.0),
-                                          itemHeight: 60.0,
+                                          // itemHeight: 60.0,
                                           isExpanded: true,
                                           items: state.fieldOA.key.map((e) {
                                             return DropdownMenuItem<FieldsZNS>(

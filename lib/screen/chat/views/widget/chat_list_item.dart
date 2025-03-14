@@ -14,8 +14,7 @@ class ChatListItem extends StatelessWidget {
         leading: Text('${chats.id}', style: textTheme.bodySmall),
         title: Text(chats.name),
         isThreeLine: true,
-        subtitle:
-            Text(chats.message, style: const TextStyle(color: Colors.white)),
+        subtitle: Text(chats.message, style: const TextStyle(color: Colors.white)),
         dense: true,
       ),
     );

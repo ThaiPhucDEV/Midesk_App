@@ -55,15 +55,15 @@ class _CustomDropDownState extends State<CustomDropDown> {
     // var colorChat = widget.hint == 'All Chat';
     var border = BoxDecoration(border: Border.all(width: 0.5, color: widget.colorBorder ?? Colors.grey), borderRadius: BorderRadius.circular(10));
     return DropdownButton2(
-      scrollbarRadius: const Radius.circular(40),
-      buttonPadding: const EdgeInsets.only(left: 6.0),
-      buttonHeight: widget.isExpanded ? widget.height : 35.0,
-      itemPadding: const EdgeInsets.only(left: 12),
+      // scrollbarRadius: const Radius.circular(40),
+      // buttonPadding: const EdgeInsets.only(left: 6.0),
+      // buttonHeight: widget.isExpanded ? widget.height : 35.0,
+      // itemPadding: const EdgeInsets.only(left: 12),
       isDense: true,
       isExpanded: widget.isExpanded ? true : false,
       underline: const SizedBox(),
-      selectedItemHighlightColor: Colors.grey.shade200,
-      buttonDecoration: border,
+      // selectedItemHighlightColor: Colors.grey.shade200,
+      // buttonDecoration: border,
       value: widget.data,
       customButton: widget.customize!
           ? Container(
@@ -80,10 +80,10 @@ class _CustomDropDownState extends State<CustomDropDown> {
                 const Icon(Icons.arrow_drop_down, color: Colors.white)
               ]))
           : null,
-      dropdownDecoration: border,
+      // dropdownDecoration: border,
       hint: Text(widget.hint ?? widget.items.first, style: TextStyle(fontSize: 14.0, color: widget.colorBorder ?? Colors.grey)),
-      icon: Icon(Icons.arrow_drop_down, color: widget.colorBorder ?? Colors.grey),
-      itemHeight: widget.customize! ? 40 : 30,
+      // icon: Icon(Icons.arrow_drop_down, color: widget.colorBorder ?? Colors.grey),
+      // itemHeight: widget.customize! ? 40 : 30,
       items: widget.items
           .map((String items) => DropdownMenuItem(
               value: items,

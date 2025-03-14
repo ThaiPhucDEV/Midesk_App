@@ -21,17 +21,6 @@ class ItemTicket extends StatefulWidget {
   VoidCallback? longPress;
   VoidCallback? onTap;
   bool isSelectedData;
-  // String stringCategory;
-  // String fullnameContact, title, content, contentSystem, type;
-  // String status, channel, fullnameAssign;
-  // int priority, id;
-  // int datecreate;
-  // int isDeleted;
-  // int? idcontact;
-  // bool hasView;
-  // var ticketId;
-  // int indexx;
-
   @override
   State<ItemTicket> createState() => _ItemTicketState();
   static Color renderColorAvatar(int idTicket) {
@@ -217,8 +206,8 @@ class _ItemTicketState extends State<ItemTicket> with AutomaticKeepAliveClientMi
                                       Container(
                                           margin: const EdgeInsets.only(left: 14.0),
                                           decoration: BoxDecoration(
-                                              color: buildColor(),
-                                              border: Border.all(width: 0.5, color: buildColor()),
+                                              color: buildColorStatus(),
+                                              border: Border.all(width: 0.5, color: buildColorStatus()),
                                               borderRadius: const BorderRadius.all(Radius.circular(8.0))),
                                           padding: const EdgeInsets.symmetric(vertical: 3.0, horizontal: 6.0),
                                           child: Text(
@@ -253,7 +242,7 @@ class _ItemTicketState extends State<ItemTicket> with AutomaticKeepAliveClientMi
                                                     border: Border.all(color: buildColorPri(), width: 0.5),
                                                     borderRadius: const BorderRadius.all(Radius.circular(8.0))),
                                                 padding: const EdgeInsets.symmetric(vertical: 0.0, horizontal: 1.0),
-                                                child: colorPriotiry())),
+                                                child: buildItemPriority())),
                                       ]),
                                       widget.types.isEmpty
                                           ? const SizedBox()
@@ -285,12 +274,9 @@ class _ItemTicketState extends State<ItemTicket> with AutomaticKeepAliveClientMi
                 child: Text(widget.ticket.stringCategory, style: const TextStyle(fontSize: 8.0), overflow: TextOverflow.ellipsis)));
   }
 
-  Widget colorPriotiry() {
+  Widget buildItemPriority() {
     return Column(
       children: [
-        // if (widget.priority == 0)
-        //   item(value: 'asds', color: '#fff000'.ConvertHextoColor())
-        // else
         if (widget.ticket.priority == 4)
           item(value: 'Low', color: kLowPriority)
         else if (widget.ticket.priority == 3)
@@ -305,7 +291,7 @@ class _ItemTicketState extends State<ItemTicket> with AutomaticKeepAliveClientMi
     );
   }
 
-  Color buildColor() {
+  Color buildColorStatus() {
     Color color;
     var input = widget.ticket.status.toString();
     if (input == 'Open' || input == 'open') {

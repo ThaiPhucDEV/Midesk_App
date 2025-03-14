@@ -1,12 +1,7 @@
-import 'dart:async';
-
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
-import 'package:midesk/utils/accessories/style/HexColor.dart';
-import 'package:midesk/service/service_singleton.dart';
 import 'package:midesk/utils/translateError.dart';
 
 import '../utils/components/text_customize.dart';
@@ -31,15 +26,8 @@ class Debouncers {
 class FunctionCommon {
   //text
   static String textCategory(List<String> list) {
-    print(list);
-    if (list.isEmpty) {
-      return '';
-    }
+    if (list.isEmpty) return '';
     return list.reduce((value, element) => '$value/$element');
-  }
-
-  textSub(String data) {
-    return Text(data, style: const TextStyle(color: kBlackColor));
   }
 
   static String getInternal(String name) {
@@ -49,7 +37,7 @@ class FunctionCommon {
       case 'Public Reply':
         return translation(locator<NavigationService>().navigatorKey.currentContext!).public;
       default:
-        return "";
+        return '';
     }
   }
 
@@ -85,15 +73,20 @@ class FunctionCommon {
 
   static String titleStatus(String title) {
     switch (title) {
-      case 'New' || "new":
+      case 'New':
+      case "new":
         return translation(locator<NavigationService>().navigatorKey.currentContext!).news;
-      case 'Open' || "open":
+      case 'Open':
+      case "open":
         return translation(locator<NavigationService>().navigatorKey.currentContext!).open;
-      case 'Pending' || 'pending':
+      case 'Pending':
+      case 'pending':
         return "Pending";
-      case 'Solved' || "solved":
+      case 'Solved':
+      case 'solved':
         return "Solved";
-      case 'Closed' || "closed":
+      case 'Closed':
+      case 'closed':
         return "Closed";
       default:
         return "-";
@@ -145,7 +138,9 @@ class FunctionCommon {
   static String getAlert(String data) {
     var navigator = translation(locator<NavigationService>().navigatorKey.currentContext!);
     switch (data) {
-      case "Successfully" || "Successfully!" || "Create Successfully!":
+      case "Successfully":
+      case "Successfully!":
+      case "Create Successfully!":
         return navigator.success;
       case "Create Failed":
         return navigator.fail;
@@ -165,7 +160,8 @@ class FunctionCommon {
         return navigator.alertContainCharacter;
       case "Page not found":
         return navigator.errorMergeChild;
-      case "Data already exists!" || "This Phone already exists, Please try again! ":
+      case "Data already exists!":
+      case "This Phone already exists, Please try again! ":
         return navigator.existsData;
       case 'has internet':
         return navigator.hasNetwork;
@@ -191,7 +187,7 @@ class FunctionCommon {
     return 'nulls';
   }
 
-  Color colorPriotiry(String priority) {
+  Color colorPriority(String priority) {
     switch (priority) {
       case 'Low':
         return kLowPriority;

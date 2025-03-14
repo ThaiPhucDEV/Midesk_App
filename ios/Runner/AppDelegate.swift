@@ -4,7 +4,7 @@ import PushKit
 import FirebaseCore
 import mitek_callkeep
 
-@UIApplicationMain
+@main
 @objc class AppDelegate: FlutterAppDelegate, PKPushRegistryDelegate {
     var callbackHandler: ShareInstanceHandler?
     var channel: FlutterMethodChannel?

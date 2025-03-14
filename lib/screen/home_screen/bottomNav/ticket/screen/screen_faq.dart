@@ -29,76 +29,74 @@ class _ScreenFAQState extends State<ScreenFAQ> {
         title: const Text("FAQ"),
         elevation: 0,
       ),
-      body: Container(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const SizedBox(height: 20),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 15),
-              child: TextFormField(
-                decoration: InputDecoration(
-                    prefixIcon: InkWell(child: const Icon(Icons.search), onTap: () {}),
-                    isDense: true,
-                    hintText: "Tìm kiếm chủ đề",
-                    hintStyle: const TextStyle(fontSize: 13),
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(12))),
-              ),
+      body: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const SizedBox(height: 20),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 15),
+            child: TextFormField(
+              decoration: InputDecoration(
+                  prefixIcon: InkWell(child: const Icon(Icons.search), onTap: () {}),
+                  isDense: true,
+                  hintText: "Tìm kiếm chủ đề",
+                  hintStyle: const TextStyle(fontSize: 13),
+                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(12))),
             ),
-            Expanded(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-                    child: SizedBox(
-                        width: double.infinity,
-                        child: Text(
-                          'Danh sách chủ đề :',
-                          style: TextStyleCustom.dynamicBoldTextStyle(fontWeight: FontWeight.w500, fontSize: 14),
-                        )),
+          ),
+          Expanded(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                  child: SizedBox(
+                      width: double.infinity,
+                      child: Text(
+                        'Danh sách chủ đề :',
+                        style: TextStyleCustom.dynamicBoldTextStyle(fontWeight: FontWeight.w500, fontSize: 14),
+                      )),
+                ),
+                Expanded(
+                  child: ListView(
+                    children: listFAQData
+                        .map((e) => Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
+                            child: InkWell(
+                                onTap: () {
+                                  Navigator.push(
+                                      context,
+                                      MaterialPageRoute(
+                                        builder: (context) => ShowDetailFAQ(title: e),
+                                      )).then((value) {
+                                    //if value true-> data selected-> pop screen
+                                    if (value == null) return;
+                                    if (value != null && value.isNotEmpty) {
+                                      Navigator.pop(context, value);
+                                    }
+                                  });
+                                },
+                                child: Card(
+                                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                                    child: Padding(
+                                        padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 10),
+                                        child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+                                          Expanded(
+                                              child: Row(children: [
+                                            const SizedBox(width: 8),
+                                            const Badge(backgroundColor: Colors.black),
+                                            const SizedBox(width: 10),
+                                            Expanded(child: Text(e))
+                                          ])),
+                                          const Icon(Icons.arrow_forward_ios_rounded)
+                                        ]))))))
+                        .toList(),
                   ),
-                  Expanded(
-                    child: ListView(
-                      children: listFAQData
-                          .map((e) => Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
-                              child: InkWell(
-                                  onTap: () {
-                                    Navigator.push(
-                                        context,
-                                        MaterialPageRoute(
-                                          builder: (context) => ShowDetailFAQ(title: e),
-                                        )).then((value) {
-                                      //if value true-> data selected-> pop screen
-                                      if (value == null) return;
-                                      if (value != null && value.isNotEmpty) {
-                                        Navigator.pop(context, value);
-                                      }
-                                    });
-                                  },
-                                  child: Card(
-                                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                                      child: Padding(
-                                          padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 10),
-                                          child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                                            Expanded(
-                                                child: Row(children: [
-                                              const SizedBox(width: 8),
-                                              const Badge(backgroundColor: Colors.black),
-                                              const SizedBox(width: 10),
-                                              Expanded(child: Text(e))
-                                            ])),
-                                            const Icon(Icons.arrow_forward_ios_rounded)
-                                          ]))))))
-                          .toList(),
-                    ),
-                  )
-                ],
-              ),
-            )
-          ],
-        ),
+                )
+              ],
+            ),
+          )
+        ],
       ),
     );
   }
@@ -238,13 +236,13 @@ class _ShowDetailFAQState extends State<ShowDetailFAQ> {
                               Expanded(
                                 child: DropdownButton2(
                                   underline: SizedBox(),
-                                  itemPadding: EdgeInsets.only(left: 10),
-                                  buttonPadding: EdgeInsets.only(left: 10),
-                                  dropdownDecoration:
-                                      BoxDecoration(border: Border.all(width: 0.5, color: Colors.grey), borderRadius: BorderRadius.circular(12)),
-                                  buttonWidth: double.infinity,
+                                  // itemPadding: EdgeInsets.only(left: 10),
+                                  // buttonPadding: EdgeInsets.only(left: 10),
+                                  // dropdownDecoration:
+                                  //     BoxDecoration(border: Border.all(width: 0.5, color: Colors.grey), borderRadius: BorderRadius.circular(12)),
+                                  // buttonWidth: double.infinity,
                                   value: selectDM ?? listFAQData.first,
-                                  icon: const Icon(Icons.keyboard_arrow_down),
+                                  // icon: const Icon(Icons.keyboard_arrow_down),
                                   items: listFAQData.map((String items) {
                                     return DropdownMenuItem(
                                         value: items,
@@ -259,10 +257,11 @@ class _ShowDetailFAQState extends State<ShowDetailFAQ> {
                                       selectDM = newValue!;
                                     });
                                   },
-                                  buttonDecoration:
-                                      BoxDecoration(borderRadius: BorderRadius.circular(12), border: Border.all(width: 0.5, color: Colors.grey)),
+                                  //   buttonDecoration:
+                                  //       BoxDecoration(borderRadius: BorderRadius.circular(12), border: Border.all(width: 0.5, color: Colors.grey)),
+                                  // ),
                                 ),
-                              ),
+                              )
                             ],
                           ),
                         ),

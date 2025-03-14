@@ -978,7 +978,7 @@ class TicketAPI {
         }
         return Future.error(e);
       } else {
-        print('offline');
+        return Future.error(e);
       }
     }
   }
