@@ -74,11 +74,26 @@ class _ItemDropDownState extends State<ItemDropDown> {
                   //   color: kThemeApp,
                   // ),
                   // scrollbarAlwaysShow: true,
-                  alignment: AlignmentDirectional.center,
                   // offset: Offset(35, 10.0),
                   // key: ticketDropdownKey,
                   // iconSize: 25.0,
+                  isExpanded: true,
+                  iconStyleData: IconStyleData(
+                    icon: const Visibility(visible: true, child: Icon(Icons.keyboard_arrow_down)),
+                  ),
+                  buttonStyleData: ButtonStyleData(
+                      decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(10),
+                    color: kThemeApp,
+                  )),
+                  dropdownStyleData: DropdownStyleData(
+                      offset: Offset(25, 10.0),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(10),
+                        color: kThemeApp,
+                      )),
                   value: widget.value,
+                  alignment: AlignmentDirectional.center,
                   items: [
                     for (int i = 0; i < TicketsFilter.values.length; i++)
                       DropdownMenuItem(

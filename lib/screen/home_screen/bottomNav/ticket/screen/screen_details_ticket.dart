@@ -1561,7 +1561,7 @@ class _ScreenTicketDetailState extends State<ScreenTicketDetail> {
                   child: Container(
                       decoration: const BoxDecoration(border: Border(top: BorderSide(color: kColorBorderLine))),
                       child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 15),
+                          padding: const EdgeInsets.symmetric(horizontal: 8),
                           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                             Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
                               Row(mainAxisSize: MainAxisSize.min, children: [
@@ -1611,10 +1611,13 @@ class _ScreenTicketDetailState extends State<ScreenTicketDetail> {
                                         DropdownButtonHideUnderline(
                                           child: DropdownButton2(
                                               key: _popupKey,
-                                              // offset: const Offset(0.0, 100.0),
-                                              // dropdownMaxHeight: 150,
-                                              // scrollbarAlwaysShow: true,
-                                              // dropdownDecoration: const BoxDecoration(borderRadius: BorderRadius.all(Radius.circular(10.0))),
+                                              dropdownStyleData: DropdownStyleData(
+                                                offset: const Offset(0.0, 100.0),
+                                                maxHeight: 150,
+                                                width: 150,
+                                                decoration: BoxDecoration(borderRadius: BorderRadius.all(Radius.circular(10.0))),
+                                              ),
+                                              // buttonStyleData: ButtonStyleData(width: 150),
                                               alignment: AlignmentDirectional.center,
                                               // itemPadding: EdgeInsets.zero,
                                               hint: Align(
@@ -2023,10 +2026,13 @@ class _ScreenTicketDetailState extends State<ScreenTicketDetail> {
 
   offsetPopup(ClassifyComment classifyComment, BuildContext context, TicketDetailState state) => DropdownButtonHideUnderline(
         child: DropdownButton2<ClassifyComment>(
-          // dropdownDecoration: const BoxDecoration(borderRadius: BorderRadius.all(Radius.circular(10.0))),
+          buttonStyleData: ButtonStyleData(
+            decoration: BoxDecoration(),
+          ),
+          dropdownStyleData:
+              DropdownStyleData(offset: const Offset(0.0, 80.0), decoration: BoxDecoration(borderRadius: BorderRadius.all(Radius.circular(10.0)))),
           // iconEnabledColor: Colors.blue,
-          // itemPadding: const EdgeInsets.only(left: 10),
-          // offset: const Offset(0.0, 80.0),
+
           hint: Text(
             FunctionCommon.getInternal("Public Reply"),
             style: const TextStyle(
