@@ -14,11 +14,13 @@ import 'local_notification_service.dart';
 
 class FireBaseService {
   FireBaseService();
-
+  //hidden di vao dau z a // handle
   init() async {
+    print('init firebase--------------------------------');
     //run when kill
     await LocalNotificationService().initialize();
     FirebaseMessaging.instance.getInitialMessage().then((message) {
+      print('getInitialMessage::::::::::::');
       if (message != null) {
         var naviKey = locator<NavigationService>().navigatorKey;
         print('getInitialMessage ${message.data}');
@@ -46,7 +48,8 @@ class FireBaseService {
         }
         bool isLogout = message.data['logoutAccount'] == '1';
         if (isLogout) {
-          var context = locator<NavigationService>().navigatorKey.currentContext!;
+          var context =
+              locator<NavigationService>().navigatorKey.currentContext!;
           //case 2 : no remove token and logout
           _resetData(context);
           return;
@@ -54,10 +57,13 @@ class FireBaseService {
         var route = message.data['screen'];
         var dataId = message.data["code"];
         if (route != null) {
-          locator<NavigationService>().navigatorKey.currentState?.pushNamed('/$route',
-              arguments: ArgDetailTicket(
-                id: int.parse(dataId),
-              ));
+          locator<NavigationService>()
+              .navigatorKey
+              .currentState
+              ?.pushNamed('/$route',
+                  arguments: ArgDetailTicket(
+                    id: int.parse(dataId),
+                  ));
         }
         handleFetchNotify();
       }
@@ -78,7 +84,7 @@ class FireBaseService {
     //get token
     var token = await FirebaseMessaging.instance.getToken();
     print('getToken Device:$token');
-    //when app foreground // app using open
+    //when app foreground // app using opened
     FirebaseMessaging.onMessage.listen((RemoteMessage message) async {
       print("Message nhận được:  ${message.data}");
       if (message.notification != null) {
@@ -92,7 +98,9 @@ class FireBaseService {
         bool isLogout = message.data['logoutAccount'] == '1';
         print('Message also contained a notification: ${message.notification}');
         if (isLogout) {
-          var context = locator<NavigationService>().navigatorKey.currentContext!;
+          var context = locator<NavigationService>()
+              .navigatorKey
+              .currentContext!; //chay với terminal để coi cho dễ
           //case 2 : no remove token and logout
           print("####==deleteToken==######");
           _resetData(context);
@@ -101,10 +109,11 @@ class FireBaseService {
         handleFetchNotify();
       }
     });
-
-    ///When the app is in background but opened and user taps
+// coi chung no chua di vao ham do
+    ///When the app is in background but opened and user tap
     FirebaseMessaging.onMessageOpenedApp.listen((message) {
-      print('[FCM] Tab in Background:  ${message.data}');
+      print(
+          '[FCM] Tab in Background:  ${message.data}'); //hien thi thong bao nhung bam vao thi no se print FCM Tab ....
       // var route = message.data['screen'];
       // var dataId = message.data["code"];
       // // var datatitle = message.data["title"];
@@ -149,7 +158,10 @@ class FireBaseService {
     });
   }
 
-  void listenToNotification() => LocalNotificationService().onNotificationClick.stream.listen(onNotifyListener);
+  void listenToNotification() => LocalNotificationService()
+      .onNotificationClick
+      .stream
+      .listen(onNotifyListener);
 
   void onNotifyListener(String? payload) {
     if (payload != null && payload.isNotEmpty) {

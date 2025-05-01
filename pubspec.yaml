@@ -15,7 +15,7 @@ publish_to: "none" # Remove this line if you wish to publish to p  ub.dev
 # In iOS, build-name is used as CFBundleShortVersionString while build-number used as CFBundleVersion.
 # Read more about iOS versioning at
 # https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
-version: 1.1.8+223
+version: 1.1.12+225
 
 environment:
   # sdk: 4'>=3.0.0-417.2.beta <4.0.0' //tăng ver dart
@@ -55,7 +55,8 @@ dependencies:
   sdp_transform: ^0.3.2
   uuid: ^3.0.2
   image_picker: ^0.8.7
-  video_player: ^2.9.2
+  #video_player: ^2.2.5
+  video_player_android: ^2.7.16
   path_provider: ^2.0.11
   file_picker: ^8.0.3
   open_file_plus: ^3.4.1
@@ -82,9 +83,10 @@ dependencies:
   fvm: ^2.4.1
   injectable: ^2.1.0
   encrypt: ^5.0.0
-  fluttertoast: ^8.0.8
+  fluttertoast: ^8.2.12
   package_info_plus: ^4.0.2
-  ffmpeg_kit_flutter: ^6.0.3
+  # ffmpeg_helper: ^1.0.1
+  # ffmpeg_kit_flutter: ^6.0.3
   isar: ^3.1.0+1
   permission_handler: ^11.3.1
   isar_generator: ^3.1.0+1
@@ -102,6 +104,12 @@ dependencies:
   upgrader: ^10.3.0
   bloc_concurrency: ^0.2.5
   flutter_inappwebview_ios: ^1.1.2
+dependency_overrides:
+  flutter_inappwebview_android:
+    git:
+      url: https://github.com/holzgeist/flutter_inappwebview
+      path: flutter_inappwebview_android
+      ref: d89b1d32638b49dfc58c4b7c84153be0c269d057
 
   # isar: ^3.0.0
   # isar_flutter_libs: ^3.1.0+1
@@ -140,6 +148,7 @@ flutter:
     - assets/
     - .env
     - test/
+    - assets/audios/sample1.wav
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/assets-and-images/#resolution-aware.

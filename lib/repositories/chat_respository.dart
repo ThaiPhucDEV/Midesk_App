@@ -24,7 +24,8 @@ class ChatRepository {
   Future fetchParamsDynamic() async {
     // var param = {'order_by': 'id:asc,groupid:desc', 'search': 'type<like>chat'};
     try {
-      return await apiDioHttpProvider.dioGetRequest(ConstantBase.fetchParamsDynamic);
+      return await apiDioHttpProvider
+          .dioGetRequest(ConstantBase.fetchParamsDynamic);
     } on AppException catch (e) {
       return Future.error(e.toString());
     }
@@ -107,11 +108,17 @@ class ChatRepository {
         } else if (pageChat == PageChat.facebook) {
           if (indexFacebook == 0) {
             if (!enableFilter) {
-              params.addAll({"type": "inbox", 'channel': 'facebook', 'option': 'no_closed', "offset": offset});
+              params.addAll({
+                "type": "inbox",
+                'channel': 'facebook',
+                'option': 'no_closed',
+                "offset": offset
+              });
             }
           } else if (indexFacebook == 1) {
             if (!enableFilter) {
-              params.addAll({"type": "comment", 'option': 'no_closed', "offset": offset});
+              params.addAll(
+                  {"type": "comment", 'option': 'no_closed', "offset": offset});
             }
           }
           finalParams = params;
@@ -144,9 +151,10 @@ class ChatRepository {
       } else {
         finalParams = params;
       }
-      final response = await apiDioHttpProvider.dioGetRequest(ConstantBase.getAllChat, params: finalParams);
+      final response = await apiDioHttpProvider
+          .dioGetRequest(ConstantBase.getAllChat, params: finalParams);
       // await apiDioHttpProvider.dioGetRequest(isUrl == true ? ConstantBase.getAllChat : 'v3/comment', params: paramss);
-      log('data fetchChat $response');
+      log('data fetchChat ------------');
       return response;
     } catch (e) {
       return Future.error(e);
@@ -168,26 +176,30 @@ class ChatRepository {
   Future fetchTags() async {
     var param = {'order_by': 'id:asc,groupid:desc', 'search': 'type<like>chat'};
     try {
-      return await apiDioHttpProvider.dioGetRequest(ConstantBase.fetchTags, params: param);
+      return await apiDioHttpProvider.dioGetRequest(ConstantBase.fetchTags,
+          params: param);
     } on AppException catch (e) {
       return Future.error(e.toString());
     }
   }
 
   ///-add Tags
-  Future addRemoveTagToChat({required int idTag, required int idChat, bool remove = false}) async {
+  Future addRemoveTagToChat(
+      {required int idTag, required int idChat, bool remove = false}) async {
     var param = {
       'tag': {remove ? 'delete' : 'new': '$idTag'}
     };
 
     try {
-      return await apiDioHttpProvider.dioPutRequest('v3/chat/$idChat', params: param);
+      return await apiDioHttpProvider.dioPutRequest('v3/chat/$idChat',
+          params: param);
     } on AppException catch (e) {
       return Future.error(e.toString());
     }
   }
 
-  Future fetchingMessage(int page, String? id, String? typeChat, {String? channel}) async {
+  Future fetchingMessage(int page, String? id, String? typeChat,
+      {String? channel}) async {
     try {
       Map<String, dynamic> params = {};
       String url = 'v2/chat/getContentDetail';
@@ -198,7 +210,8 @@ class ChatRepository {
           'limit': 10,
           'id_key': id,
         };
-      } else if (typeChat == 'liveChat' && channel == 'chat' || typeChat == 'inbox' && channel == 'chat') {
+      } else if (typeChat == 'liveChat' && channel == 'chat' ||
+          typeChat == 'inbox' && channel == 'chat') {
         params = {
           "visitor_jid": '$id',
           "offset": 0,
@@ -213,7 +226,8 @@ class ChatRepository {
       }
       //{{url}}api/v3/chat/chatdetail-key/3905531048227821508_2724886159161384491?limit=15&order_by=id:desc&page=1
 
-      var response = await apiDioHttpProvider.dioGetRequest(url, params: params);
+      var response =
+          await apiDioHttpProvider.dioGetRequest(url, params: params);
       print('fetchingMessage params $response');
       return response;
     } on AppException catch (e) {
@@ -221,7 +235,8 @@ class ChatRepository {
     }
   }
 
-  Future fetchMessageLoadMore(String? id, int dataOffset, String? typeChat, String? channel) async {
+  Future fetchMessageLoadMore(
+      String? id, int dataOffset, String? typeChat, String? channel) async {
     try {
       Map<String, dynamic>? params = {"limit": 10, "offset": dataOffset};
 
@@ -240,7 +255,8 @@ class ChatRepository {
       }
       //{{url}}api/v3/chat/chatdetail-key/3905531048227821508_2724886159161384491?limit=15&order_by=id:desc&page=1
       print(params);
-      var response = await apiDioHttpProvider.dioGetRequest(url, params: params);
+      var response =
+          await apiDioHttpProvider.dioGetRequest(url, params: params);
       //ConstantBase.getContentComment
       return response;
     } on AppException catch (e) {
@@ -268,7 +284,8 @@ class ChatRepository {
     };
 
     try {
-      var response = await apiDioHttpProvider.dioGetRequest(url, params: params);
+      var response =
+          await apiDioHttpProvider.dioGetRequest(url, params: params);
       return QuickChat.fromRawJson(response['data']);
     } catch (e) {
       return Future.error(e);
@@ -277,7 +294,8 @@ class ChatRepository {
 
   Future fetchChatUnRead() async {
     try {
-      final response = await apiDioHttpProvider.dioGetRequest('v3/chat', params: {
+      final response = await apiDioHttpProvider
+          .dioGetRequest('v3/chat', params: {
         "offset": 0,
         "limit": 10,
         "option": 'no_closed',
@@ -304,7 +322,8 @@ class ChatRepository {
   Future getChatsPinedRepo(String id) async {
     try {
       //{{url}}api/v3/chat/pin-list/2240984329355646190_2724886159161384491
-      final response = await apiDioHttpProvider.dioGetRequest('v3/chat/pin-list/$id');
+      final response =
+          await apiDioHttpProvider.dioGetRequest('v3/chat/pin-list/$id');
       print('getChatsPinedRepo $response');
       return response;
     } on AppException catch (e) {
@@ -315,8 +334,10 @@ class ChatRepository {
   Future<bool> insertPinMess(String id) async {
     try {
       //{{url}}api/v3/chat/pin-message/17499  ----> api ghim chat
-      final response = await apiDioHttpProvider.dioPostRequest('v3/chat/pin-message/$id');
-      print('insertPinMess ${response['message'].toString().contains('Message already pinned')}');
+      final response =
+          await apiDioHttpProvider.dioPostRequest('v3/chat/pin-message/$id');
+      print(
+          'insertPinMess ${response['message'].toString().contains('Message already pinned')}');
       if (response['message'].toString().contains('Message already pinned')) {
         print('Exist pin');
         return false;
@@ -332,7 +353,8 @@ class ChatRepository {
   Future<bool> removePined(String id) async {
     try {
       //{{url}}api/v3/chat/pin-remove/457
-      final response = await apiDioHttpProvider.dioDeleteRequest('v3/chat/pin-remove/$id');
+      final response =
+          await apiDioHttpProvider.dioDeleteRequest('v3/chat/pin-remove/$id');
       print("remove Pined $response");
       if (response['message'] == "Successfully") {
         return true;
@@ -354,10 +376,13 @@ class ChatRepository {
   }
 
 //forward chat for agent online
-  onForWardChat({String idChat = '', String idUser = '', String channel = ''}) async {
+  onForWardChat(
+      {String idChat = '', String idUser = '', String channel = ''}) async {
     try {
-      final formData = FormData.fromMap({"channel": channel, "user_id": idUser});
-      return await apiDioHttpProvider.dioPostRequest('v3/chat/forward/$idChat', body: formData);
+      final formData =
+          FormData.fromMap({"channel": channel, "user_id": idUser});
+      return await apiDioHttpProvider.dioPostRequest('v3/chat/forward/$idChat',
+          body: formData);
     } catch (e, st) {
       log('error users online $e , stacktrace $st');
     }
@@ -370,15 +395,26 @@ class ChatRepository {
   }
 
 //send file to server
-  onSendImage({String? idPage, String? keyId, String? channel, required File files}) async {
+  onSendImage(
+      {String? idPage,
+      String? keyId,
+      String? channel,
+      required File files}) async {
     try {
       String fileName = files.path.split('/').last;
       bool isImage = _isImage(fileName);
-      MultipartFile resultFile = await MultipartFile.fromFile(files.path, filename: fileName);
-      FormData formData = FormData.fromMap(
-          {'id_page': idPage, 'key_id': keyId, "channel": channel, if (isImage) "image": resultFile, if (!isImage) 'file': resultFile});
+      MultipartFile resultFile =
+          await MultipartFile.fromFile(files.path, filename: fileName);
+      FormData formData = FormData.fromMap({
+        'id_page': idPage,
+        'key_id': keyId,
+        "channel": channel,
+        if (isImage) "image": resultFile,
+        if (!isImage) 'file': resultFile
+      });
 
-      var result = await apiDioHttpProvider.dioPostRequest('v2/chat/sendMessage', body: formData);
+      var result = await apiDioHttpProvider
+          .dioPostRequest('v2/chat/sendMessage', body: formData);
       log('send file success $result');
     } catch (e, st) {
       log('catch send file $e , st $st');
@@ -391,14 +427,18 @@ class ChatRepository {
       "is_like": isLike,
       "channel": "facebook",
     };
-    return await apiDioHttpProvider.dioPutRequest('v2/chat/likeComment', params: params);
+    return await apiDioHttpProvider.dioPutRequest('v2/chat/likeComment',
+        params: params);
   }
 
-  handleReplyComment(String? idPage, String? keyComment, String? keySend, String? content, {File? file}) async {
+  handleReplyComment(
+      String? idPage, String? keyComment, String? keySend, String? content,
+      {File? file}) async {
     try {
       late MultipartFile fileData;
       if (file != null) {
-        fileData = await MultipartFile.fromFile(file.path, filename: file.path.split('/').last);
+        fileData = await MultipartFile.fromFile(file.path,
+            filename: file.path.split('/').last);
       }
       FormData params = FormData.fromMap({
         "id_page": idPage,
@@ -409,7 +449,8 @@ class ChatRepository {
         if (file != null) "image": fileData
       });
 
-      return await apiDioHttpProvider.dioPostRequest('v2/chat/sendComment', body: params);
+      return await apiDioHttpProvider.dioPostRequest('v2/chat/sendComment',
+          body: params);
     } on AppException catch (e, st) {
       log('handle reply bug  $e ==== > st $st');
       return Future.error(e);
@@ -419,7 +460,8 @@ class ChatRepository {
   removeItemChat(String id) async {
     //api/v2/chat/deleteComment
     final params = {"channel": "facebook", "comment_id": id};
-    return await apiDioHttpProvider.dioDeleteRequest('v2/chat/deleteComment', params: params);
+    return await apiDioHttpProvider.dioDeleteRequest('v2/chat/deleteComment',
+        params: params);
   }
 
   sendFileLiveChat(File file, String visitorJid) async {
@@ -431,9 +473,16 @@ class ChatRepository {
       final name = user.data_user.fullname;
       late MultipartFile fileData;
       if (file != null) {
-        fileData = await MultipartFile.fromFile(file.path, filename: file.path.split('/').last);
+        fileData = await MultipartFile.fromFile(file.path,
+            filename: file.path.split('/').last);
       }
-      FormData params = FormData.fromMap({"file": fileData, "visitor_jid": visitorJid, "groupid": "$groupId", "from": "$id", "name": name});
+      FormData params = FormData.fromMap({
+        "file": fileData,
+        "visitor_jid": visitorJid,
+        "groupid": "$groupId",
+        "from": "$id",
+        "name": name
+      });
       var data = await apiDioHttpProvider.dioPostRequest(url, body: params);
 
       return data;

@@ -22,11 +22,18 @@ class LocalNotificationService {
     tz.initializeTimeZones();
     // final NotificationAppLaunchDetails? notificationAppLaunchDetails =
     //     await _localNotificationService.getNotificationAppLaunchDetails();
-    const AndroidInitializationSettings initializationSettingsAndroid = AndroidInitializationSettings('@mipmap/ic_launcher');
-    final DarwinInitializationSettings initializationSettingsDarwin = DarwinInitializationSettings();
-    final InitializationSettings initializationSettings = InitializationSettings(
+    const AndroidInitializationSettings initializationSettingsAndroid =
+        AndroidInitializationSettings('@mipmap/ic_launcher');
+    const DarwinInitializationSettings initializationSettingsIOS =
+        DarwinInitializationSettings(
+      requestSoundPermission: true,
+      requestBadgePermission: true,
+      requestAlertPermission: true,
+    );
+    final InitializationSettings initializationSettings =
+        InitializationSettings(
       android: initializationSettingsAndroid,
-      iOS: initializationSettingsDarwin,
+      iOS: initializationSettingsIOS,
     );
     await _localNotificationService.initialize(
       initializationSettings,
@@ -35,7 +42,8 @@ class LocalNotificationService {
   }
 
   Future<NotificationDetails> _notificationDetails() async {
-    const AndroidNotificationDetails androidNotificationDetails = AndroidNotificationDetails(
+    const AndroidNotificationDetails androidNotificationDetails =
+        AndroidNotificationDetails(
       'channel_id3',
       'channel_name',
       channelDescription: 'description',
@@ -45,21 +53,30 @@ class LocalNotificationService {
       playSound: true,
     );
 
-    const DarwinNotificationDetails iosNotificationDetails = DarwinNotificationDetails();
-
     return const NotificationDetails(
       android: androidNotificationDetails,
-      iOS: iosNotificationDetails,
+      iOS: const DarwinNotificationDetails(
+        presentAlert: true, // Hiển thị cảnh báo
+        presentBadge: true, // Hiển thị badge
+        presentSound: true, // Phát âm thanh
+        badgeNumber: 1,
+      ),
     );
   }
 
-  Future<void> showNotification({required int id, required String title, required String body, required String payload}) async {
+  Future<void> showNotification(
+      {required int id,
+      required String title,
+      required String body,
+      required String payload}) async {
     final details = await _notificationDetails();
     print('[showNotification]  $payload');
-    await _localNotificationService.show(id, title, body, details, payload: payload);
+    await _localNotificationService.show(id, title, body, details,
+        payload: payload);
   }
 
-  void onDidReceiveLocalNotification(int id, String? title, String? body, String? payload) {
+  void onDidReceiveLocalNotification(
+      int id, String? title, String? body, String? payload) {
     print('id $id');
   }
 
@@ -99,7 +116,8 @@ class LocalNotificationService {
       }
       String router = data['name_router'] ?? payload;
       if (router.contains('ticket_detail')) {
-        naviKey.currentState!.pushNamed("/${data['name_router']}", arguments: ArgDetailTicket(id: data['code']));
+        naviKey.currentState!.pushNamed("/${data['name_router']}",
+            arguments: ArgDetailTicket(id: data['code']));
       }
     }
   }

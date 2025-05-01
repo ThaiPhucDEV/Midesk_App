@@ -38,6 +38,10 @@ class UserLocator {
     return User.fromJson(userMap);
   }
 
+  DataUser getDataUser() {
+    return getUser().data_user;
+  }
+
   List<Department> getDepartment() {
     var userMap = jsonDecode(PreferenceUtils.getString("profile") ?? "");
     var data = User.fromJson(userMap);

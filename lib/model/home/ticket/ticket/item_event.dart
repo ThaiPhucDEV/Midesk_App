@@ -1,11 +1,17 @@
 class DataEvent {
   final List<EventTicket> eventTicket;
   final TotalEvent totalEvent;
-  DataEvent({this.eventTicket = const [], this.totalEvent = const TotalEvent.empty()});
-  const DataEvent.empty({this.eventTicket = const [], this.totalEvent = const TotalEvent.empty()});
+  DataEvent(
+      {this.eventTicket = const [],
+      this.totalEvent = const TotalEvent.empty()});
+  const DataEvent.empty(
+      {this.eventTicket = const [],
+      this.totalEvent = const TotalEvent.empty()});
   factory DataEvent.fromJson(Map<String, dynamic> json) {
     return DataEvent(
-        eventTicket: (json['events'] as List).map((e) => EventTicket.fromJson(e)).toList(),
+        eventTicket: (json['events'] as List)
+            .map((e) => EventTicket.fromJson(e))
+            .toList(),
         totalEvent: TotalEvent.fromJson(json['total']));
   }
 }
@@ -14,7 +20,8 @@ class TotalEvent {
   final String total;
   final String totalOpen;
   final String totalClose;
-  const TotalEvent.empty({this.total = '0', this.totalOpen = '0', this.totalClose = '0'});
+  const TotalEvent.empty(
+      {this.total = '0', this.totalOpen = '0', this.totalClose = '0'});
   TotalEvent({this.total = '0', this.totalOpen = '0', this.totalClose = '0'});
   factory TotalEvent.fromJson(Map<String, dynamic> json) {
     return TotalEvent(
@@ -26,16 +33,13 @@ class TotalEvent {
 }
 
 class EventTicket {
-  @override
-  String toString() {
-    return 'EventTicket{id: $id, actCreateTicket: $actCreateTicket, eventTitle: $eventTitle, eventName: $eventName, eventSourceId: $eventSourceId, ticketId: $ticketId, eventAssignAgent: $eventAssignAgent, eventStatus: $eventStatus, remindTime: $remindTime, remindType: $remindType, eventType: $eventType, eventLocation: $eventLocation, daysNotiBeforeType: $daysNotiBeforeType, isNotiIpcc: $isNotiIpcc, note: $note, createdAt: $createdAt, createdBy: $createdBy, updatedAt: $updatedAt, groupid: $groupid}';
-  }
-
   final int id;
   final int ticketId;
   final int isNotiIpcc;
   final int groupid;
   final int eventAssignAgent;
+  final int eventAssignTeam;
+
   final int actCreateTicket;
   final String eventTitle;
   final String eventName;
@@ -58,6 +62,7 @@ class EventTicket {
     this.eventSourceId = '',
     this.ticketId = -1,
     this.eventAssignAgent = -1,
+    this.eventAssignTeam = -1,
     this.eventStatus = '',
     this.remindTime = '',
     this.remindType = '',
@@ -80,6 +85,7 @@ class EventTicket {
     this.eventSourceId = '',
     this.ticketId = -1,
     this.eventAssignAgent = -1,
+    this.eventAssignTeam = -1,
     this.eventStatus = '',
     this.remindTime = '',
     this.remindType = '',
@@ -102,6 +108,7 @@ class EventTicket {
         eventSourceId: json["event_source_id"] ?? "",
         ticketId: json["ticket_id"] ?? -1,
         eventAssignAgent: json["event_assign_agent"] ?? -1,
+        eventAssignTeam: json["event_assign_team"] ?? -1,
         eventStatus: json["event_status"] ?? "",
         remindTime: json["remind_time"] ?? "",
         remindType: json["remind_type"] ?? "",
@@ -124,6 +131,7 @@ class EventTicket {
         "event_source_id": eventSourceId,
         "ticket_id": ticketId,
         "event_assign_agent": eventAssignAgent,
+        "event_assign_team": eventAssignTeam,
         "event_status": eventStatus,
         "remind_time": remindTime,
         "remind_type": remindType,
@@ -137,4 +145,9 @@ class EventTicket {
         "updated_at": updatedAt,
         "groupid": groupid,
       };
+
+  @override
+  String toString() {
+    return 'EventTicket(id: $id, ticketId: $ticketId, isNotiIpcc: $isNotiIpcc, groupid: $groupid, eventAssignAgent: $eventAssignAgent, eventAssignTeam: $eventAssignTeam, actCreateTicket: $actCreateTicket, eventTitle: $eventTitle, eventName: $eventName, eventSourceId: $eventSourceId, eventStatus: $eventStatus, remindTime: $remindTime, remindType: $remindType, eventType: $eventType, eventLocation: $eventLocation, daysNotiBeforeType: $daysNotiBeforeType, note: $note, createdAt: $createdAt, createdBy: $createdBy, updatedAt: $updatedAt)';
+  }
 }

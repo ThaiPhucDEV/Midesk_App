@@ -107,6 +107,9 @@ class TicketDetailState extends Equatable {
   bool isOpenSearch;
   DataEvent events;
   EventTicket selectedEvent;
+  EventTicket selectedProcessingEvent;
+  EventTicket selectedHandlerEvent;
+
   List<int> listIdTicket;
   bool isSelect;
   int selectId;
@@ -133,6 +136,9 @@ class TicketDetailState extends Equatable {
   bool loadingEvent;
   bool changeFiles;
   List<dynamic> eventForms;
+  List<dynamic> eventProcessingUnit;
+  List<dynamic> eventHandler;
+
   int sumEvents;
 
   TicketDetailState(
@@ -141,8 +147,12 @@ class TicketDetailState extends Equatable {
       this.isSelected = '',
       this.roomCalled = '',
       this.mess = ' ',
+      this.selectedProcessingEvent = const EventTicket.empty(),
+      this.selectedHandlerEvent = const EventTicket.empty(),
       this.selectedEvent = const EventTicket.empty(),
       this.eventForms = const [],
+      this.eventProcessingUnit = const [],
+      this.eventHandler = const [],
       this.events = const DataEvent.empty(),
       this.dataLinks = const [],
       this.selected = const Datas2.empty(),
@@ -226,6 +236,8 @@ class TicketDetailState extends Equatable {
       List<dynamic>? selectedLabels,
       List<dynamic>? searchedCategories,
       List<dynamic>? eventForms,
+      List<dynamic>? eventProcessingUnit,
+      List<dynamic>? eventHandler,
       bool? isModeAddEvent,
       bool? checkLoad,
       bool? isSelect,
@@ -250,6 +262,8 @@ class TicketDetailState extends Equatable {
       DataEvent? events,
       Datas1? tickets,
       EventTicket? selectedEvent,
+      EventTicket? selectedProcessingEvent,
+      EventTicket? selectedHandlerEvent,
       Datas2? selected,
       Datas1? mergesCopy,
       mod.Ticketdetail? originalTicket,
@@ -314,6 +328,8 @@ class TicketDetailState extends Equatable {
         roomCalled: roomCalled ?? this.roomCalled,
         changeReply: changeReply ?? this.changeReply,
         eventForms: eventForms ?? this.eventForms,
+        eventProcessingUnit: eventProcessingUnit ?? this.eventProcessingUnit,
+        eventHandler: eventHandler ?? this.eventHandler,
         changeTag: changeTag ?? this.changeTag,
         changeLabel: changeLabel ?? this.changeLabel,
         sumEvents: sumEvents ?? this.sumEvents,
@@ -332,6 +348,9 @@ class TicketDetailState extends Equatable {
         isOpenSearch: isOpenSearch ?? this.isOpenSearch,
         ticket: ticket ?? this.ticket,
         selectedEvent: selectedEvent ?? this.selectedEvent,
+        selectedProcessingEvent:
+            selectedProcessingEvent ?? this.selectedProcessingEvent,
+        selectedHandlerEvent: selectedHandlerEvent ?? this.selectedHandlerEvent,
         mergesCopy: mergesCopy ?? this.mergesCopy,
         titleFirst: titleFirst ?? this.titleFirst,
         selectId: selectId ?? this.selectId,
@@ -347,7 +366,8 @@ class TicketDetailState extends Equatable {
         idParentCategory: idParentCategory ?? this.idParentCategory,
         checkLoad: checkLoad ?? this.checkLoad,
         dataMic: dataMic ?? this.dataMic,
-        isRegistrantionSuccess: isRegistrantionSuccess ?? this.isRegistrantionSuccess,
+        isRegistrantionSuccess:
+            isRegistrantionSuccess ?? this.isRegistrantionSuccess,
         alertSelectMerge: alertSelectMerge ?? this.alertSelectMerge,
         idAgent: idAgent ?? this.idAgent,
         isShowOption: isShowOption ?? this.isShowOption,
@@ -409,6 +429,8 @@ class TicketDetailState extends Equatable {
         changeLabel,
         loadingEvent,
         eventForms,
+        eventProcessingUnit,
+        eventHandler,
         sumEvents,
         changeRequester,
         changeCategory,
@@ -420,6 +442,8 @@ class TicketDetailState extends Equatable {
         ticket,
         merges,
         selectedEvent,
+        selectedProcessingEvent,
+        selectedHandlerEvent,
         events,
         selected,
         dataLinks,

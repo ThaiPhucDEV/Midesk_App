@@ -8,7 +8,7 @@ export 'package:flutter/services.dart';
 export 'package:flutter_animate/flutter_animate.dart';
 export 'package:flutter_bloc/flutter_bloc.dart';
 export 'package:flutter_svg/flutter_svg.dart';
-export 'package:fluttertoast/fluttertoast.dart';
+
 export 'package:font_awesome_flutter/font_awesome_flutter.dart';
 export 'package:image_picker/image_picker.dart';
 export 'package:internet_connection_checker/internet_connection_checker.dart';

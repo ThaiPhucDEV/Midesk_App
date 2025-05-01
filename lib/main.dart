@@ -1,5 +1,6 @@
 import 'dart:developer';
 
+import 'package:audioplayers/audioplayers.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:midesk/bloc/home/home_cubit.dart';
 import 'package:midesk/bloc/home/home_state.dart';
@@ -76,6 +77,7 @@ Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
   await PreferenceUtils.init(isFromPusher: true);
   await initializeDateFormatting();
   FirebaseMessaging messaging = FirebaseMessaging.instance;
+
   Map<String, dynamic> data = message.data;
   Map<String, dynamic> dataMessageRaw = message.toMap();
   print("Raw message: $dataMessageRaw");
@@ -92,16 +94,21 @@ Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
         accentColor: "#FF006766",
         notificationIcon: 'mipmap/ic_launcher',
       ),
-      iosConfig: CallKeepIosConfig(iconName: 'Icon', maximumCallGroups: 1, handleType: CallKitHandleType.generic),
+      iosConfig: CallKeepIosConfig(
+          iconName: 'Icon',
+          maximumCallGroups: 1,
+          handleType: CallKitHandleType.generic),
     );
     var uuid = const Uuid().v4();
     final config = CallKeepIncomingConfig.fromBaseConfig(
       config: callKeepBaseConfig,
       uuid: uuid,
-      contentTitle: PreferenceUtils.getString(PrefKey.prevDisplayName) ?? 'Unknow',
+      contentTitle:
+          PreferenceUtils.getString(PrefKey.prevDisplayName) ?? 'Unknow',
       hasVideo: false,
       handle: PreferenceUtils.getString(PrefKey.prevCallNum) ?? 'Unknow',
-      callerName: PreferenceUtils.getString(PrefKey.prevDisplayName) ?? 'Unknow',
+      callerName:
+          PreferenceUtils.getString(PrefKey.prevDisplayName) ?? 'Unknow',
       extra: {"data1": "ddwwd", "data2": 'dwqddddd'},
     );
     await CallKeep.instance.showMissCallNotification(config);
@@ -203,6 +210,7 @@ Future main() async {
   ]);
   //custom error widget
   errorWidget();
+
   runApp(
     MultiRepositoryProvider(
         providers: [
@@ -215,13 +223,16 @@ Future main() async {
         ],
         child: MultiBlocProvider(providers: [
           BlocProvider<TicketsCubit>(
-            create: (context) => TicketsCubit(context.read<TicketRepository>(), SocketChat()),
+            create: (context) =>
+                TicketsCubit(context.read<TicketRepository>(), SocketChat()),
             child: const MyApp(),
           ),
           BlocProvider<AuthenticationBloc>(create: (context) {
             // return AuthenticationBloc(
             // userRepository: context.read<UserRepository>());
-            return AuthenticationBloc(userRepository: context.read<UserRepository>())..add(AuthenticationInited());
+            return AuthenticationBloc(
+                userRepository: context.read<UserRepository>())
+              ..add(AuthenticationInited());
           })
         ], child: const MyApp())),
   );
@@ -254,7 +265,9 @@ class MyApp extends StatefulWidget {
   State<StatefulWidget> createState() => _MyAppState();
 }
 
-class _MyAppState extends State<MyApp> with WidgetsBindingObserver implements ObserveTimer, MiFoneHelperListener {
+class _MyAppState extends State<MyApp>
+    with WidgetsBindingObserver
+    implements ObserveTimer, MiFoneHelperListener {
   // late AuthenticationBloc authenBloc;
   // DioHttpProvider api = DioHttpProvider();
   final _firebase = FireBaseService();
@@ -313,7 +326,8 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver implements Ob
       style: const TextStyle(),
       child: Container(
         padding: const EdgeInsets.all(12.0),
-        decoration: BoxDecoration(color: Colors.black87, borderRadius: BorderRadius.circular(16.0)),
+        decoration: BoxDecoration(
+            color: Colors.black87, borderRadius: BorderRadius.circular(16.0)),
         // height: 60.0,
         child: Row(
           children: [
@@ -325,7 +339,8 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver implements Ob
                   child: IconButton(
                     onPressed: () {
                       SipCubit.listContextTransfer.add(1);
-                      BlocProvider.of<HomeCubit>(context).showDragCall('hidden');
+                      BlocProvider.of<HomeCubit>(context)
+                          .showDragCall('hidden');
                       print("PUSH DRAGGABLE: ${callCubit.currCall}");
                       Navigator.push(
                           context,
@@ -351,14 +366,22 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver implements Ob
             ),
             const SizedBox(width: 4.0),
             Container(
-              constraints: const BoxConstraints(maxWidth: 100.0, minWidth: 80.0),
+              constraints:
+                  const BoxConstraints(maxWidth: 100.0, minWidth: 80.0),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(MyApp.displayNameDrag, style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w600), maxLines: 1),
+                  Text(MyApp.displayNameDrag,
+                      style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 18,
+                          fontWeight: FontWeight.w600),
+                      maxLines: 1),
                   const SizedBox(height: 5.0),
-                  Text(timerDuration, style: const TextStyle(color: Colors.white, fontSize: 12.0)),
+                  Text(timerDuration,
+                      style:
+                          const TextStyle(color: Colors.white, fontSize: 12.0)),
                 ],
               ),
             ),
@@ -376,8 +399,10 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver implements Ob
                         child: IconButton(
                             splashRadius: 20,
                             iconSize: 16.0,
-                            onPressed: () => CallingPageState.callCubit.cancelCall(),
-                            icon: const Icon(Icons.call, color: Colors.white)))),
+                            onPressed: () =>
+                                CallingPageState.callCubit.cancelCall(),
+                            icon:
+                                const Icon(Icons.call, color: Colors.white)))),
                 SizedBox(
                     height: 45,
                     width: 45,
@@ -387,8 +412,13 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver implements Ob
                         child: IconButton(
                             splashRadius: 20,
                             iconSize: 16.0,
-                            onPressed: () => CallingPageState.callCubit.toggleSpeaker(),
-                            icon: Icon(isEnableSpeaker ? Icons.volume_up : Icons.volume_down, color: Colors.white)))),
+                            onPressed: () =>
+                                CallingPageState.callCubit.toggleSpeaker(),
+                            icon: Icon(
+                                isEnableSpeaker
+                                    ? Icons.volume_up
+                                    : Icons.volume_down,
+                                color: Colors.white)))),
               ],
             )
           ],
@@ -450,7 +480,9 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver implements Ob
             log('có internet');
             setState(() => MyApp.network = NetworkStatus.connect);
             bool data = PreferenceUtils.getBool('stateInternet') ?? false;
-            (data) ? _showAlertNetwork() : PreferenceUtils.setBool('stateInternet', true);
+            (data)
+                ? _showAlertNetwork()
+                : PreferenceUtils.setBool('stateInternet', true);
             break;
           case InternetConnectionStatus.disconnected:
             log('không có internet');
@@ -475,19 +507,26 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver implements Ob
     print('có internet main');
     String hasConnect = "has internet";
     String noConnect = "no internet";
-    ScaffoldMessenger.of(locator<NavigationService>().navigatorKey.currentContext!).showSnackBar(
+    ScaffoldMessenger.of(
+            locator<NavigationService>().navigatorKey.currentContext!)
+        .showSnackBar(
       SnackBar(
         // behavior: SnackBarBehavior.floating,
-        backgroundColor: NetworkStatus.connect == MyApp.network ? kThemeApp : kredAccent,
+        backgroundColor:
+            NetworkStatus.connect == MyApp.network ? kThemeApp : kredAccent,
         content: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            NetworkStatus.connect == MyApp.network ? const Icon(Icons.wifi) : const Icon(Icons.wifi_off),
+            NetworkStatus.connect == MyApp.network
+                ? const Icon(Icons.wifi)
+                : const Icon(Icons.wifi_off),
             const SizedBox(width: 8.0),
             SizedBox(
               width: 300,
               child: Text(
-                NetworkStatus.connect == MyApp.network ? FunctionCommon.getAlert(hasConnect) : FunctionCommon.getAlert(noConnect),
+                NetworkStatus.connect == MyApp.network
+                    ? FunctionCommon.getAlert(hasConnect)
+                    : FunctionCommon.getAlert(noConnect),
                 maxLines: 2,
               ),
             )
@@ -501,29 +540,60 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver implements Ob
   Widget build(BuildContext context) {
     return MultiBlocProvider(
         providers: [
-          BlocProvider<HomeCubit>(create: (context) => HomeCubit(), child: TicketScreen(scrollController: scrollController)),
-          BlocProvider<TicketsCubit>(create: (context) => TicketsCubit(ticketRepo, socketChat), child: const HomeScreen()),
-          BlocProvider<ShowHideBottomCubit>(create: (context) => ShowHideBottomCubit(), child: TicketScreen(scrollController: scrollController)),
+          BlocProvider<HomeCubit>(
+              create: (context) => HomeCubit(),
+              child: TicketScreen(scrollController: scrollController)),
+          BlocProvider<TicketsCubit>(
+              create: (context) => TicketsCubit(ticketRepo, socketChat),
+              child: const HomeScreen()),
+          BlocProvider<ShowHideBottomCubit>(
+              create: (context) => ShowHideBottomCubit(),
+              child: TicketScreen(scrollController: scrollController)),
           BlocProvider<TicketDetailCubit>(
-              create: (context) => TicketDetailCubit(ticketRepo, seemoreRepo, socketChat), child: TicketScreen(scrollController: scrollController)),
-          BlocProvider<ChatCubit>(create: (context) => ChatCubit(SocketChat()), child: ChatsScreen()),
+              create: (context) =>
+                  TicketDetailCubit(ticketRepo, seemoreRepo, socketChat),
+              child: TicketScreen(scrollController: scrollController)),
+          BlocProvider<ChatCubit>(
+              create: (context) => ChatCubit(SocketChat()),
+              child: ChatsScreen()),
           // BlocProvider<ChatPageCubit>(create: (context) => ChatPageCubit(SocketChat(), ChatRepository(), ticketRepo)),
-          BlocProvider<ContactsCubit>(create: (context) => ContactsCubit(customersRepo), child: ContactScreen()),
-          BlocProvider<SettingCubit>(create: (context) => SettingCubit(SettingRepo()), child: ContactScreen()),
+          BlocProvider<ContactsCubit>(
+              create: (context) => ContactsCubit(customersRepo),
+              child: ContactScreen()),
+          BlocProvider<SettingCubit>(
+              create: (context) => SettingCubit(SettingRepo()),
+              child: ContactScreen()),
           // BlocProvider<NotificationCubit>(create: (context) => NotificationCubit(notifiRepo, socketChat)),
           BlocProvider<NotificationCubit>(
-              create: (context) => NotificationCubit(context.read<NotificationRepo>(), socketChat), child: const HomeScreen()),
+              create: (context) => NotificationCubit(
+                  context.read<NotificationRepo>(), socketChat),
+              child: const HomeScreen()),
           BlocProvider<TicketNewCubit>(
-              create: (context) => TicketNewCubit(ticketRepo: context.read<TicketRepository>(), socket: socketChat),
+              create: (context) => TicketNewCubit(
+                  ticketRepo: context.read<TicketRepository>(),
+                  socket: socketChat),
               child: ScreenNewTicket(newContact: const Contact.empty())),
-          BlocProvider<ChatCubit>(create: (context) => ChatCubit(SocketChat()), child: TicketScreen()),
-          BlocProvider<CloseChatCubit>(create: (context) => CloseChatCubit(ticketRepo, socketChat), child: ScreenCloseChat()),
-          BlocProvider<ContactNewCubit>(create: (context) => ContactNewCubit(customersRepo), child: const ScreenNewContact()),
-          BlocProvider<ChartCubit>(create: (context) => ChartCubit(SettingRepo())),
-          BlocProvider<TicketNewCubit>(create: (context) => TicketNewCubit(ticketRepo: ticketRepo, socket: socketChat), child: const HomeScreen()),
-          BlocProvider<OrderCubit>(create: (context) => OrderCubit(), child: ScreenOrder(scrollController: scrollController)),
+          BlocProvider<ChatCubit>(
+              create: (context) => ChatCubit(SocketChat()),
+              child: TicketScreen()),
+          BlocProvider<CloseChatCubit>(
+              create: (context) => CloseChatCubit(ticketRepo, socketChat),
+              child: ScreenCloseChat()),
+          BlocProvider<ContactNewCubit>(
+              create: (context) => ContactNewCubit(customersRepo),
+              child: const ScreenNewContact()),
+          BlocProvider<ChartCubit>(
+              create: (context) => ChartCubit(SettingRepo())),
+          BlocProvider<TicketNewCubit>(
+              create: (context) =>
+                  TicketNewCubit(ticketRepo: ticketRepo, socket: socketChat),
+              child: const HomeScreen()),
+          BlocProvider<OrderCubit>(
+              create: (context) => OrderCubit(),
+              child: ScreenOrder(scrollController: scrollController)),
           BlocProvider<CallCubit>(create: (context) => callCubit),
-          BlocProvider<SipCubit>(create: (context) => SipCubit.instance, child: const MyApp()),
+          BlocProvider<SipCubit>(
+              create: (context) => SipCubit.instance, child: const MyApp()),
         ],
         child: ScreenUtilInit(
           designSize: const Size(360, 690),
@@ -536,7 +606,9 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver implements Ob
             navigatorKey: locator<NavigationService>().navigatorKey,
             theme: ThemeData(
                 useMaterial3: false,
-                textTheme: const TextTheme(displayMedium: TextStyle(color: Colors.red), bodyLarge: TextStyle(color: Colors.black)),
+                textTheme: const TextTheme(
+                    displayMedium: TextStyle(color: Colors.red),
+                    bodyLarge: TextStyle(color: Colors.black)),
                 appBarTheme: const AppBarTheme(color: kThemeApp),
                 fontFamily: 'Rubik',
                 primarySwatch: Colors.blueGrey),
@@ -548,16 +620,21 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver implements Ob
             locale: _locale,
             home: BlocConsumer<HomeCubit, HomeState>(
               listener: (context, state) {
-                (state.message == 'show') ? showGlobalOverlay(context) : _removeOverlay(); // if (state.message == 'hidden')
+                (state.message == 'show')
+                    ? showGlobalOverlay(context)
+                    : _removeOverlay(); // if (state.message == 'hidden')
                 // if (state.message == 'hidden')
               },
               // listenWhen: (previous, current) => current.status == StatusHome.loaded,
               builder: (context, state) {
                 // print('state builder ${state.status}');
-                bool keyButton = PreferenceUtils.getBool('addButtonCall') ?? false;
+                bool keyButton =
+                    PreferenceUtils.getBool('addButtonCall') ?? false;
                 log('keyButton main:: $keyButton');
-                BlocProvider.of<HomeCubit>(context).updateStateButton(keyButton);
-                return BlocBuilder<AuthenticationBloc, AuthenticationState>(builder: (context, state) {
+                BlocProvider.of<HomeCubit>(context)
+                    .updateStateButton(keyButton);
+                return BlocBuilder<AuthenticationBloc, AuthenticationState>(
+                    builder: (context, state) {
                   switch (state.page) {
                     case AuthenticationPage.intro:
                       return IntroPage(userRepository: userRepository);

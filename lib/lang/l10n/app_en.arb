@@ -1,4 +1,6 @@
 {
+    "handler":"Handler",
+    "processingUnit":"Processing unit",
     "noPermission":"You don't have this permission,please contact Admin for permission",
     "listContactSamplePhone":"The contact list has duplicate phone numbers",
     "endCalltoSwitch":"Please end the call to perform this operation",
