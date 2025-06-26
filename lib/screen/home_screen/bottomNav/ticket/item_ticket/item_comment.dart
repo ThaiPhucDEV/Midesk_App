@@ -6,8 +6,10 @@ import 'dart:developer';
 import 'dart:io';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:dio/dio.dart';
-/* import 'package:ffmpeg_kit_flutter/ffmpeg_kit.dart';
-import 'package:ffmpeg_kit_flutter/return_code.dart'; */
+import 'package:ffmpeg_kit_flutter_new/ffmpeg_kit.dart';
+import 'package:ffmpeg_kit_flutter_new/ffprobe_kit.dart';
+import 'package:ffmpeg_kit_flutter_new/return_code.dart';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
@@ -75,6 +77,7 @@ class _ItemCommentState extends State<ItemComment> {
 
   //loading check
   bool _isLoading = false;
+  bool _isLoadingConverFile = false;
   bool _isPlaying = false;
   // tag_content
   String content1 = "";
@@ -196,42 +199,42 @@ class _ItemCommentState extends State<ItemComment> {
     });
 
     if (_isPlaying) {
-      Timer(const Duration(seconds: 2), () async {
-        if (wavFilePath != null) {
-          _isLoading = false;
-          await player.play((DeviceFileSource(wavFilePath)));
-          await player.setVolume(200.0);
-          duration = await player.getDuration();
-          //await player.resume();
-          player.onPositionChanged.listen((Duration d) {
-            setState(() {
-              value = d.inSeconds.toDouble();
-            });
+      if (wavFilePath.isNotEmpty) {
+        print("Path: $wavFilePath");
+        _isLoading = false;
+        await player.play((DeviceFileSource(wavFilePath)));
+        await player.setVolume(1.0);
+        duration = await player.getDuration();
+        print("duration: $duration");
+        //await player.resume();
+        player.onPositionChanged.listen((Duration d) {
+          setState(() {
+            value = d.inSeconds.toDouble();
           });
+        });
 
-          player.onPlayerComplete.listen((state) {
-            print("[onPlayerComplete]");
-            setState(() {
-              _isPlaying = false;
-              _isLoading = false;
-            });
-          });
-        } else {
-          Fluttertoast.showToast(
-            msg: "The recording is inaudible!",
-            toastLength: Toast.LENGTH_SHORT,
-            gravity: ToastGravity.BOTTOM,
-            timeInSecForIosWeb: 1,
-            backgroundColor: const Color.fromARGB(255, 199, 199, 199),
-            textColor: Colors.white,
-            fontSize: 16.0,
-          );
+        player.onPlayerComplete.listen((state) {
+          print("[onPlayerComplete]");
           setState(() {
             _isPlaying = false;
             _isLoading = false;
           });
-        }
-      });
+        });
+      } else {
+        Fluttertoast.showToast(
+          msg: "The recording is inaudible!",
+          toastLength: Toast.LENGTH_SHORT,
+          gravity: ToastGravity.BOTTOM,
+          timeInSecForIosWeb: 1,
+          backgroundColor: const Color.fromARGB(255, 199, 199, 199),
+          textColor: Colors.white,
+          fontSize: 16.0,
+        );
+        setState(() {
+          _isPlaying = false;
+          _isLoading = false;
+        });
+      }
     } else {
       player.pause();
     }
@@ -254,9 +257,10 @@ class _ItemCommentState extends State<ItemComment> {
   }
 
   Widget buildContextIOS(String audio, List<dynamic> tag_content) {
+    print('title buildContextIOS:${widget.title}');
     List<String> numbers = extractNumbers(widget.title);
     for (var i in numbers) {
-      print('data $i \n');
+      print('data buildContextIOS $i \n');
     }
     if (numbers.length > 6) {
       content2 = numbers[2];
@@ -361,15 +365,17 @@ class _ItemCommentState extends State<ItemComment> {
                       ),
                       width: 40.0,
                       height: 40.0,
-                      child: IconButton(
-                        icon: _isPlaying
-                            ? const Icon(Icons.pause)
-                            : const Icon(Icons.play_arrow),
-                        color: const Color.fromARGB(255, 69, 69, 69),
-                        onPressed: () {
-                          togglePlay();
-                        },
-                      ),
+                      child: _isLoadingConverFile
+                          ? CircularProgressIndicator()
+                          : IconButton(
+                              icon: _isPlaying
+                                  ? const Icon(Icons.pause)
+                                  : const Icon(Icons.play_arrow),
+                              color: const Color.fromARGB(255, 69, 69, 69),
+                              onPressed: () {
+                                togglePlay();
+                              },
+                            ),
                     ),
                   ])
                 ]))
@@ -659,23 +665,84 @@ class _ItemCommentState extends State<ItemComment> {
     }
   }
 
-  Future<String> convertOggToWav(String oggUrl) async {
-    /*  final Directory tempDir = Directory.systemTemp;
-    final String oggFilePath = '${tempDir.path}/temp_audio.ogg';
-    final String wavFilePaths = '${tempDir.path}/temp_audio.wav';
-    await FFmpegKit.execute('-i $oggUrl $oggFilePath');
-    FFmpegKit.execute('-y -i $oggFilePath -c:a pcm_s16le $wavFilePaths')
-        .then((session) async {
-      final returnCode = await session.getReturnCode();
-      if (ReturnCode.isSuccess(returnCode)) {
-        log("[FFmpegKit Success]");
-      } else if (ReturnCode.isCancel(returnCode)) {
-        log('[FFmpegKit] cancel: $wavFilePaths');
+  Future downloadFile(Dio dio, String url, String savePath) async {
+    try {
+      File file = File(savePath);
+      Uint8List uint8list = Uint8List(0);
+      final response = await dio.get(
+        url,
+        options: Options(
+          followRedirects: false,
+          validateStatus: (status) {
+            return (status ?? 0) < 500;
+          },
+        ),
+      );
+
+      if (response.statusCode == 301 || response.statusCode == 302) {
+        final redirectUrl = response.headers['location']?.first;
+        if (redirectUrl != null) {
+          final newResponse = await dio.get(
+            redirectUrl,
+            options: Options(responseType: ResponseType.bytes),
+          );
+          uint8list = newResponse.data;
+        }
       } else {
-        log('[FFmpegKit] error: $wavFilePaths');
+        uint8list = response.data;
       }
-    });
-    return wavFilePaths; */
+      file.writeAsBytesSync(uint8list.toList());
+    } catch (e) {
+      print(e);
+    }
+  }
+
+  Future<String> convertOggToWav(String oggUrl) async {
+    print('oggUrl:$oggUrl');
+    if (oggUrl.isNotEmpty) {
+      setState(() {
+        _isLoadingConverFile = true;
+      });
+
+      final Directory tempDir = await getTemporaryDirectory();
+      final String oggFilePath = '${tempDir.path}/temp_audio.ogg';
+      final String wavFilePaths = '${tempDir.path}/temp_audio.wav';
+      Dio dio = Dio();
+      await downloadFile(dio, oggUrl, oggFilePath);
+
+      FFmpegKit.execute('-y -i $oggFilePath -c:a pcm_s16le $wavFilePaths')
+          .then((session) async {
+        final returnCode = await session.getReturnCode();
+
+        if (ReturnCode.isSuccess(returnCode)) {
+          log("[FFmpegKit Success]");
+          // 🔍 Get duration using FFprobe
+          final probeSession =
+              await FFprobeKit.getMediaInformation(wavFilePath);
+          final info = probeSession.getMediaInformation();
+
+          if (info != null) {
+            final durationStr = info.getDuration(); // in seconds, string
+            final durationFormat = double.tryParse(durationStr ?? '0.0') ?? 0.0;
+            setState(() {
+              duration =
+                  Duration(milliseconds: (durationFormat * 1000).toInt());
+            });
+            _isLoadingConverFile = false;
+            log('Audio duration: $duration seconds');
+          } else {
+            log('Could not get media info');
+            _isLoadingConverFile = false;
+          }
+        } else {
+          log('[FFmpegKit] error: $wavFilePaths');
+          _isLoadingConverFile = false;
+        }
+      });
+
+      return wavFilePaths;
+    }
+    _isLoadingConverFile = false;
     return '';
   }
 

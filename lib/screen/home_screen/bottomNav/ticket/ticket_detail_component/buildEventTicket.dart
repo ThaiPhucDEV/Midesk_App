@@ -1,25 +1,34 @@
 import 'dart:developer';
+
 import 'package:dropdown_button2/dropdown_button2.dart';
-import 'package:midesk/model/user/user_locator.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:intl/intl.dart';
+
+import 'package:midesk/model/user/user_locator.dart';
 import 'package:midesk/utils/accessories/size/scale_size.dart';
+
 import '../../../../../bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
+import '../../../../../lang/l10n/language_constant.dart';
 import '../../../../../model/home/ticket/ticket/event_ticket.dart';
 import '../../../../../model/home/ticket/ticket/item_event.dart';
 import '../../../../../utils/accessories/style/HexColor.dart';
-import '../../../../../lang/l10n/language_constant.dart';
 import '../../../../../utils/common.dart';
 import '../../../../../utils/components/widgets/widget_emptydata.dart';
 import '../../../../../utils/date_common.dart';
 import 'elementEvent.dart';
 
 class ListEventTicket extends StatefulWidget {
-  const ListEventTicket({super.key});
+  const ListEventTicket({
+    Key? key,
+    required this.assignTeam,
+    required this.assignAgent,
+  }) : super(key: key);
+  final int assignTeam;
 
+  final int assignAgent;
   @override
   State<ListEventTicket> createState() => _ListEventTicketState();
 }
@@ -235,7 +244,11 @@ class _ListEventTicketState extends State<ListEventTicket> {
                     ])
                   : BlocProvider.value(
                       value: cubit,
-                      child: BuildEventTicket(event: state.selectedEvent)));
+                      child: BuildEventTicket(
+                        event: state.selectedEvent,
+                        assignAgent: widget.assignAgent,
+                        assignTeam: widget.assignTeam,
+                      )));
         },
       ),
     );
@@ -285,7 +298,10 @@ class _ListEventTicketState extends State<ListEventTicket> {
                         eventId: state.selectedEvent.id,
                         eventLocation: state.selectedEvent.eventLocation,
                         ticketId: state.ticket.id);
-                    await cubit.createEvent(event, changeState: true);
+                    await cubit.createEvent(event,
+                        agentId: widget.assignAgent,
+                        teamId: widget.assignTeam,
+                        changeState: true);
                     await cubit.fetchListEvent('${state.ticket.id}');
                   },
                   child: const Text("OK"),
@@ -334,9 +350,15 @@ class _TagEventState extends State<TagEvent> {
 }
 
 class BuildEventTicket extends StatefulWidget {
-  BuildEventTicket({super.key, required this.event});
+  BuildEventTicket(
+      {super.key,
+      required this.event,
+      required this.assignTeam,
+      required this.assignAgent});
   EventTicket event;
+  final int assignTeam;
 
+  final int assignAgent;
   @override
   State<BuildEventTicket> createState() => _BuildEventTicketState();
 }
@@ -1071,7 +1093,9 @@ class _BuildEventTicketState extends State<BuildEventTicket> {
                                                   remindTime:
                                                       controllerTime.text,
                                                   remindType: 'date');
-                                              cubit.createEvent(newEvent);
+                                              cubit.createEvent(newEvent,
+                                                  agentId: widget.assignAgent,
+                                                  teamId: widget.assignTeam);
                                             } else {
                                               NewEvent newEvent = NewEvent(
                                                   ticketId: state.ticket.id,
@@ -1090,6 +1114,8 @@ class _BuildEventTicketState extends State<BuildEventTicket> {
                                                   eventId:
                                                       state.selectedEvent.id);
                                               cubit.createEvent(newEvent,
+                                                  agentId: widget.assignAgent,
+                                                  teamId: widget.assignTeam,
                                                   update: true);
                                               print(
                                                   "update"); // cubit.updateEvent(newEvent);

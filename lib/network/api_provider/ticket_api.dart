@@ -1295,7 +1295,7 @@ class TicketAPI {
           '${ConstantBase.filterTicketsContactApi}$id',
           params: param);
       if (res != null) {
-        print("RESULT $res");
+        print("RESULT getTicketContact");
         return res;
       }
     } on AppException catch (e) {
@@ -1315,7 +1315,7 @@ class TicketAPI {
       var res = await _apiDioHttpProvider
           .dioPostRequest('v3/ticket/ticketMerge/$idTicket', body: param);
       if (res != null) {
-        print("RESULT $res");
+        print("RESULT mergeTicket");
         return res;
       }
     } on AppException catch (e) {
@@ -1410,13 +1410,14 @@ class TicketAPI {
       "remind_time": data.remindTime,
       "remind_type": data.remindType,
       "ticket_id": data.ticketId,
-      "assign_agent": data.assignAgent,
-      "assign_team": data.assignTeam,
+      "event_assign_team": data.assignTeam,
+      "event_assign_agent": data.assignAgent,
     };
     print(
         'params create event: update:$update / changeState:$changeState / $params');
     if (update) {
       try {
+        print('params update dioPostRequest: $params');
         var res = await _apiDioHttpProvider
             .dioPutRequest('v2/eventTicket/${data.eventId}', params: params);
         print('create event $res');

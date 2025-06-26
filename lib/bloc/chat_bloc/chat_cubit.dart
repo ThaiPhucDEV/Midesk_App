@@ -774,7 +774,7 @@ class ChatCubit extends Cubit<ChatState> {
     // bool equalCurrentPage = state.pageIndex == index;
     IsarService().getAllChatType('inbox', isComment: true).then((value) async {
       if (value.isEmpty) {
-        log('valuee isEmpty ${value}');
+        log('valuee handleLogicInbox isEmpty -----');
         emit(state.copyWith(status: StateStatus.loadingShadow));
         List<ChatMessage> chatMessage = await fetchChatFromNetwork(
             page: page, indexFacebook: 0, pageChat: state.pageChat);
@@ -792,7 +792,7 @@ class ChatCubit extends Cubit<ChatState> {
           clearBackup();
         } // }
       } else if (value.isNotEmpty) {
-        log('valuee isNotEmpty ${value}');
+        log('valuee isNotEmpty ------');
         //first ==true when called initState
         if (first == true) {
           emit(state.copyWith(status: StateStatus.loadingShadow));

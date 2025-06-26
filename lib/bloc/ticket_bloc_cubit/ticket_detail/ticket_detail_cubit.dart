@@ -46,6 +46,8 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
   static bool isRegistered = false;
   Timer? _debounce;
   int ticketId = 0;
+  int? eventAssignTeamID;
+  int? eventAssignID;
 
   TicketDetailCubit(this.ticketRepo, this.seemoreRepo, this.socketChat)
       : super(TicketDetailState()) {
@@ -309,9 +311,18 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
   }
 
 //create new event ticket
-  Future<void> createEvent(NewEvent data,
-      {bool update = false, bool changeState = false}) async {
+  Future<void> createEvent(
+    NewEvent data, {
+    bool update = false,
+    bool changeState = false,
+    required int agentId,
+    required int teamId,
+  }) async {
     try {
+      data.assignAgent = agentId.toString();
+      data.assignTeam = teamId.toString();
+      print("assignAgent:${data.assignAgent} / assignTeam:${data.assignTeam}");
+
       await ticketRepo.createEventRepo(data,
           update: update, changeState: changeState);
       emit(state.copyWith(
@@ -455,6 +466,8 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
 
   //change id of agent to request api
   Future changeIdAgent({int? idAgent}) async {
+    eventAssignID = idAgent!;
+    print("eventAssignID=======>: $eventAssignID");
     emit(state.copyWith(ticketStatus: StatusDetail.success, idAgent: idAgent));
   }
 

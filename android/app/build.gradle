@@ -82,10 +82,19 @@ android {
 
     applicationVariants.all { variant ->
         variant.outputs.all {
-            def version = flutterVersionName
-            def versionCode = flutterVersionCode
 
-            outputFileName = "midesk-android-${variant.buildType.name}-${version}(${versionCode}).apk"
+             // Lấy ngày hiện tại
+            def date = new Date().format("yyyyMMdd")  
+            def appName = "MiDesk"
+            def buildType = variant.buildType.name // debug/release
+            def versionName = variant.versionName
+            def versionCode = variant.versionCode
+
+            // Tên file APK với ngày tháng
+            // midesk-release-v1.0.0(1)-20250623.apk
+            outputFileName = "${appName}-${buildType}-v${versionName}(${versionCode})-${date}.apk"
+
+           
         }
     }
 

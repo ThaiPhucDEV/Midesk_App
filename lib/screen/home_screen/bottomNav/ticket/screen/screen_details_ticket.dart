@@ -1529,7 +1529,7 @@ class _ScreenTicketDetailState extends State<ScreenTicketDetail> {
                     _cubit.changeUpdate(isUpdateTitle: false);
                     _cubit.isSend();
                   } else {
-                    print("valuee $value");
+                    print("valuee dialogSubject-------");
                     _cubit.isSend();
                     _cubit.changeUpdate(isUpdateTitle: true);
                     _cubit.changeTitle(value, change: true);
@@ -1862,9 +1862,17 @@ class _ScreenTicketDetailState extends State<ScreenTicketDetail> {
                                 'getOwners fetchEventForm-----------------------------');
                             _cubit.fetchListEvent('${widget.id}');
                             _cubit.fetchEventForm();
+                            // _cubit.eventAssignID =
+                            //     state.ticket.getTicketAssign.id;
+                            // _cubit.eventAssignTeamID = state.ticket.assignTeam;
+                            final idAgent = _cubit.eventAssignID ??
+                                state.ticket.getTicketAssign.id;
 
+                            final idTeam = _cubit.eventAssignTeamID ??
+                                state.ticket.assignTeam;
                             //  _cubit.getDeparment();
-
+                            print(
+                                "---------->${state.ticket.getTicketAssign.fullname} / idAgent:${idAgent} / idTeam${idTeam} ");
                             Future(() => showModalBottomSheet(
                                     isScrollControlled: true,
                                     shape: const RoundedRectangleBorder(
@@ -1882,7 +1890,10 @@ class _ScreenTicketDetailState extends State<ScreenTicketDetail> {
                                                   const EdgeInsets.symmetric(
                                                       vertical: 12,
                                                       horizontal: 20.0),
-                                              child: const ListEventTicket(),
+                                              child: ListEventTicket(
+                                                assignAgent: idAgent,
+                                                assignTeam: idTeam,
+                                              ),
                                             ),
                                           ),
                                         )).whenComplete(() {

@@ -5,7 +5,7 @@
     "showpassword"
   ],
   "git.ignoreLimitWarning": true,
-  "dart.flutterSdkPath": ".fvm/versions/3.24.0",
+  "dart.flutterSdkPath": ".fvm/versions/3.24.4",
   "search.exclude": {
     "**/.fvm": true
   },
