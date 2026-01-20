@@ -72,6 +72,8 @@ class ListenRejectCallSip implements MiFoneHelperListener {
 @pragma('vm:entry-point')
 Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
   WidgetsFlutterBinding.ensureInitialized();
+  SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
+
   await dotenv.load(fileName: ".env");
   await Firebase.initializeApp();
   await PreferenceUtils.init(isFromPusher: true);
@@ -234,7 +236,7 @@ Future main() async {
                 userRepository: context.read<UserRepository>())
               ..add(AuthenticationInited());
           })
-        ], child: const MyApp())),
+        ], child: SafeArea(child: const MyApp()))),
   );
 }
 
